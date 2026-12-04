@@ -1763,6 +1763,28 @@
         return Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
       }
 
+      function renderDayHighlightsHtml(dateStr) {
+        const dayIdx = fromLocalDateStr(dateStr).getDay();
+        const s = state.schedule || {};
+        const pills = [];
+        if (Array.isArray(s.cytotarDays) && s.cytotarDays.includes(dayIdx)) {
+          pills.push(`<span class="badge badge-teal">🧴 Cytotar + Hair Mask</span>`);
+        }
+        if (Array.isArray(s.beclosureDays) && s.beclosureDays.includes(dayIdx)) {
+          pills.push(`<span class="badge badge-teal">💧 Beclosure-C PM</span>`);
+        }
+        if (Array.isArray(s.calcirolDays) && s.calcirolDays.includes(dayIdx)) {
+          pills.push(`<span class="badge badge-indigo">💊 Weekly Vit D3</span>`);
+        }
+        if (Array.isArray(s.retinalDays) && s.retinalDays.includes(dayIdx)) {
+          pills.push(`<span class="badge badge-home">👁️ Retinal Eye PM</span>`);
+        }
+        if (pills.length === 0) {
+          pills.push(`<span class="badge">🌿 Core Daily Routine</span>`);
+        }
+        return `<div class="row wrap" style="gap:6px;">${pills.join('')}</div>`;
+      }
+
       // =========================================================================
       // 6. TIMERS & CONFETTI
       // =========================================================================
@@ -1989,6 +2011,9 @@
                 </div>
               </div>
             </div>
+            <div style="padding-top:10px; border-top:1px solid var(--border);">
+              ${renderDayHighlightsHtml(selectedDateStr)}
+            </div>
             <button type="button" class="btn btn-soft btn-full" data-action="share-summary">
               📤 Share Today's Progress
             </button>
@@ -2169,6 +2194,9 @@
 
         document.getElementById('view-skin').innerHTML = `
           ${renderDateNavHtml()}
+          <div class="card" style="padding:10px 12px;">
+            ${renderDayHighlightsHtml(selectedDateStr)}
+          </div>
           <div class="row-between" style="gap:6px;">
             <div class="pills-scroll flex-1">
               ${cats.map((cat) => `
