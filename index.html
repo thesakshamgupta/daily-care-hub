@@ -1,0 +1,3104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Care Hub</title>
+  <meta name="theme-color" content="#F6F8F7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Daily Care Hub" />
+  <!-- Firebase App & Auth Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS & THEME VARIABLES
+       ===================================================================== */
+    :root {
+      --bg: #F6F8F7;
+      --surface: #FFFFFF;
+      --surface-2: #F1F5F3;
+      --text: #14201B;
+      --muted: #5F6F68;
+      --border: #E2E8E5;
+      --primary: #2F7A5D;
+      --primary-soft: #E7F4EE;
+      --primary-text: #1D5640;
+      --accent-sky-bg: #EBF5FF;
+      --accent-sky-text: #0C5696;
+      --accent-sky-border: #C5E1FA;
+      --accent-amber-bg: #FEF6E6;
+      --accent-amber-text: #92520B;
+      --accent-amber-border: #F7DFAF;
+      --accent-indigo-bg: #EEF2FF;
+      --accent-indigo-text: #3730A3;
+      --accent-indigo-border: #C7D2FE;
+      --accent-teal-bg: #E6FAF7;
+      --accent-teal-text: #115E59;
+      --accent-teal-border: #B2EDE5;
+      --danger-bg: #FEF2F2;
+      --danger-text: #B91C1C;
+      --danger-border: #FECACA;
+      --shadow: 0 1px 3px rgba(16, 24, 20, 0.05), 0 1px 2px rgba(16, 24, 20, 0.03);
+      --radius: 16px;
+    }
+
+    html.dark {
+      --bg: #0D1412;
+      --surface: #151E1B;
+      --surface-2: #1D2925;
+      --text: #ECF3F0;
+      --muted: #94A8A0;
+      --border: #263530;
+      --primary: #3FA17B;
+      --primary-soft: #173329;
+      --primary-text: #8AE0BE;
+      --accent-sky-bg: #0F2538;
+      --accent-sky-text: #7CC4FA;
+      --accent-sky-border: #1C4466;
+      --accent-amber-bg: #2D210B;
+      --accent-amber-text: #FCD37D;
+      --accent-amber-border: #573E14;
+      --accent-indigo-bg: #1C1F3B;
+      --accent-indigo-text: #A5B4FC;
+      --accent-indigo-border: #313769;
+      --accent-teal-bg: #0E2B2A;
+      --accent-teal-text: #5EEAD4;
+      --accent-teal-border: #1A4E4C;
+      --danger-bg: #331416;
+      --danger-text: #FCA5A5;
+      --danger-border: #632428;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: 86px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; padding: 0; }
+    button:disabled { opacity: 0.6; cursor: default; }
+
+    /* Layout Helpers */
+    .container { max-width: 480px; margin: 0 auto; padding: 0 14px; }
+    .hidden { display: none !important; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1; min-width: 0; }
+    .shrink-0 { flex-shrink: 0; }
+
+    /* Read-Only Live Banner */
+    .readonly-banner {
+      background: var(--accent-indigo-bg);
+      color: var(--accent-indigo-text);
+      border-bottom: 1px solid var(--accent-indigo-border);
+      padding: 8px 0;
+      font-size: 12px;
+    }
+
+    /* Sticky Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-size: 15px; font-weight: 800; margin: 0; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11px; color: var(--muted); margin: 0; }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+
+    /* Badges & Pills */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      white-space: nowrap;
+    }
+    .badge-office { background: var(--accent-sky-bg); color: var(--accent-sky-text); border-color: var(--accent-sky-border); }
+    .badge-home { background: var(--primary-soft); color: var(--primary-text); border-color: var(--primary); }
+    .badge-amber { background: var(--accent-amber-bg); color: var(--accent-amber-text); border-color: var(--accent-amber-border); }
+    .badge-indigo { background: var(--accent-indigo-bg); color: var(--accent-indigo-text); border-color: var(--accent-indigo-border); }
+    .badge-teal { background: var(--accent-teal-bg); color: var(--accent-teal-text); border-color: var(--accent-teal-border); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-tight { padding: 0; overflow: hidden; }
+    .card-header {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title { font-size: 14px; font-weight: 800; margin: 0; }
+    .card-sub { font-size: 11px; color: var(--muted); margin: 2px 0 0; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-soft { background: var(--primary-soft); color: var(--primary-text); border-color: transparent; }
+    .btn-amber { background: var(--accent-amber-bg); color: var(--accent-amber-text); border-color: var(--accent-amber-border); }
+    .btn-indigo { background: var(--accent-indigo-bg); color: var(--accent-indigo-text); border-color: var(--accent-indigo-border); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+    .btn-sm { padding: 5px 10px; font-size: 11px; border-radius: 10px; }
+    .btn-full { width: 100%; }
+
+    /* Inputs */
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); background: var(--surface); }
+
+    /* Progress Ring & Bars */
+    .ring-wrap { position: relative; width: 82px; height: 82px; flex-shrink: 0; }
+    .ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: var(--surface-2); stroke-width: 9; }
+    .ring-fg { fill: none; stroke: var(--primary); stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset 0.4s ease; }
+    .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .ring-pct { font-size: 17px; font-weight: 800; line-height: 1; }
+    .ring-cnt { font-size: 10px; font-weight: 700; color: var(--muted); margin-top: 3px; }
+
+    .bar-track { width: 100%; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--primary); transition: width 0.35s ease; }
+    .bar-amber { background: #D97706; }
+    .bar-indigo { background: #4F46E5; }
+
+    /* Module Summary Cards on Home */
+    .module-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .module-card:active { transform: scale(0.99); }
+    .module-card:hover { border-color: var(--primary); }
+
+    /* Task Rows */
+    .task-row {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+    .task-row:last-child { border-bottom: none; }
+
+    .check-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: all 0.15s ease;
+    }
+    .check-box.checked { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .check-box.readonly { cursor: default; pointer-events: none; }
+
+    .task-name { font-size: 13.5px; font-weight: 700; margin: 2px 0 0; }
+    .task-name.done { text-decoration: line-through; color: var(--muted); }
+    .task-sub { font-size: 11.5px; color: var(--muted); margin: 3px 0 0; }
+
+    .office-tip {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--accent-sky-bg);
+      color: var(--accent-sky-text);
+      border: 1px solid var(--accent-sky-border);
+    }
+
+    /* Timer Box */
+    .timer-box {
+      margin-top: 7px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 11px;
+    }
+    .timer-digits { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 800; font-size: 12px; min-width: 38px; }
+
+    /* Filter Pills & Segmented Tabs */
+    .pills-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .pills-scroll::-webkit-scrollbar { display: none; }
+
+    .pill-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .pill-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .seg-tabs-5 { grid-template-columns: repeat(5, 1fr); }
+    .seg-btn { padding: 8px 4px; border-radius: 10px; font-size: 11.5px; font-weight: 700; color: var(--muted); text-align: center; }
+    .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px;
+    }
+    .bottom-nav-inner { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .bottom-nav-inner.cols-5 { grid-template-columns: repeat(5, 1fr); }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 2px;
+      border-radius: 12px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .nav-item.active { background: var(--primary-soft); color: var(--primary-text); }
+    .nav-emoji { font-size: 17px; line-height: 1.1; }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+
+    /* Day Selector Chips */
+    .day-chip {
+      padding: 7px 2px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .day-chip.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .day-chip.on-sky { background: #0284C7; color: #fff; border-color: #0284C7; }
+    .day-chip.on-indigo { background: #4F46E5; color: #fff; border-color: #4F46E5; }
+    .day-chip.on-amber { background: #D97706; color: #fff; border-color: #D97706; }
+
+    /* Heatmap Cell */
+    .heat-cell {
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .heat-cell.done { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .heat-cell.partial { background: var(--accent-amber-bg); color: var(--accent-amber-text); border-color: var(--accent-amber-border); }
+    .heat-cell.today { outline: 2px solid var(--text); outline-offset: 1px; }
+
+    /* Drawer & Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(10, 16, 14, 0.55);
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .drawer {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      background: var(--bg);
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .drawer-head {
+      padding: 14px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-body { padding: 14px; overflow-y: auto; flex: 1; }
+
+    .modal-center { align-items: center; padding: 16px; }
+    .modal-box {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    #toast.show { opacity: 1; }
+
+    #confettiCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 80; }
+
+    /* Full-Screen Auth Lock Gate */
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-gate-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 22px;
+      box-shadow: 0 12px 32px rgba(16, 24, 20, 0.12);
+      text-align: center;
+    }
+
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .text-xs { font-size: 11.5px; }
+    .text-sm { font-size: 13px; }
+    .muted { color: var(--muted); }
+    .bold { font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Full-Screen Auth Gate: Requires Google Sign-In for Owner & Authorized Viewer -->
+  <div id="authGateOverlay" class="auth-gate" role="dialog" aria-modal="true" aria-label="Google Sign-In Required">
+    <div id="authGateCard" class="auth-gate-card stack"></div>
+  </div>
+
+  <!-- Read-Only Live Progress Banner (Shown for Viewer Account or ?view=readonly) -->
+  <div id="readonlyBanner" class="readonly-banner hidden">
+    <div class="container row-between">
+      <div class="row wrap" style="gap:6px;">
+        <span class="bold">👀 Live Progress (Read-Only)</span>
+        <span id="roLastUpdated" style="opacity:0.85;"></span>
+      </div>
+      <div class="row" style="gap:6px;">
+        <button type="button" class="btn btn-sm btn-indigo" data-action="ro-refresh">🔄 Refresh</button>
+        <button type="button" class="btn btn-sm" data-action="google-signout">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="app-header">
+    <div class="container row-between">
+      <div class="row">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6L9 17l-5-5"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Daily Care Hub</h1>
+          <p class="brand-sub">Skin · Hair · Mouth · Food</p>
+        </div>
+      </div>
+      <div class="row" style="gap:6px;">
+        <span id="syncStatusPill" class="badge hidden">☁️ Synced</span>
+        <span id="headerDayBadge" class="badge badge-home">🏠 Home</span>
+        <button id="darkModeBtn" class="icon-btn" type="button" aria-label="Toggle Dark Mode" data-action="toggle-dark">🌙</button>
+        <button id="openSettingsBtn" class="icon-btn" type="button" aria-label="Open Settings" data-action="open-drawer">⚙️</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container" style="padding-top: 12px;">
+    <section id="view-home" class="stack"></section>
+    <section id="view-skin" class="stack hidden"></section>
+    <section id="view-mouth" class="stack hidden"></section>
+    <section id="view-food" class="stack hidden"></section>
+    <section id="view-progress" class="stack hidden"></section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Primary Navigation">
+    <div id="bottomNavInner" class="bottom-nav-inner">
+      <button type="button" class="nav-item active" data-action="switch-tab" data-tab="home">
+        <span class="nav-emoji">🏠</span><span>Home</span>
+      </button>
+      <button type="button" class="nav-item" data-action="switch-tab" data-tab="skin">
+        <span class="nav-emoji">🧴</span><span>Skin</span>
+      </button>
+      <button type="button" class="nav-item" data-action="switch-tab" data-tab="mouth">
+        <span class="nav-emoji">🦷</span><span>Mouth</span>
+      </button>
+      <button type="button" class="nav-item" data-action="switch-tab" data-tab="food">
+        <span class="nav-emoji">🍛</span><span>Food</span>
+      </button>
+      <button type="button" id="roProgressNavBtn" class="nav-item hidden" data-action="switch-tab" data-tab="progress">
+        <span class="nav-emoji">📈</span><span>Stats</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Settings Drawer Overlay (Owner Only) -->
+  <div id="settingsDrawer" class="overlay hidden" data-action="close-drawer-bg">
+    <div class="drawer" role="dialog" aria-label="Settings Drawer">
+      <div class="drawer-head">
+        <div>
+          <h2 class="card-title">Settings & Cloud Sync</h2>
+          <p class="card-sub">Schedule · Meds · Stats · Live Sync · Data</p>
+        </div>
+        <button type="button" class="icon-btn" data-action="close-drawer" aria-label="Close">✕</button>
+      </div>
+      <div style="padding: 10px 14px 0;">
+        <div class="seg-tabs seg-tabs-5">
+          <button type="button" class="seg-btn active" data-action="drawer-tab" data-dtab="schedule">Sched</button>
+          <button type="button" class="seg-btn" data-action="drawer-tab" data-dtab="meds">Meds</button>
+          <button type="button" class="seg-btn" data-action="drawer-tab" data-dtab="progress">Stats</button>
+          <button type="button" class="seg-btn" data-action="drawer-tab" data-dtab="share">☁️ Live</button>
+          <button type="button" class="seg-btn" data-action="drawer-tab" data-dtab="backup">Data</button>
+        </div>
+      </div>
+      <div id="drawerBody" class="drawer-body stack"></div>
+    </div>
+  </div>
+
+  <!-- Custom Modal: Finish Course Confirmation -->
+  <div id="finishModal" class="overlay modal-center hidden" data-action="close-modal-bg">
+    <div class="modal-box stack">
+      <h3 class="card-title">Mark Course as Finished?</h3>
+      <p id="finishModalText" class="text-xs muted" style="margin:0;"></p>
+      <div class="row" style="justify-content:flex-end;">
+        <button type="button" class="btn" data-action="cancel-finish">Cancel</button>
+        <button type="button" class="btn btn-primary" data-action="confirm-finish">Yes, Finish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Modal: Add New Item -->
+  <div id="addItemModal" class="overlay modal-center hidden" data-action="close-modal-bg">
+    <div class="modal-box stack">
+      <div class="row-between">
+        <h3 class="card-title">Add Med / Product</h3>
+        <button type="button" class="icon-btn" data-action="close-add-modal">✕</button>
+      </div>
+      <form id="addItemForm" class="stack">
+        <div>
+          <label class="text-xs bold muted">Name *</label>
+          <input id="newItemName" class="input" type="text" required placeholder="e.g., Azelaic Acid 10%" style="margin-top:4px;" />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="text-xs bold muted">Section</label>
+            <select id="newItemSection" class="select" style="margin-top:4px;">
+              <option value="morning">Morning (AM)</option>
+              <option value="prebath">Pre-Bath / Shower</option>
+              <option value="night">Night (PM)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs bold muted">Category</label>
+            <select id="newItemCat" class="select" style="margin-top:4px;">
+              <option value="MEDS">MEDS</option>
+              <option value="SKIN">SKIN</option>
+              <option value="HAIR">HAIR</option>
+              <option value="BODY">BODY</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs bold muted">Instructions / Dosage</label>
+          <input id="newItemSub" class="input" type="text" placeholder="e.g., 1 tablet after dinner" style="margin-top:4px;" />
+        </div>
+        <div class="row" style="justify-content:flex-end;">
+          <button type="button" class="btn" data-action="close-add-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Modal: Import Backup -->
+  <div id="importModal" class="overlay modal-center hidden" data-action="close-modal-bg">
+    <div class="modal-box stack">
+      <div class="row-between">
+        <h3 class="card-title">Import Backup JSON</h3>
+        <button type="button" class="icon-btn" data-action="close-import-modal">✕</button>
+      </div>
+      <input id="importFileInput" type="file" accept=".json,application/json" class="text-xs" />
+      <textarea id="importTextarea" class="textarea" rows="5" placeholder="Or paste JSON backup here..."></textarea>
+      <div class="row" style="justify-content:flex-end;">
+        <button type="button" class="btn" data-action="close-import-modal">Cancel</button>
+        <button type="button" class="btn btn-primary" data-action="confirm-import">Restore</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Modal: Reset All Data -->
+  <div id="resetModal" class="overlay modal-center hidden" data-action="close-modal-bg">
+    <div class="modal-box stack">
+      <h3 class="card-title">Reset All Local Data?</h3>
+      <p class="text-xs muted" style="margin:0;">This resets your routine, logs, weight history, and schedule back to defaults and syncs to Firebase.</p>
+      <div class="row" style="justify-content:flex-end;">
+        <button type="button" class="btn" data-action="close-reset-modal">Cancel</button>
+        <button type="button" class="btn btn-danger" data-action="confirm-reset">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">Saved!</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. FIREBASE CONFIG & ACCESS CONTROL (OWNER + AUTHORIZED VIEWER)
+      // =========================================================================
+      const DEFAULT_FIREBASE_DB_URL = "https://daily-care-hub-d9731-default-rtdb.asia-southeast1.firebasedatabase.app";
+      const DEFAULT_FIREBASE_API_KEY = "AIzaSyDv8s3m31mGeVxbx_JNi5Ku2txE9hgYVLA";
+      const DEFAULT_FIREBASE_AUTH_DOMAIN = "daily-care-hub-d9731.firebaseapp.com";
+
+      const OWNER_EMAIL = "saksham15gupta@gmail.com";
+      const VIEWER_EMAIL = "amirthavarshini1901@gmail.com";
+
+      const STORAGE_KEY = 'daily_care_hub_selfcontained_v3';
+      const DB_URL_STORAGE_KEY = 'daily_care_hub_firebase_url_v1';
+      const AUTH_CFG_STORAGE_KEY = 'daily_care_hub_firebase_auth_cfg_v1';
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const URL_FORCE_READONLY = urlParams.get('view') === 'readonly';
+      const PARAM_DB_URL = urlParams.get('db') ? decodeURIComponent(urlParams.get('db')).trim() : '';
+
+      let IS_READONLY = URL_FORCE_READONLY;
+      let currentAuthUser = null;
+      let firebaseAuthReady = false;
+      let authCheckDone = false;
+      let authErrorMsg = '';
+      let isUnsupportedAuthEnv = false;
+      let roRefreshInterval = null;
+
+      // Sync state: 'idle' | 'syncing' | 'synced' | 'error' | 'auth_required'
+      let syncStatus = 'idle';
+      let syncErrorReason = '';
+      let lastSyncTimeStr = '';
+      let cloudPushTimer = null;
+
+      function getActiveDbUrl() {
+        if (PARAM_DB_URL) return PARAM_DB_URL.replace(/\/+$/, '');
+        try {
+          const saved = localStorage.getItem(DB_URL_STORAGE_KEY);
+          if (saved && saved.trim()) return saved.trim().replace(/\/+$/, '');
+        } catch (err) {}
+        return DEFAULT_FIREBASE_DB_URL.trim().replace(/\/+$/, '');
+      }
+
+      function getSavedAuthConfig() {
+        try {
+          const raw = localStorage.getItem(AUTH_CFG_STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            return {
+              apiKey: (p.apiKey || DEFAULT_FIREBASE_API_KEY).trim(),
+              authDomain: (p.authDomain || DEFAULT_FIREBASE_AUTH_DOMAIN).trim(),
+            };
+          }
+        } catch (err) {}
+        return { apiKey: DEFAULT_FIREBASE_API_KEY, authDomain: DEFAULT_FIREBASE_AUTH_DOMAIN };
+      }
+
+      function saveAuthConfig(apiKey, authDomain) {
+        try {
+          localStorage.setItem(
+            AUTH_CFG_STORAGE_KEY,
+            JSON.stringify({
+              apiKey: (apiKey || DEFAULT_FIREBASE_API_KEY).trim(),
+              authDomain: (authDomain || DEFAULT_FIREBASE_AUTH_DOMAIN).trim(),
+            })
+          );
+        } catch (err) {}
+      }
+
+      function isOwnerUser(user) {
+        return Boolean(user && user.email && user.email.toLowerCase() === OWNER_EMAIL.toLowerCase());
+      }
+
+      function isViewerUser(user) {
+        return Boolean(user && user.email && user.email.toLowerCase() === VIEWER_EMAIL.toLowerCase());
+      }
+
+      function isAuthorizedUser(user) {
+        return isOwnerUser(user) || isViewerUser(user);
+      }
+
+      function isBrowserAuthSupported() {
+        try {
+          const proto = window.location && window.location.protocol;
+          const validProto = proto === 'http:' || proto === 'https:' || proto === 'chrome-extension:';
+          if (!validProto) return false;
+          const testKey = '__dch_storage_test__';
+          window.localStorage.setItem(testKey, '1');
+          window.localStorage.removeItem(testKey);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      async function getAuthIdToken() {
+        if (!currentAuthUser || typeof currentAuthUser.getIdToken !== 'function') return '';
+        try {
+          return await currentAuthUser.getIdToken();
+        } catch (err) {
+          console.error('Failed to get ID token:', err);
+          return '';
+        }
+      }
+
+      // =========================================================================
+      // 2. STATIC CONSTANTS & DEFAULT DATA
+      // =========================================================================
+      const DAYS_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Mon -> Sun
+      const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+      const EYE_BRANDS = [
+        'Beauty of Joseon Revive Eye Serum (Ginseng + Retinal)',
+        'Minimalist Vitamin K + Retinal 01% Eye Cream',
+      ];
+
+      const SKIN_FEELS = [
+        { id: 'Tight/Dry', emoji: '🌵' },
+        { id: 'Balanced', emoji: '✨' },
+        { id: 'Oily', emoji: '💧' },
+        { id: 'Irritated', emoji: '🔴' },
+      ];
+
+      // Rotating 7-day high-protein vegetarian meal plan (index = JS getDay())
+      const MEAL_PLANS = [
+        // 0: Sunday
+        {
+          summary: 'Chole + 2 Roti + Jeera Rice + Salad',
+          meals: [
+            { id: 'm_bf', slot: 'Breakfast', name: 'Paneer Besan Chilla (2) + Curd', protein: 28, kcal: 520 },
+            { id: 'm_ln', slot: 'Lunch', name: 'Chole + 2 Roti + Jeera Rice + Beetroot Salad', protein: 26, kcal: 780 },
+            { id: 'm_sn', slot: 'Evening Snack', name: 'Whey Shake + 1 Banana + 10 Almonds', protein: 32, kcal: 420 },
+            { id: 'm_dn', slot: 'Dinner', name: 'Soya Chunks (50g) Bhurji + 2 Roti + Dal', protein: 38, kcal: 680 },
+          ],
+        },
+        // 1: Monday
+        {
+          summary: 'Rajma Chawal + Curd + Paneer Bhurji',
+          meals: [
+            { id: 'm_bf', slot: 'Breakfast', name: 'Oats + Whey + Peanut Butter + Banana', protein: 36, kcal: 610 },
+            { id: 'm_ln', slot: 'Lunch', name: 'Rajma + Jeera Rice + Curd + Cucumber', protein: 24, kcal: 740 },
+            { id: 'm_sn', slot: 'Evening Snack', name: 'Roasted Chana + Sprouts Chaat', protein: 18, kcal: 340 },
+            { id: 'm_dn', slot: 'Dinner', name: '150g Paneer Bhurji + 2 Roti + Sabzi', protein: 36, kcal: 720 },
+          ],
+        },
+        // 2: Tuesday
+        {
+          summary: 'Dal Tadka + Soya Pulao + Curd',
+          meals: [
+            { id: 'm_bf', slot: 'Breakfast', name: 'Moong Dal Chilla (2) + Paneer Stuffing', protein: 30, kcal: 540 },
+            { id: 'm_ln', slot: 'Lunch', name: 'Dal Tadka + 2 Roti + Rice + Curd', protein: 22, kcal: 720 },
+            { id: 'm_sn', slot: 'Evening Snack', name: 'Whey Protein Shake + 2 Dates + Walnuts', protein: 28, kcal: 390 },
+            { id: 'm_dn', slot: 'Dinner', name: 'Soya Chunks Pulao + Boondi Raita', protein: 36, kcal: 690 },
+          ],
+        },
+        // 3: Wednesday
+        {
+          summary: 'Palak Paneer + 2 Roti + Sprouts',
+          meals: [
+            { id: 'm_bf', slot: 'Breakfast', name: 'High-Protein Smoothie (Milk + Whey + Oats)', protein: 35, kcal: 580 },
+            { id: 'm_ln', slot: 'Lunch', name: 'Palak Paneer (150g) + 2 Roti + Rice', protein: 34, kcal: 760 },
+            { id: 'm_sn', slot: 'Evening Snack', name: 'Peanut Chaat + Greek Yogurt / Curd', protein: 20, kcal: 380 },
+            { id: 'm_dn', slot: 'Dinner', name: 'Mixed Dal Khichdi + Ghee + Roasted Papad', protein: 24, kcal: 640 },
+          ],
+        },
+        // 4: Thursday
+        {
+          summary: 'Kadhi Pakora / Dal + Paneer Tikka',
+          meals: [
+            { id: 'm_bf', slot: 'Breakfast', name: '2 Paneer Paratha (light ghee) + Curd', protein: 28, kcal: 620 },
+            { id: 'm_ln', slot: 'Lunch', name: 'Dal Makhani + 2 Roti + Jeera Rice', protein: 24, kcal: 760 },
+            { id: 'm_sn', slot: 'Evening Snack', name: 'Whey Shake + Apple + Peanut Butter', protein: 30, kcal: 410 },
+            { id: 'm_dn', slot: 'Dinner', name: 'Grilled Paneer / Tofu (150g) + 2 Roti', protein: 34, kcal: 650 },
+          ],
+        },
+        // 5: Friday
+        {
+          summary: 'Soya Matar + 2 Roti + Curd',
+          meals: [
+            { id: 'm_bf', slot: 'Breakfast', name: 'Poha with Peanuts + Sprouts + Whey Shake', protein: 34, kcal: 590 },
+            { id: 'm_ln', slot: 'Lunch', name: 'Soya Matar Curry + 2 Roti + Rice', protein: 34, kcal: 740 },
+            { id: 'm_sn', slot: 'Evening Snack', name: 'Curd Bowl + Chia Seeds + Banana', protein: 16, kcal: 360 },
+            { id: 'm_dn', slot: 'Dinner', name: 'Paneer Do Pyaza + 2 Roti + Salad', protein: 32, kcal: 700 },
+          ],
+        },
+        // 6: Saturday
+        {
+          summary: 'Chole + 2 Roti + Jeera Rice + Beetroot',
+          meals: [
+            { id: 'm_bf', slot: 'Breakfast', name: 'Oats + Whey + Almonds + Banana', protein: 35, kcal: 590 },
+            { id: 'm_ln', slot: 'Lunch', name: 'Dal Fry + 2 Roti + Rice + Curd', protein: 22, kcal: 710 },
+            { id: 'm_sn', slot: 'Evening Snack', name: 'Paneer Sandwich (Whole Wheat) + Milk', protein: 26, kcal: 460 },
+            { id: 'm_dn', slot: 'Dinner', name: 'Soya Chunks Stir-Fry + 2 Roti', protein: 36, kcal: 660 },
+          ],
+        },
+      ];
+
+      const MOUTH_TASKS = [
+        { id: 'mouth_floss', name: 'Floss / Interdental Clean', sub: 'Gently clean between back molars & tight gaps.' },
+        { id: 'mouth_salt', name: 'Warm Saltwater Gum Rinse', sub: 'Swish warm saline for 30 seconds to soothe gums.' },
+        { id: 'mouth_tongue', name: 'Tongue Scraper + Soft Brush', sub: '2-minute gentle circular brushing along gumline.' },
+        { id: 'mouth_rinse', name: 'Alcohol-Free Mouthwash', sub: '30-second swish before bed; no water for 15 mins.' },
+      ];
+
+      function getDefaultItems() {
+        return [
+          // MORNING (AM)
+          {
+            id: 'am_aga',
+            section: 'morning',
+            cat: 'MEDS',
+            isMed: true,
+            name: 'AGA 1 mg (Finasteride 1 mg)',
+            sub: '1 tab every morning',
+            scheduleKey: 'daily',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'am_b12',
+            section: 'morning',
+            cat: 'MEDS',
+            isMed: true,
+            name: 'Vitamin B12 (T. Fobit / Nurokind)',
+            sub: '1 tab daily after breakfast',
+            scheduleKey: 'daily',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'pre_onak',
+            section: 'morning',
+            cat: 'BODY',
+            isMed: true,
+            name: 'ONAK SR Lotion (Chest & Shoulder)',
+            sub: 'Apply 30 min before bath, then wash off',
+            officeTip: 'Office tip: Apply right on waking so 30 min finishes before shower.',
+            scheduleKey: 'daily',
+            timerKey: 'pre_onak',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'am_rinse',
+            section: 'morning',
+            cat: 'SKIN',
+            isMed: false,
+            name: 'Lukewarm Water Rinse',
+            sub: 'Rinse only in AM (no cleanser for tight/dry cheeks)',
+            scheduleKey: 'daily',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'am_misbu',
+            section: 'morning',
+            cat: 'SKIN',
+            isMed: false,
+            name: 'MISBU Hydrate Face Serum',
+            sub: '2–3 drops on damp skin',
+            scheduleKey: 'daily',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'am_cerave',
+            section: 'morning',
+            cat: 'SKIN',
+            isMed: false,
+            name: 'CeraVe PM Moisturizing Lotion',
+            sub: 'More on dry cheeks, thin layer on T-zone',
+            scheduleKey: 'daily',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'am_spf',
+            section: 'morning',
+            cat: 'SKIN',
+            isMed: false,
+            name: 'SKIN1004 Hyalu-Cica Sun Serum SPF50+',
+            sub: '2 fingers over face & gently around under-eyes',
+            officeTip: 'Office commute: Reapply if heading out in bright sun.',
+            scheduleKey: 'daily',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'am_morrf',
+            section: 'morning',
+            cat: 'HAIR',
+            isMed: true,
+            name: 'Morr F 5% Lipid Solution (AM)',
+            sub: '1 ml on completely dry scalp',
+            officeTip: 'Office tip: Apply early so scalp dries before commute.',
+            scheduleKey: 'daily',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'am_d3',
+            section: 'morning',
+            cat: 'MEDS',
+            isMed: true,
+            name: 'Calcirol Softgel (Vitamin D3 60,000 IU)',
+            sub: '1 softgel once weekly after a meal',
+            scheduleKey: 'calcirolDays',
+            active: true,
+            archivedAt: null,
+          },
+
+          // PRE-BATH / SCALP WASH (Wed, Sun)
+          {
+            id: 'pre_cytotar',
+            section: 'prebath',
+            cat: 'HAIR',
+            isMed: true,
+            name: 'Cytotar Solution (Coal Tar + Salicylic)',
+            sub: 'Massage onto scalp, leave 10 mins, then rinse thoroughly',
+            scheduleKey: 'cytotarDays',
+            timerKey: 'pre_cytotar',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'pre_mask',
+            section: 'prebath',
+            cat: 'HAIR',
+            isMed: false,
+            name: 'UBiK Trichospire Hair Mask',
+            sub: 'Hair lengths only (avoid scalp) for 3–5 mins after Cytotar',
+            scheduleKey: 'cytotarDays',
+            active: true,
+            archivedAt: null,
+          },
+
+          // NIGHT (PM)
+          {
+            id: 'pm_cleanser',
+            section: 'night',
+            cat: 'SKIN',
+            isMed: false,
+            name: 'COSRX Low pH Good Morning Cleanser',
+            sub: 'Wash with lukewarm water to clear sunscreen & dust',
+            scheduleKey: 'daily',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'pm_misbu',
+            section: 'night',
+            cat: 'SKIN',
+            isMed: false,
+            name: 'MISBU Hydrate Face Serum',
+            sub: '2–3 drops on damp skin',
+            scheduleKey: 'daily',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'pm_remiclin',
+            section: 'night',
+            cat: 'SKIN',
+            isMed: true,
+            name: 'Remiclin Gel (Clindamycin + Nicotinamide)',
+            sub: 'Thin layer on active acne spots only',
+            scheduleKey: 'daily',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'pm_eye',
+            section: 'night',
+            cat: 'SKIN',
+            isMed: false,
+            name: 'Retinal Eye Cream',
+            sub: 'Rice-grain dot gently along orbital bone',
+            scheduleKey: 'retinalDays',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'pm_cerave',
+            section: 'night',
+            cat: 'SKIN',
+            isMed: false,
+            name: 'CeraVe PM Moisturizing Lotion',
+            sub: 'Generous layer on dry cheeks, light on T-zone',
+            scheduleKey: 'daily',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'pm_morrf',
+            section: 'night',
+            cat: 'HAIR',
+            isMed: true,
+            name: 'Morr F 5% Lipid Solution (PM)',
+            sub: '1 ml on dry scalp; let dry before pillow',
+            scheduleKey: 'daily',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'pm_beclosure',
+            section: 'night',
+            cat: 'HAIR',
+            isMed: true,
+            name: 'Beclosure-C Lotion (Scalp)',
+            sub: 'Apply 2x/week on nights before WFH / Weekend',
+            scheduleKey: 'beclosureDays',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'pm_grofia',
+            section: 'night',
+            cat: 'MEDS',
+            isMed: true,
+            name: 'Grofia 2.5 (Oral Minoxidil 2.5 mg)',
+            sub: '1 tab every night',
+            scheduleKey: 'daily',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'pm_vb7',
+            section: 'night',
+            cat: 'MEDS',
+            isMed: true,
+            name: 'VB7 Blak Tablet (Biotin + Minerals)',
+            sub: '1 tab every night after dinner',
+            scheduleKey: 'daily',
+            active: true,
+            archivedAt: null,
+          },
+        ];
+      }
+
+      function getDefaultState() {
+        return {
+          updatedAt: Date.now(),
+          darkMode: false,
+          followUpDate: '2027-01-01',
+          eyeBrand: EYE_BRANDS[0],
+          weightStart: 72.0,
+          weightGoal: 80.0,
+          weights: [], // [{ date: 'YYYY-MM-DD', kg: 72.4 }]
+          proteinTarget: 120,
+          kcalTarget: 2500,
+          schedule: {
+            officeDays: [1, 2, 4],     // Mon, Tue, Thu
+            cytotarDays: [3, 0],       // Wed, Sun
+            beclosureDays: [2, 5],     // Tue, Fri
+            calcirolDays: [0],         // Sun
+            retinalDays: [2, 5, 0],    // Tue, Fri, Sun
+            mouthDays: [1, 5],         // Mon, Fri
+          },
+          items: getDefaultItems(),
+          // logs[YYYY-MM-DD] = { checks: {}, meals: {}, extraProtein: 0, extraKcal: 0, skinFeel: '', note: '' }
+          logs: {},
+        };
+      }
+
+      // =========================================================================
+      // 3. APP STATE, PERSISTENCE & TIMERS
+      // =========================================================================
+      let state = loadState();
+      let activeTab = 'home';
+      let activeDrawerTab = 'schedule';
+      let selectedDateStr = toLocalDateStr(new Date());
+      let skinFilter = 'ALL';
+      let finishMode = false;
+      let pendingFinishId = null;
+      let archiveExpanded = false;
+      let calendarDate = new Date();
+      let celebratedDates = new Set();
+
+      const timers = {
+        pre_onak: { defaultSec: 30 * 60, remainingSec: 30 * 60, running: false, intervalId: null },
+        pre_cytotar: { defaultSec: 10 * 60, remainingSec: 10 * 60, running: false, intervalId: null },
+      };
+
+      function normalizeState(raw) {
+        const def = getDefaultState();
+        if (!raw || typeof raw !== 'object') return def;
+
+        // Merge saved items with default items so missing SKIN/HAIR/MEDS/BODY items are never lost
+        let mergedItems = def.items;
+        if (Array.isArray(raw.items) && raw.items.length > 0) {
+          const byId = new Map();
+          def.items.forEach((d) => byId.set(d.id, { ...d }));
+          raw.items.forEach((saved) => {
+            if (!saved || !saved.id) return;
+            const base = byId.get(saved.id);
+            if (base) {
+              // Keep user's archived state/edits while ensuring core fields exist
+              byId.set(saved.id, { ...base, ...saved });
+            } else {
+              byId.set(saved.id, saved);
+            }
+          });
+          mergedItems = Array.from(byId.values());
+        }
+
+        return {
+          updatedAt: Number(raw.updatedAt) || Date.now(),
+          darkMode: Boolean(raw.darkMode),
+          followUpDate: raw.followUpDate || def.followUpDate,
+          eyeBrand: raw.eyeBrand || def.eyeBrand,
+          weightStart: Number(raw.weightStart) || def.weightStart,
+          weightGoal: Number(raw.weightGoal) || def.weightGoal,
+          weights: Array.isArray(raw.weights) ? raw.weights : [],
+          proteinTarget: Number(raw.proteinTarget) || def.proteinTarget,
+          kcalTarget: Number(raw.kcalTarget) || def.kcalTarget,
+          schedule: { ...def.schedule, ...(raw.schedule || {}) },
+          items: mergedItems,
+          logs: raw.logs && typeof raw.logs === 'object' ? raw.logs : {},
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultState();
+          return normalizeState(JSON.parse(raw));
+        } catch (err) {
+          console.error('loadState error:', err);
+          return getDefaultState();
+        }
+      }
+
+      function saveState(skipCloud) {
+        if (IS_READONLY) return;
+        state.updatedAt = Date.now();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('saveState error:', err);
+        }
+        if (!skipCloud) {
+          scheduleCloudPush();
+        }
+      }
+
+      // =========================================================================
+      // 4. FIREBASE AUTHENTICATION & AUTHENTICATED CLOUD SYNC
+      // =========================================================================
+      function renderAuthGate() {
+        const overlay = document.getElementById('authGateOverlay');
+        const card = document.getElementById('authGateCard');
+        if (!overlay || !card) return;
+
+        if (isAuthorizedUser(currentAuthUser)) {
+          overlay.classList.add('hidden');
+          return;
+        }
+
+        overlay.classList.remove('hidden');
+        const sdkLoaded = typeof window.firebase !== 'undefined' && Boolean(window.firebase.auth);
+        const canSignIn = sdkLoaded && !isUnsupportedAuthEnv;
+
+        if (!authCheckDone && sdkLoaded) {
+          card.innerHTML = `
+            <div class="brand-icon" style="width:52px; height:52px; border-radius:16px; margin:0 auto;">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            </div>
+            <div>
+              <h2 class="brand-title" style="font-size:18px;">Daily Care Hub</h2>
+              <p class="text-xs muted" style="margin:6px 0 0;">⏳ Checking your Google session...</p>
+            </div>
+          `;
+          return;
+        }
+
+        const envNotice = isUnsupportedAuthEnv
+          ? 'Google Sign-In requires a standard https:// page (such as your GitHub Pages link) with storage enabled.'
+          : sdkLoaded
+          ? 'Restricted to authorized accounts only.'
+          : '⚠️ Internet connection required to sign in.';
+
+        card.innerHTML = `
+          <div class="brand-icon" style="width:52px; height:52px; border-radius:16px; margin:0 auto;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <div>
+            <h2 class="brand-title" style="font-size:19px;">Daily Care Hub</h2>
+            <p class="text-xs muted" style="margin:4px 0 0;">
+              ${URL_FORCE_READONLY ? 'Sign in with Google to view live progress (Read-Only).' : 'Private tracker — Google Sign-In required.'}
+            </p>
+          </div>
+          ${authErrorMsg ? `
+            <div style="background:var(--danger-bg); border:1px solid var(--danger-border); color:var(--danger-text); border-radius:12px; padding:10px 12px; font-size:12px; font-weight:600; text-align:left;">
+              ${escapeHtml(authErrorMsg)}
+            </div>
+          ` : ''}
+          <button type="button" class="btn btn-primary btn-full" style="padding:12px 14px; font-size:13.5px;" data-action="google-signin" ${!canSignIn ? 'disabled' : ''}>
+            🔑 Sign in with Google
+          </button>
+          <p class="text-xs muted" style="margin:0;">
+            ${escapeHtml(envNotice)}
+          </p>
+        `;
+      }
+
+      function initFirebaseAuth() {
+        if (typeof window.firebase === 'undefined' || !window.firebase.auth) {
+          firebaseAuthReady = false;
+          authCheckDone = true;
+          renderAuthGate();
+          return false;
+        }
+
+        if (!isBrowserAuthSupported()) {
+          firebaseAuthReady = false;
+          isUnsupportedAuthEnv = true;
+          authCheckDone = true;
+          authErrorMsg = 'Preview sandboxes using blob/sandboxed frames do not support Firebase Auth. Open your live https://thesakshamgupta.github.io/daily-care-hub/ URL in a browser to sign in.';
+          renderAuthGate();
+          return false;
+        }
+
+        isUnsupportedAuthEnv = false;
+
+        const cfg = getSavedAuthConfig();
+        const dbUrl = getActiveDbUrl();
+        if (!cfg.apiKey) {
+          firebaseAuthReady = false;
+          authCheckDone = true;
+          renderAuthGate();
+          return false;
+        }
+
+        try {
+          if (window.firebase.apps && window.firebase.apps.length > 0) {
+            const existing = window.firebase.apps[0];
+            if (existing.options && existing.options.apiKey !== cfg.apiKey) {
+              existing.delete().then(() => initFirebaseAuth());
+              return false;
+            }
+          } else {
+            window.firebase.initializeApp({
+              apiKey: cfg.apiKey,
+              authDomain: cfg.authDomain || DEFAULT_FIREBASE_AUTH_DOMAIN,
+              databaseURL: dbUrl || DEFAULT_FIREBASE_DB_URL,
+            });
+          }
+
+          firebaseAuthReady = true;
+
+          // Handle mobile redirect sign-in result gracefully without noisy errors in restricted frames
+          window.firebase.auth().getRedirectResult().catch((err) => {
+            if (err && err.code === 'auth/operation-not-supported-in-this-environment') {
+              isUnsupportedAuthEnv = true;
+              authErrorMsg = 'This preview environment does not support Firebase Auth. Open your live https:// GitHub Pages link in a browser to sign in.';
+              renderAuthGate();
+            } else if (err && err.code) {
+              console.error('Redirect result error:', err);
+              authErrorMsg = `Sign-in failed (${err.code}). Please try again.`;
+              renderAuthGate();
+            }
+          });
+
+          window.firebase.auth().onAuthStateChanged((user) => {
+            authCheckDone = true;
+            if (roRefreshInterval) {
+              clearInterval(roRefreshInterval);
+              roRefreshInterval = null;
+            }
+
+            if (user && !isAuthorizedUser(user)) {
+              const badEmail = user.email || 'this account';
+              authErrorMsg = `⛔ Access denied for ${badEmail}. Only authorized accounts can open this app.`;
+              currentAuthUser = null;
+              window.firebase.auth().signOut().catch(() => {});
+              showToast(`⛔ Access denied: ${badEmail}`);
+              renderAuthGate();
+              renderHeader();
+              return;
+            }
+
+            if (isAuthorizedUser(user)) {
+              authErrorMsg = '';
+              currentAuthUser = user;
+              IS_READONLY = URL_FORCE_READONLY || isViewerUser(user);
+
+              if (IS_READONLY) {
+                document.getElementById('settingsDrawer').classList.add('hidden');
+              }
+
+              // Pull latest state with authenticated ID token
+              if (getActiveDbUrl()) {
+                pullStateFromCloud(true).then(() => {
+                  if (!IS_READONLY && syncStatus === 'auth_required') {
+                    scheduleCloudPush();
+                  }
+                });
+                if (IS_READONLY) {
+                  roRefreshInterval = setInterval(() => {
+                    pullStateFromCloud(true);
+                  }, 20000);
+                }
+              }
+            } else {
+              currentAuthUser = null;
+              IS_READONLY = URL_FORCE_READONLY;
+            }
+
+            renderAuthGate();
+            renderAll();
+          });
+
+          return true;
+        } catch (err) {
+          console.error('initFirebaseAuth error:', err);
+          firebaseAuthReady = false;
+          authCheckDone = true;
+          renderAuthGate();
+          return false;
+        }
+      }
+
+      async function signInWithGoogle() {
+        if (isUnsupportedAuthEnv || !isBrowserAuthSupported()) {
+          isUnsupportedAuthEnv = true;
+          authErrorMsg = 'Firebase Google Sign-In is not supported in this preview environment. Open your live GitHub Pages URL in a browser.';
+          renderAuthGate();
+          showToast('⚠️ Sign in on your live https:// URL.');
+          return;
+        }
+        if (typeof window.firebase === 'undefined' || !window.firebase.auth) {
+          showToast('⚠️ Offline or Firebase SDK unavailable.');
+          return;
+        }
+        const cfg = getSavedAuthConfig();
+        if (!cfg.apiKey) {
+          showToast('⚠️ Missing Firebase Web API Key.');
+          return;
+        }
+        if (!firebaseAuthReady) initFirebaseAuth();
+        if (!firebaseAuthReady) {
+          showToast('⚠️ Could not initialize Firebase Auth.');
+          return;
+        }
+        authErrorMsg = '';
+        const provider = new window.firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        try {
+          const cred = await window.firebase.auth().signInWithPopup(provider);
+          if (cred && cred.user && isOwnerUser(cred.user)) {
+            showToast('✅ Signed in as Owner!');
+          } else if (cred && cred.user && isViewerUser(cred.user)) {
+            showToast('✅ Signed in (Read-Only View)');
+          }
+        } catch (err) {
+          if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+            try {
+              await window.firebase.auth().signInWithRedirect(provider);
+            } catch (redErr) {
+              console.error('Redirect sign-in error:', redErr);
+              showToast('❌ Google Sign-In failed.');
+            }
+          } else if (err && err.code !== 'auth/popup-closed-by-user') {
+            console.error('Popup sign-in error:', err);
+            authErrorMsg = `Sign-in error: ${err.code || 'Please try again.'}`;
+            renderAuthGate();
+            showToast('❌ Google Sign-In failed.');
+          }
+        }
+      }
+
+      async function signOutGoogle() {
+        if (roRefreshInterval) {
+          clearInterval(roRefreshInterval);
+          roRefreshInterval = null;
+        }
+        try {
+          if (typeof window.firebase !== 'undefined' && window.firebase.auth) {
+            await window.firebase.auth().signOut();
+          }
+        } catch (err) {
+          console.error('Sign out error:', err);
+        }
+        currentAuthUser = null;
+        IS_READONLY = URL_FORCE_READONLY;
+        document.getElementById('settingsDrawer').classList.add('hidden');
+        renderAuthGate();
+        renderAll();
+        showToast('Signed out.');
+      }
+
+      function scheduleCloudPush() {
+        if (IS_READONLY || !isOwnerUser(currentAuthUser)) return;
+        const dbUrl = getActiveDbUrl();
+        if (!dbUrl) return;
+        clearTimeout(cloudPushTimer);
+        syncStatus = 'syncing';
+        renderHeader();
+        cloudPushTimer = setTimeout(() => {
+          pushStateToCloud(false);
+        }, 450);
+      }
+
+      async function pushStateToCloud(showFeedback) {
+        if (IS_READONLY) return false;
+        const dbUrl = getActiveDbUrl();
+        if (!dbUrl) {
+          syncStatus = 'idle';
+          renderHeader();
+          return false;
+        }
+        if (!isOwnerUser(currentAuthUser)) {
+          syncStatus = 'auth_required';
+          renderHeader();
+          if (showFeedback) showToast('🔒 Owner sign-in required to sync.');
+          return false;
+        }
+
+        syncStatus = 'syncing';
+        renderHeader();
+        try {
+          const token = await getAuthIdToken();
+          const endpoint = `${dbUrl}/dailyCareHub.json${token ? '?auth=' + encodeURIComponent(token) : ''}`;
+          const res = await fetch(endpoint, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(state),
+          });
+          if (res.status === 401 || res.status === 403) {
+            syncStatus = 'auth_required';
+            syncErrorReason = 'Permission denied by Firebase Rules';
+            renderHeader();
+            if (showFeedback) showToast('🔒 Permission denied. Check Firebase Rules.');
+            return false;
+          }
+          if (!res.ok) {
+            const errText = await res.text().catch(() => '');
+            throw new Error(`HTTP ${res.status}${errText ? ': ' + errText.slice(0, 80) : ''}`);
+          }
+          syncStatus = 'synced';
+          syncErrorReason = '';
+          lastSyncTimeStr = formatClockNow();
+          renderHeader();
+          if (showFeedback) showToast('☁️ Synced to Firebase!');
+          return true;
+        } catch (err) {
+          console.error('Cloud push failed:', err);
+          syncStatus = 'error';
+          syncErrorReason = err && err.message ? err.message : 'Network error';
+          renderHeader();
+          if (showFeedback) showToast(`❌ Sync failed (${syncErrorReason})`);
+          return false;
+        }
+      }
+
+      async function pullStateFromCloud(silent) {
+        const dbUrl = getActiveDbUrl();
+        if (!dbUrl || !isAuthorizedUser(currentAuthUser)) return false;
+
+        try {
+          const token = await getAuthIdToken();
+          const endpoint = `${dbUrl}/dailyCareHub.json${token ? '?auth=' + encodeURIComponent(token) : ''}`;
+          const res = await fetch(endpoint, { method: 'GET', cache: 'no-store' });
+
+          if (res.status === 401 || res.status === 403) {
+            syncStatus = 'auth_required';
+            syncErrorReason = 'Read denied by Firebase Rules';
+            renderHeader();
+            if (!silent) showToast('🔒 Read denied. Check Firebase Rules for your email.');
+            return false;
+          }
+          if (!res.ok) {
+            const errText = await res.text().catch(() => '');
+            throw new Error(`HTTP ${res.status}${errText ? ': ' + errText.slice(0, 80) : ''}`);
+          }
+          const remote = await res.json();
+
+          if (remote && typeof remote === 'object') {
+            const remoteTs = Number(remote.updatedAt) || 0;
+            const localTs = Number(state.updatedAt) || 0;
+
+            if (IS_READONLY || remoteTs >= localTs) {
+              const prevDark = state.darkMode;
+              state = normalizeState(remote);
+              if (IS_READONLY) state.darkMode = prevDark; // Let viewer keep own dark mode
+              if (!IS_READONLY) {
+                try {
+                  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (err) {}
+              }
+            } else if (!IS_READONLY && localTs > remoteTs) {
+              // Local owner changes are newer — push up
+              scheduleCloudPush();
+            }
+          } else if (!IS_READONLY && isOwnerUser(currentAuthUser)) {
+            // Cloud DB is empty — initialize with local state
+            scheduleCloudPush();
+          }
+
+          syncStatus = 'synced';
+          syncErrorReason = '';
+          lastSyncTimeStr = formatClockNow();
+          renderAll();
+          if (!silent) showToast('🔄 Refreshed live data!');
+          return true;
+        } catch (err) {
+          console.error('Cloud pull failed:', err);
+          syncStatus = 'error';
+          syncErrorReason = err && err.message ? err.message : 'Network error';
+          renderHeader();
+          if (!silent) showToast(`❌ Load failed (${syncErrorReason})`);
+          return false;
+        }
+      }
+
+      // =========================================================================
+      // 5. DATE & ROUTINE HELPERS
+      // =========================================================================
+      function toLocalDateStr(dt) {
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function fromLocalDateStr(str) {
+        const [y, m, d] = str.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function addDays(dateStr, delta) {
+        const dt = fromLocalDateStr(dateStr);
+        dt.setDate(dt.getDate() + delta);
+        return toLocalDateStr(dt);
+      }
+
+      function formatClockNow() {
+        return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function formatDisplayDate(dateStr) {
+        const dt = fromLocalDateStr(dateStr);
+        const todayStr = toLocalDateStr(new Date());
+        const yestStr = addDays(todayStr, -1);
+        const tomStr = addDays(todayStr, 1);
+        const sub = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        if (dateStr === todayStr) return { title: 'Today', sub, isToday: true };
+        if (dateStr === yestStr) return { title: 'Yesterday', sub, isToday: false };
+        if (dateStr === tomStr) return { title: 'Tomorrow', sub, isToday: false };
+        return { title: dt.toLocaleDateString('en-US', { weekday: 'long' }), sub, isToday: false };
+      }
+
+      function isOfficeDay(dateStr) {
+        return (state.schedule.officeDays || []).includes(fromLocalDateStr(dateStr).getDay());
+      }
+
+      function isMouthDay(dateStr) {
+        return (state.schedule.mouthDays || []).includes(fromLocalDateStr(dateStr).getDay());
+      }
+
+      function getLog(dateStr, create) {
+        if (!state.logs[dateStr]) {
+          if (!create) return { checks: {}, meals: {}, extraProtein: 0, extraKcal: 0, skinFeel: '', note: '' };
+          state.logs[dateStr] = { checks: {}, meals: {}, extraProtein: 0, extraKcal: 0, skinFeel: '', note: '' };
+        }
+        const lg = state.logs[dateStr];
+        if (!lg.checks) lg.checks = {};
+        if (!lg.meals) lg.meals = {};
+        return lg;
+      }
+
+      function isSkinItemVisible(item, dateStr) {
+        const dayIdx = fromLocalDateStr(dateStr).getDay();
+        const log = state.logs[dateStr];
+        if (!item.active) {
+          if (item.archivedAt && dateStr >= item.archivedAt) return false;
+          if (!item.archivedAt && !(log && log.checks && log.checks[item.id])) return false;
+        }
+        if (item.scheduleKey === 'daily') return true;
+        const arr = state.schedule[item.scheduleKey];
+        return Array.isArray(arr) ? arr.includes(dayIdx) : true;
+      }
+
+      function getSkinItemsForDate(dateStr) {
+        return state.items
+          .filter((it) => isSkinItemVisible(it, dateStr))
+          .map((it) => (it.id === 'pm_eye' ? { ...it, name: `Retinal Eye Cream (${state.eyeBrand.split(' ')[0]})` } : it));
+      }
+
+      function getMealPlanForDate(dateStr) {
+        const idx = fromLocalDateStr(dateStr).getDay();
+        return MEAL_PLANS[idx] || MEAL_PLANS[0];
+      }
+
+      function getDayStats(dateStr) {
+        const log = getLog(dateStr, false);
+        const skinItems = getSkinItemsForDate(dateStr);
+        const skinDone = skinItems.filter((i) => log.checks[i.id]).length;
+
+        const mouthActive = isMouthDay(dateStr);
+        const mouthTotal = mouthActive ? MOUTH_TASKS.length : 0;
+        const mouthDone = mouthActive ? MOUTH_TASKS.filter((m) => log.checks[m.id]).length : 0;
+
+        const plan = getMealPlanForDate(dateStr);
+        const mealsTotal = plan.meals.length;
+        let mealsDone = 0;
+        let protein = Number(log.extraProtein) || 0;
+        let kcal = Number(log.extraKcal) || 0;
+        plan.meals.forEach((m) => {
+          if (log.meals[m.id]) {
+            mealsDone++;
+            protein += m.protein;
+            kcal += m.kcal;
+          }
+        });
+
+        const total = skinItems.length + mouthTotal + mealsTotal;
+        const done = skinDone + mouthDone + mealsDone;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+        return {
+          skinDone, skinTotal: skinItems.length,
+          mouthActive, mouthDone, mouthTotal,
+          mealsDone, mealsTotal, protein, kcal,
+          done, total, pct,
+          isComplete: total > 0 && done === total,
+          isPartial: done > 0 && done < total,
+        };
+      }
+
+      function getStreakStats() {
+        const todayStr = toLocalDateStr(new Date());
+        let current = 0;
+        let cursor = todayStr;
+        if (getDayStats(cursor).done === 0) cursor = addDays(cursor, -1);
+        while (getDayStats(cursor).done > 0) {
+          current++;
+          cursor = addDays(cursor, -1);
+        }
+        const activeDates = Object.keys(state.logs).filter((d) => getDayStats(d).done > 0).sort();
+        let best = 0;
+        let run = 0;
+        for (let i = 0; i < activeDates.length; i++) {
+          if (i === 0 || addDays(activeDates[i - 1], 1) === activeDates[i]) run++;
+          else run = 1;
+          if (run > best) best = run;
+        }
+        return { current, best: Math.max(best, current) };
+      }
+
+      function getLatestWeight() {
+        if (!state.weights || state.weights.length === 0) return state.weightStart;
+        const sorted = [...state.weights].sort((a, b) => (a.date > b.date ? 1 : -1));
+        return Number(sorted[sorted.length - 1].kg) || state.weightStart;
+      }
+
+      function getWeightProgressPct() {
+        const curr = getLatestWeight();
+        const span = state.weightGoal - state.weightStart;
+        if (span <= 0) return 0;
+        return Math.max(0, Math.min(100, Math.round(((curr - state.weightStart) / span) * 100)));
+      }
+
+      function getDaysUntilFollowUp() {
+        if (!state.followUpDate) return null;
+        const today = fromLocalDateStr(toLocalDateStr(new Date()));
+        const target = fromLocalDateStr(state.followUpDate);
+        return Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+      }
+
+      // =========================================================================
+      // 6. TIMERS & CONFETTI
+      // =========================================================================
+      function formatMMSS(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function toggleTimer(key) {
+        const t = timers[key];
+        if (!t) return;
+        if (t.running) {
+          clearInterval(t.intervalId);
+          t.running = false;
+        } else {
+          if (t.remainingSec <= 0) t.remainingSec = t.defaultSec;
+          t.running = true;
+          t.intervalId = setInterval(() => {
+            t.remainingSec--;
+            updateTimerUI(key);
+            if (t.remainingSec <= 0) {
+              clearInterval(t.intervalId);
+              t.running = false;
+              showToast(`⏰ ${key === 'pre_onak' ? 'ONAK SR 30:00' : 'Cytotar 10:00'} timer finished!`);
+              updateTimerUI(key);
+            }
+          }, 1000);
+        }
+        updateTimerUI(key);
+      }
+
+      function resetTimer(key) {
+        const t = timers[key];
+        if (!t) return;
+        clearInterval(t.intervalId);
+        t.running = false;
+        t.remainingSec = t.defaultSec;
+        updateTimerUI(key);
+      }
+
+      function updateTimerUI(key) {
+        const t = timers[key];
+        const disp = document.getElementById(`timer-disp-${key}`);
+        const btn = document.getElementById(`timer-btn-${key}`);
+        if (disp) disp.textContent = formatMMSS(t.remainingSec);
+        if (btn) {
+          btn.textContent = t.running ? 'Pause' : t.remainingSec < t.defaultSec && t.remainingSec > 0 ? 'Resume' : 'Start';
+          btn.className = t.running ? 'btn btn-sm btn-amber' : 'btn btn-sm btn-primary';
+        }
+      }
+
+      function launchConfetti() {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#2F7A5D', '#14B8A6', '#F59E0B', '#4F46E5', '#10B981', '#F43F5E'];
+        const particles = Array.from({ length: 75 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -10 - Math.random() * 90,
+          w: 6 + Math.random() * 5,
+          h: 4 + Math.random() * 4,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4.5,
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 10,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+        }));
+        let frame = 0;
+        function step() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.08;
+            p.rot += p.vRot;
+            if (frame > 75) p.alpha -= 0.025;
+            if (p.alpha > 0 && p.y < canvas.height + 20) {
+              alive = true;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, p.alpha);
+              ctx.translate(p.x, p.y);
+              ctx.rotate((p.rot * Math.PI) / 180);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              ctx.restore();
+            }
+          }
+          frame++;
+          if (alive && frame < 140) requestAnimationFrame(step);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        requestAnimationFrame(step);
+      }
+
+      // =========================================================================
+      // 7. RENDERING: HEADER & NAVIGATION
+      // =========================================================================
+      function applyDarkMode() {
+        document.documentElement.classList.toggle('dark', state.darkMode);
+        document.getElementById('darkModeBtn').textContent = state.darkMode ? '☀️' : '🌙';
+      }
+
+      function renderHeader() {
+        const office = isOfficeDay(selectedDateStr);
+        const dayBadge = document.getElementById('headerDayBadge');
+        dayBadge.textContent = office ? '🏢 Office' : '🏠 Home';
+        dayBadge.className = office ? 'badge badge-office' : 'badge badge-home';
+
+        // Read-only banner & controls
+        const roBanner = document.getElementById('readonlyBanner');
+        const settingsBtn = document.getElementById('openSettingsBtn');
+        const roProgBtn = document.getElementById('roProgressNavBtn');
+        const navInner = document.getElementById('bottomNavInner');
+
+        roBanner.classList.toggle('hidden', !IS_READONLY || !isAuthorizedUser(currentAuthUser));
+        settingsBtn.classList.toggle('hidden', IS_READONLY);
+        roProgBtn.classList.toggle('hidden', !IS_READONLY);
+        navInner.classList.toggle('cols-5', IS_READONLY);
+
+        if (IS_READONLY) {
+          document.getElementById('roLastUpdated').textContent = lastSyncTimeStr ? `· Updated ${lastSyncTimeStr}` : '';
+        }
+
+        // Cloud sync status pill
+        const pill = document.getElementById('syncStatusPill');
+        if (!getActiveDbUrl()) {
+          pill.classList.add('hidden');
+        } else {
+          pill.classList.remove('hidden');
+          if (syncStatus === 'syncing') {
+            pill.textContent = '⏳ Syncing';
+            pill.className = 'badge badge-amber';
+          } else if (syncStatus === 'synced') {
+            pill.textContent = '☁️ Synced';
+            pill.className = 'badge badge-teal';
+          } else if (syncStatus === 'auth_required') {
+            pill.textContent = '🔒 Locked';
+            pill.className = 'badge badge-amber';
+          } else if (syncStatus === 'error') {
+            pill.textContent = '⚠️ Sync Err';
+            pill.title = syncErrorReason || 'Sync error';
+            pill.className = 'badge badge-danger';
+          } else {
+            pill.textContent = '☁️ Ready';
+            pill.className = 'badge';
+          }
+        }
+      }
+
+      function renderDateNavHtml() {
+        const info = formatDisplayDate(selectedDateStr);
+        return `
+          <div class="card row-between" style="padding:10px 12px;">
+            <button type="button" class="icon-btn" data-action="prev-day" aria-label="Previous Day">‹</button>
+            <div style="text-align:center;">
+              <div class="row" style="justify-content:center; gap:6px;">
+                <span class="bold" style="font-size:15px;">${escapeHtml(info.title)}</span>
+                ${!info.isToday ? `<button type="button" class="btn btn-sm btn-soft" data-action="jump-today">Today</button>` : ''}
+              </div>
+              <div class="text-xs muted">${escapeHtml(info.sub)}</div>
+            </div>
+            <button type="button" class="icon-btn" data-action="next-day" aria-label="Next Day">›</button>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 8. RENDERING: HOME TAB
+      // =========================================================================
+      function renderHomeView() {
+        const stats = getDayStats(selectedDateStr);
+        const streaks = getStreakStats();
+        const office = isOfficeDay(selectedDateStr);
+        const log = getLog(selectedDateStr, false);
+        const latestW = getLatestWeight();
+        const wPct = getWeightProgressPct();
+        const tomorrowPlan = getMealPlanForDate(addDays(selectedDateStr, 1));
+        const tomorrowDayName = DAY_SHORT[fromLocalDateStr(addDays(selectedDateStr, 1)).getDay()];
+        const daysLeft = getDaysUntilFollowUp();
+
+        const circ = 2 * Math.PI * 36;
+        const offset = circ - (stats.pct / 100) * circ;
+
+        let msg = office
+          ? 'Office day! Start ONAK SR early for a smooth morning.'
+          : 'Home day! Great pace for full skin & food care.';
+        if (stats.pct >= 100) msg = '100% Complete! Incredible consistency today! 🎉';
+        else if (stats.pct >= 65) msg = 'Almost there! Finish strong tonight.';
+        else if (stats.pct > 0) msg = 'Great momentum — keep checking off steps!';
+
+        let followUpSub = 'Set a date';
+        if (daysLeft !== null) {
+          if (daysLeft > 0) followUpSub = `In ${daysLeft} day${daysLeft === 1 ? '' : 's'}`;
+          else if (daysLeft === 0) followUpSub = 'Today!';
+          else followUpSub = `${Math.abs(daysLeft)}d ago`;
+        }
+
+        document.getElementById('view-home').innerHTML = `
+          ${renderDateNavHtml()}
+
+          <!-- Hero Ring Card -->
+          <div class="card stack">
+            <div class="row" style="gap:14px;">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 88 88">
+                  <circle class="ring-bg" cx="44" cy="44" r="36"></circle>
+                  <circle class="ring-fg" cx="44" cy="44" r="36" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"></circle>
+                </svg>
+                <div class="ring-center">
+                  <span class="ring-pct">${stats.pct}%</span>
+                  <span class="ring-cnt">${stats.done}/${stats.total}</span>
+                </div>
+              </div>
+              <div class="flex-1 stack" style="gap:7px;">
+                <p class="bold text-sm" style="margin:0;">${escapeHtml(msg)}</p>
+                <div class="row wrap" style="gap:6px;">
+                  <span class="badge badge-amber">🔥 ${streaks.current}d Streak</span>
+                  <span class="badge">🏆 Best ${streaks.best}d</span>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-soft btn-full" data-action="share-summary">
+              📤 Share Today's Progress
+            </button>
+          </div>
+
+          <!-- Weight Goal Card -->
+          <div class="module-card stack" style="gap:8px;" data-action="switch-tab" data-tab="food">
+            <div class="row-between">
+              <span class="bold text-sm">⚖️ Weight Goal: ${state.weightStart.toFixed(1)} → ${state.weightGoal.toFixed(1)} kg</span>
+              <span class="text-xs bold" style="color:var(--primary);">${latestW.toFixed(1)} kg (${wPct}%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${wPct}%;"></div></div>
+          </div>
+
+          <!-- Module Summary Cards -->
+          <div class="module-card row-between" data-action="switch-tab" data-tab="skin">
+            <div>
+              <div class="bold text-sm">🧴 Skin, Hair & Meds</div>
+              <div class="text-xs muted">AM/PM Skincare · Scalp · Prescriptions</div>
+            </div>
+            <span class="badge ${stats.skinDone === stats.skinTotal && stats.skinTotal > 0 ? 'badge-home' : ''}">
+              ${stats.skinDone} / ${stats.skinTotal}
+            </span>
+          </div>
+
+          <div class="module-card row-between" data-action="switch-tab" data-tab="mouth">
+            <div>
+              <div class="bold text-sm">🦷 Mouth & Gum Care</div>
+              <div class="text-xs muted">${stats.mouthActive ? 'Scheduled care day' : 'Rest Day — No mouth routine today'}</div>
+            </div>
+            <span class="badge ${stats.mouthActive ? (stats.mouthDone === stats.mouthTotal ? 'badge-home' : 'badge-indigo') : ''}">
+              ${stats.mouthActive ? `${stats.mouthDone} / ${stats.mouthTotal}` : 'Rest Day'}
+            </span>
+          </div>
+
+          <div class="module-card stack" style="gap:6px;" data-action="switch-tab" data-tab="food">
+            <div class="row-between">
+              <div>
+                <div class="bold text-sm">🍛 Food & Nutrition</div>
+                <div class="text-xs muted">${stats.protein}g P · ${stats.kcal} kcal logged</div>
+              </div>
+              <span class="badge badge-amber">${stats.mealsDone} / ${stats.mealsTotal} meals</span>
+            </div>
+            <div class="row-between text-xs muted" style="padding-top:6px; border-top:1px solid var(--border);">
+              <span class="truncate">Tomorrow (${tomorrowDayName}): ${escapeHtml(tomorrowPlan.summary)}</span>
+              <span class="bold shrink-0" style="color:var(--primary);">See Plan →</span>
+            </div>
+          </div>
+
+          <!-- Dermatologist Follow-Up -->
+          <div class="card row-between">
+            <div>
+              <div class="bold text-sm">🩺 Dermatologist Follow-Up</div>
+              <div class="text-xs muted">${escapeHtml(followUpSub)}</div>
+            </div>
+            <input
+              type="date"
+              class="input"
+              style="width:auto; padding:6px 9px; font-size:12px;"
+              value="${escapeHtml(state.followUpDate || '')}"
+              data-action="set-followup"
+              ${IS_READONLY ? 'disabled' : ''}
+            />
+          </div>
+
+          <!-- Skin Feel & Daily Note -->
+          <div class="card stack" style="gap:10px;">
+            <div>
+              <div class="bold text-sm">How did your skin feel today?</div>
+              <div class="row wrap" style="margin-top:8px;">
+                ${SKIN_FEELS.map((f) => `
+                  <button type="button" class="pill-btn ${log.skinFeel === f.id ? 'active' : ''}" data-action="set-feel" data-feel="${f.id}" ${IS_READONLY ? 'disabled' : ''}>
+                    ${f.emoji} ${f.id}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div>
+              <label class="text-xs bold muted">Daily Note</label>
+              <textarea
+                class="textarea"
+                rows="2"
+                placeholder="${IS_READONLY ? 'No note logged for this day.' : 'Add a quick note about skin, scalp, or energy...'}"
+                data-action="edit-note"
+                style="margin-top:4px;"
+                ${IS_READONLY ? 'disabled' : ''}
+              >${escapeHtml(log.note || '')}</textarea>
+            </div>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 9. RENDERING: SKIN, HAIR & MEDS TAB
+      // =========================================================================
+      function renderSkinView() {
+        const log = getLog(selectedDateStr, false);
+        const office = isOfficeDay(selectedDateStr);
+        const items = getSkinItemsForDate(selectedDateStr);
+
+        const sections = [
+          { id: 'morning', title: 'Morning (AM)', emoji: '☀️', items: items.filter((i) => i.section === 'morning') },
+          { id: 'prebath', title: 'Pre-Bath / Scalp Wash', emoji: '🚿', items: items.filter((i) => i.section === 'prebath') },
+          { id: 'night', title: 'Night (PM)', emoji: '🌙', items: items.filter((i) => i.section === 'night') },
+        ];
+
+        const cats = ['ALL', 'SKIN', 'HAIR', 'MEDS', 'BODY'];
+
+        const sectionsHtml = sections
+          .map((sec) => {
+            const visible = skinFilter === 'ALL' ? sec.items : sec.items.filter((i) => i.cat === skinFilter);
+            if (visible.length === 0) return '';
+            const doneCount = visible.filter((i) => log.checks[i.id]).length;
+            const allDone = doneCount === visible.length;
+
+            const rows = visible
+              .map((item) => {
+                const checked = Boolean(log.checks[item.id]);
+                const catCls =
+                  item.cat === 'MEDS' ? 'badge-indigo' : item.cat === 'HAIR' ? 'badge-teal' : item.cat === 'BODY' ? 'badge-amber' : 'badge-home';
+
+                const timerHtml = item.timerKey
+                  ? (() => {
+                      const t = timers[item.timerKey];
+                      const label = item.timerKey === 'pre_onak' ? '30:00 Wait' : '10:00 Wait';
+                      const btnLbl = t.running ? 'Pause' : t.remainingSec < t.defaultSec && t.remainingSec > 0 ? 'Resume' : 'Start';
+                      return `
+                        <div class="timer-box">
+                          <span class="muted bold">⏱ ${label}</span>
+                          <span id="timer-disp-${item.timerKey}" class="timer-digits">${formatMMSS(t.remainingSec)}</span>
+                          <button type="button" id="timer-btn-${item.timerKey}" class="btn btn-sm ${t.running ? 'btn-amber' : 'btn-primary'}" data-action="timer-toggle" data-timer="${item.timerKey}">${btnLbl}</button>
+                          <button type="button" class="btn btn-sm" data-action="timer-reset" data-timer="${item.timerKey}">Reset</button>
+                        </div>
+                      `;
+                    })()
+                  : '';
+
+                return `
+                  <div class="task-row">
+                    <button
+                      type="button"
+                      class="check-box ${checked ? 'checked' : ''} ${IS_READONLY ? 'readonly' : ''}"
+                      data-action="toggle-check"
+                      data-id="${item.id}"
+                      aria-label="Toggle ${escapeHtml(item.name)}"
+                    >${checked ? '✓' : ''}</button>
+                    <div class="flex-1">
+                      <div class="row-between">
+                        <span class="badge ${catCls}" style="font-size:10px; padding:2px 7px;">${item.cat}</span>
+                        ${!IS_READONLY && finishMode && item.active ? `<button type="button" class="btn btn-sm btn-amber" data-action="open-finish" data-id="${item.id}">✓ Finish</button>` : ''}
+                      </div>
+                      <div class="task-name ${checked ? 'done' : ''}" ${!IS_READONLY ? `data-action="toggle-check" data-id="${item.id}" style="cursor:pointer;"` : ''}>
+                        ${escapeHtml(item.name)}
+                      </div>
+                      <div class="task-sub">${escapeHtml(item.sub)}</div>
+                      ${office && item.officeTip ? `<div class="office-tip">🏢 ${escapeHtml(item.officeTip)}</div>` : ''}
+                      ${timerHtml}
+                    </div>
+                  </div>
+                `;
+              })
+              .join('');
+
+            return `
+              <div class="card card-tight">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">${sec.emoji} ${sec.title}</h3>
+                    <p class="card-sub">${doneCount} / ${visible.length} completed</p>
+                  </div>
+                  ${!IS_READONLY ? `<button type="button" class="btn btn-sm" data-action="mark-section" data-sec="${sec.id}">${allDone ? 'Undo' : 'Mark All'}</button>` : ''}
+                </div>
+                <div>${rows}</div>
+              </div>
+            `;
+          })
+          .join('');
+
+        document.getElementById('view-skin').innerHTML = `
+          ${renderDateNavHtml()}
+          <div class="row-between" style="gap:6px;">
+          ${sectionsHtml || `
+            <div class="card stack" style="text-align:center; padding:18px; gap:8px;">
+              <div class="text-xs muted">No items match this filter today.</div>
+              ${!IS_READONLY ? `<button type="button" class="btn btn-sm btn-soft" style="align-self:center;" data-action="restore-defaults">↺ Restore Default Items</button>` : ''}
+            </div>
+          `}
+        `;
+      }
+
+      // =========================================================================
+      // 10. RENDERING: MOUTH & GUM CARE TAB
+      // =========================================================================
+      function renderMouthView() {
+        const active = isMouthDay(selectedDateStr);
+        const log = getLog(selectedDateStr, false);
+        const done = MOUTH_TASKS.filter((t) => log.checks[t.id]).length;
+
+        document.getElementById('view-mouth').innerHTML = `
+          ${renderDateNavHtml()}
+          ${
+            !active
+              ? `
+                <div class="card stack" style="text-align:center; padding:26px 18px;">
+                  <div style="font-size:32px;">🦷</div>
+                  <h3 class="card-title">Rest Day for Mouth Routine</h3>
+                  <p class="text-xs muted" style="margin:0;">Scheduled on ${(state.schedule.mouthDays || []).map((d) => DAY_SHORT[d]).join(', ') || 'selected days'}. Change days anytime in Settings → Sched.</p>
+                </div>
+              `
+              : `
+                <div class="card card-tight">
+                  <div class="card-header">
+                    <div>
+                      <h3 class="card-title">🦷 Mouth & Gum Care</h3>
+                      <p class="card-sub">${done} / ${MOUTH_TASKS.length} completed</p>
+                    </div>
+                    ${!IS_READONLY ? `<button type="button" class="btn btn-sm" data-action="mark-mouth-all">${done === MOUTH_TASKS.length ? 'Undo' : 'Mark All'}</button>` : ''}
+                  </div>
+                  <div>
+                    ${MOUTH_TASKS.map((t) => {
+                      const checked = Boolean(log.checks[t.id]);
+                      return `
+                        <div class="task-row">
+                          <button type="button" class="check-box ${checked ? 'checked' : ''} ${IS_READONLY ? 'readonly' : ''}" data-action="toggle-check" data-id="${t.id}">${checked ? '✓' : ''}</button>
+                          <div class="flex-1" ${!IS_READONLY ? `data-action="toggle-check" data-id="${t.id}" style="cursor:pointer;"` : ''}>
+                            <div class="task-name ${checked ? 'done' : ''}">${escapeHtml(t.name)}</div>
+                            <div class="task-sub">${escapeHtml(t.sub)}</div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `
+          }
+        `;
+      }
+
+      // =========================================================================
+      // 11. RENDERING: FOOD & WEIGHT TAB
+      // =========================================================================
+      function renderFoodView() {
+        const plan = getMealPlanForDate(selectedDateStr);
+        const log = getLog(selectedDateStr, false);
+        const stats = getDayStats(selectedDateStr);
+        const pPct = Math.min(100, Math.round((stats.protein / state.proteinTarget) * 100));
+        const kPct = Math.min(100, Math.round((stats.kcal / state.kcalTarget) * 100));
+        const latestW = getLatestWeight();
+        const wPct = getWeightProgressPct();
+        const recentWeights = [...(state.weights || [])].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 5);
+
+        document.getElementById('view-food').innerHTML = `
+          ${renderDateNavHtml()}
+
+          <!-- Protein & Calorie Summary -->
+          <div class="card stack" style="gap:10px;">
+            <div class="row-between">
+              <h3 class="card-title">🍛 Daily Nutrition</h3>
+              <span class="badge badge-amber">${stats.mealsDone} / ${stats.mealsTotal} meals</span>
+            </div>
+            <div class="stack" style="gap:4px;">
+              <div class="row-between text-xs"><span class="bold">Protein</span><span class="muted">${stats.protein}g / ${state.proteinTarget}g (${pPct}%)</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pPct}%;"></div></div>
+            </div>
+            <div class="stack" style="gap:4px;">
+              <div class="row-between text-xs"><span class="bold">Calories</span><span class="muted">${stats.kcal} / ${state.kcalTarget} kcal (${kPct}%)</span></div>
+              <div class="bar-track"><div class="bar-fill bar-amber" style="width:${kPct}%;"></div></div>
+            </div>
+          </div>
+
+          <!-- Meals Checklist -->
+          <div class="card card-tight">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Today's Meal Plan</h3>
+                <p class="card-sub">${DAY_NAMES[fromLocalDateStr(selectedDateStr).getDay()]} High-Protein Veg Plan</p>
+              </div>
+            </div>
+            <div>
+              ${plan.meals.map((m) => {
+                const checked = Boolean(log.meals[m.id]);
+                return `
+                  <div class="task-row">
+                    <button type="button" class="check-box ${checked ? 'checked' : ''} ${IS_READONLY ? 'readonly' : ''}" data-action="toggle-meal" data-meal="${m.id}">${checked ? '✓' : ''}</button>
+                    <div class="flex-1" ${!IS_READONLY ? `data-action="toggle-meal" data-meal="${m.id}" style="cursor:pointer;"` : ''}>
+                      <div class="row-between">
+                        <span class="badge badge-amber" style="font-size:10px; padding:2px 7px;">${m.slot}</span>
+                        <span class="text-xs muted bold">${m.protein}g P · ${m.kcal} kcal</span>
+                      </div>
+                      <div class="task-name ${checked ? 'done' : ''}">${escapeHtml(m.name)}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Quick Extra Protein / Snack (Owner Only) -->
+          ${!IS_READONLY ? `
+            <div class="card stack" style="gap:8px;">
+              <div class="row-between">
+                <span class="bold text-sm">⚡ Extra Protein / Shake</span>
+                <span class="text-xs muted">Logged: +${Number(log.extraProtein) || 0}g P</span>
+              </div>
+              <div class="row wrap">
+                <button type="button" class="btn btn-sm btn-soft" data-action="add-extra-macros" data-p="24" data-k="130">+1 Scoop Whey (24g)</button>
+                <button type="button" class="btn btn-sm" data-action="add-extra-macros" data-p="10" data-k="180">+Milk/Curd (10g)</button>
+                ${(Number(log.extraProtein) || 0) > 0 ? `<button type="button" class="btn btn-sm btn-danger" data-action="reset-extra-macros">Clear</button>` : ''}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Weight Tracker -->
+          <div class="card stack" style="gap:10px;">
+            <div class="row-between">
+              <div>
+                <h3 class="card-title">⚖️ Weight Progress</h3>
+                <p class="card-sub">Target: ${state.weightStart.toFixed(1)} → ${state.weightGoal.toFixed(1)} kg</p>
+              </div>
+              <span class="badge badge-home">${latestW.toFixed(1)} kg (${wPct}%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${wPct}%;"></div></div>
+
+            ${!IS_READONLY ? `
+              <div class="row">
+                <input id="weightInput" class="input flex-1" type="number" step="0.1" min="40" max="150" placeholder="Enter weight (kg) e.g. 72.5" />
+                <button type="button" class="btn btn-primary" data-action="log-weight">Log</button>
+              </div>
+            ` : ''}
+
+            ${recentWeights.length > 0 ? `
+              <div class="stack" style="gap:4px; padding-top:4px; border-top:1px solid var(--border);">
+                ${recentWeights.map((w) => `
+                  <div class="row-between text-xs">
+                    <span class="muted">${escapeHtml(w.date)}</span>
+                    <span class="bold">${Number(w.kg).toFixed(1)} kg</span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<p class="text-xs muted" style="margin:0;">No weigh-ins logged yet.</p>`}
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 12. RENDERING: STATS / PROGRESS (SHARED BY DRAWER & VIEWER TAB)
+      // =========================================================================
+      function buildStatsHtml() {
+        const year = calendarDate.getFullYear();
+        const month = calendarDate.getMonth();
+        const monthLabel = calendarDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        const firstDay = new Date(year, month, 1);
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const startOffset = (firstDay.getDay() + 6) % 7;
+        const todayStr = toLocalDateStr(new Date());
+
+        let cells = '';
+        for (let i = 0; i < startOffset; i++) cells += `<div></div>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const st = getDayStats(dStr);
+          const cls = st.isComplete ? 'done' : st.isPartial ? 'partial' : '';
+          cells += `<button type="button" class="heat-cell ${cls} ${dStr === todayStr ? 'today' : ''}" data-action="pick-cal-day" data-date="${dStr}">${d}</button>`;
+        }
+
+        // 7-day consistency
+        let skinDone7 = 0, skinTot7 = 0, mealDone7 = 0, mealTot7 = 0;
+        for (let i = 0; i < 7; i++) {
+          const st = getDayStats(addDays(todayStr, -i));
+          skinDone7 += st.skinDone;
+          skinTot7 += st.skinTotal;
+          mealDone7 += st.mealsDone;
+          mealTot7 += st.mealsTotal;
+        }
+        const skinPct7 = skinTot7 > 0 ? Math.round((skinDone7 / skinTot7) * 100) : 0;
+        const mealPct7 = mealTot7 > 0 ? Math.round((mealDone7 / mealTot7) * 100) : 0;
+        const streaks = getStreakStats();
+
+        return `
+          <div class="grid-3">
+            <div class="card" style="text-align:center; padding:10px;">
+              <div class="text-xs muted">Streak</div>
+              <div class="bold" style="font-size:18px; color:var(--primary);">${streaks.current}d</div>
+            </div>
+            <div class="card" style="text-align:center; padding:10px;">
+              <div class="text-xs muted">Best</div>
+              <div class="bold" style="font-size:18px;">${streaks.best}d</div>
+            </div>
+            <div class="card" style="text-align:center; padding:10px;">
+              <div class="text-xs muted">Weight</div>
+              <div class="bold" style="font-size:18px;">${getLatestWeight().toFixed(1)}kg</div>
+            </div>
+          </div>
+
+          <div class="card stack" style="gap:10px;">
+            <div class="row-between">
+              <button type="button" class="icon-btn" data-action="prev-month">‹</button>
+              <div class="bold text-sm">${escapeHtml(monthLabel)}</div>
+              <button type="button" class="icon-btn" data-action="next-month">›</button>
+            </div>
+            <div class="grid-7 text-xs muted bold" style="text-align:center;">
+              <div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div><div>S</div>
+            </div>
+            <div class="grid-7">${cells}</div>
+            <div class="row" style="justify-content:center; gap:12px;" class="text-xs muted">
+              <span class="text-xs muted">🟩 100%</span>
+              <span class="text-xs muted">🟨 Partial</span>
+              <span class="text-xs muted">⬜ Empty</span>
+            </div>
+          </div>
+
+          <div class="card stack" style="gap:10px;">
+            <h3 class="card-title">7-Day Consistency</h3>
+            <div class="stack" style="gap:4px;">
+              <div class="row-between text-xs"><span class="bold">🧴 Skin, Hair & Meds</span><span class="muted">${skinPct7}% (${skinDone7}/${skinTot7})</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${skinPct7}%;"></div></div>
+            </div>
+            <div class="stack" style="gap:4px;">
+              <div class="row-between text-xs"><span class="bold">🍛 Meals Logged</span><span class="muted">${mealPct7}% (${mealDone7}/${mealTot7})</span></div>
+              <div class="bar-track"><div class="bar-fill bar-amber" style="width:${mealPct7}%;"></div></div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderProgressTab() {
+        document.getElementById('view-progress').innerHTML = buildStatsHtml();
+      }
+
+      // =========================================================================
+      // 13. RENDERING: SETTINGS DRAWER (OWNER ONLY)
+      // =========================================================================
+      function renderDrawer() {
+        if (IS_READONLY) return;
+        document.querySelectorAll('[data-action="drawer-tab"]').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-dtab') === activeDrawerTab);
+        });
+
+        const body = document.getElementById('drawerBody');
+
+        if (activeDrawerTab === 'schedule') {
+          const configs = [
+            { key: 'officeDays', title: '🏢 Office Days', sub: 'Default: Mon, Tue, Thu', cls: 'on-sky' },
+            { key: 'cytotarDays', title: '🧴 Cytotar + Hair Mask', sub: 'Default: Wed, Sun', cls: 'on' },
+            { key: 'beclosureDays', title: '💧 Beclosure-C (PM)', sub: 'Default: Tue, Fri', cls: 'on' },
+            { key: 'calcirolDays', title: '💊 Calcirol Vitamin D3', sub: 'Default: Sun (1x/wk)', cls: 'on-indigo' },
+            { key: 'retinalDays', title: '👁️ Retinal Eye Cream (PM)', sub: 'Default: Tue, Fri, Sun', cls: 'on-amber' },
+            { key: 'mouthDays', title: '🦷 Mouth & Gum Care', sub: 'Default: Mon, Fri', cls: 'on-indigo' },
+          ];
+          body.innerHTML = `
+            ${configs.map((cfg) => {
+              const arr = state.schedule[cfg.key] || [];
+              return `
+                <div class="card stack" style="gap:8px;">
+                  <div>
+                    <div class="bold text-sm">${cfg.title}</div>
+                    <div class="text-xs muted">${cfg.sub}</div>
+                  </div>
+                  <div class="grid-7">
+                    ${DAYS_ORDER.map((d) => `
+                      <button type="button" class="day-chip ${arr.includes(d) ? cfg.cls : ''}" data-action="toggle-sched" data-key="${cfg.key}" data-day="${d}">
+                        ${DAY_SHORT[d]}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+
+            <div class="card stack" style="gap:8px;">
+              <div class="bold text-sm">👁️ Active Retinal Eye Cream</div>
+              ${EYE_BRANDS.map((b) => `
+                <button type="button" class="btn btn-full ${state.eyeBrand === b ? 'btn-soft' : ''}" style="justify-content:space-between; text-align:left;" data-action="set-eye-brand" data-brand="${escapeHtml(b)}">
+                  <span class="truncate">${escapeHtml(b)}</span>
+                  <span>${state.eyeBrand === b ? '✓' : ''}</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        } else if (activeDrawerTab === 'meds') {
+          const activeItems = state.items.filter((i) => i.active);
+          const archivedItems = state.items.filter((i) => !i.active);
+          body.innerHTML = `
+            <div class="row-between">
+              <div>
+                <div class="bold text-sm">Active Meds & Products</div>
+                <div class="text-xs muted">${activeItems.length} active items</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" data-action="open-add-modal">+ Add Item</button>
+            </div>
+            <div class="card card-tight">
+              ${activeItems.map((it) => `
+                <div class="task-row" style="align-items:center;">
+                  <div class="flex-1">
+                    <div class="bold text-xs truncate">${escapeHtml(it.name)}</div>
+                    <div class="text-xs muted truncate">${escapeHtml(it.sub)}</div>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-amber" data-action="open-finish" data-id="${it.id}">Finish</button>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="card card-tight">
+              <button type="button" class="card-header" style="width:100%;" data-action="toggle-archive">
+                <span class="bold text-xs">📦 Completed & Archived (${archivedItems.length})</span>
+                <span class="text-xs muted">${archiveExpanded ? '▲' : '▼'}</span>
+              </button>
+              ${archiveExpanded ? `
+                <div>
+                  ${archivedItems.length === 0 ? `<div class="task-row text-xs muted">No archived items yet.</div>` : archivedItems.map((it) => `
+                    <div class="task-row" style="align-items:center;">
+                      <div class="flex-1">
+                        <div class="bold text-xs muted" style="text-decoration:line-through;">${escapeHtml(it.name)}</div>
+                        <div class="text-xs muted">Finished ${it.archivedAt || ''}</div>
+                      </div>
+                      <div class="row" style="gap:4px;">
+                        <button type="button" class="btn btn-sm btn-soft" data-action="restore-item" data-id="${it.id}">Restore</button>
+                        <button type="button" class="btn btn-sm btn-danger" data-action="delete-item" data-id="${it.id}">Del</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        } else if (activeDrawerTab === 'progress') {
+          body.innerHTML = buildStatsHtml();
+        } else if (activeDrawerTab === 'share') {
+          const dbUrl = getActiveDbUrl();
+          const cfg = getSavedAuthConfig();
+          const signedInEmail = currentAuthUser ? currentAuthUser.email : '';
+          body.innerHTML = `
+            <div class="card stack" style="gap:10px;">
+              <div class="row-between">
+                <div>
+                  <div class="bold text-sm">🔐 Authenticated Account</div>
+                  <div class="text-xs muted">Owner write · Girlfriend read-only</div>
+                </div>
+                <span class="badge badge-home">✅ Owner</span>
+              </div>
+              <div class="row-between" style="background:var(--surface-2); padding:9px 11px; border-radius:11px;">
+                <div class="truncate">
+                  <div class="bold text-xs">${escapeHtml(currentAuthUser?.displayName || 'Owner')}</div>
+                  <div class="text-xs muted truncate">${escapeHtml(signedInEmail)}</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-danger" data-action="google-signout">Sign Out</button>
+              </div>
+            </div>
+
+            <div class="card stack" style="gap:10px;">
+              <div>
+                <div class="bold text-sm">☁️ Firebase Config & Sync</div>
+                <div class="text-xs muted">Protected by Google Sign-In & private Firebase Rules.</div>
+              </div>
+              <div>
+                <label class="text-xs bold muted">Realtime Database URL</label>
+                <input id="dbUrlInput" class="input" type="url" value="${escapeHtml(dbUrl)}" style="margin-top:4px;" />
+              </div>
+              <div>
+                <label class="text-xs bold muted">Firebase Web API Key</label>
+                <input id="apiKeyInput" class="input" type="password" value="${escapeHtml(cfg.apiKey)}" style="margin-top:4px;" />
+              </div>
+              <div>
+                <label class="text-xs bold muted">Firebase Auth Domain</label>
+                <input id="authDomainInput" class="input" type="text" value="${escapeHtml(cfg.authDomain)}" style="margin-top:4px;" />
+              </div>
+              <div class="grid-2">
+                <button type="button" class="btn btn-primary" data-action="save-sync-now">💾 Save & Sync Now</button>
+                <button type="button" class="btn" data-action="test-cloud-read">🔌 Test Read</button>
+              </div>
+              ${syncErrorReason ? `<div class="text-xs" style="color:var(--danger-text); font-weight:600;">Last error: ${escapeHtml(syncErrorReason)}</div>` : ''}
+            </div>
+
+            <div class="card stack" style="gap:8px;">
+              <div class="bold text-sm">🔗 Live Link for Girlfriend</div>
+              <p class="text-xs muted" style="margin:0;">
+                She signs in with <strong>${escapeHtml(VIEWER_EMAIL)}</strong> and gets an auto-refreshing read-only view. All other emails are blocked.
+              </p>
+              <button type="button" class="btn btn-indigo btn-full" data-action="copy-ro-link">
+                🔗 Copy Live Link for Girlfriend
+              </button>
+            </div>
+          `;
+        } else if (activeDrawerTab === 'backup') {
+          body.innerHTML = `
+            <div class="card stack" style="gap:10px;">
+              <div>
+                <div class="bold text-sm">💾 Local Backup & Restore</div>
+                <div class="text-xs muted">Export or restore your full history anytime.</div>
+              </div>
+              <div class="grid-2">
+                <button type="button" class="btn" data-action="download-json">⬇ Download JSON</button>
+                <button type="button" class="btn" data-action="copy-json">📋 Copy JSON</button>
+                <button type="button" class="btn btn-soft" data-action="open-import-modal">⬆ Import Backup</button>
+                <button type="button" class="btn btn-danger" data-action="open-reset-modal">🗑 Reset All</button>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // =========================================================================
+      // 14. NAVIGATION & MASTER RENDER
+      // =========================================================================
+      function switchTab(tab) {
+        if (tab === 'progress' && !IS_READONLY) tab = 'home';
+        activeTab = tab;
+        ['home', 'skin', 'mouth', 'food', 'progress'].forEach((t) => {
+          document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('[data-action="switch-tab"]').forEach((btn) => {
+          if (btn.classList.contains('nav-item')) {
+            btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+          }
+        });
+        renderCurrentTab();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderCurrentTab() {
+        if (activeTab === 'home') renderHomeView();
+        else if (activeTab === 'skin') renderSkinView();
+        else if (activeTab === 'mouth') renderMouthView();
+        else if (activeTab === 'food') renderFoodView();
+        else if (activeTab === 'progress') renderProgressTab();
+      }
+
+      function renderAll() {
+        applyDarkMode();
+        renderHeader();
+        renderCurrentTab();
+        if (!document.getElementById('settingsDrawer').classList.contains('hidden')) {
+          renderDrawer();
+        }
+      }
+
+      // =========================================================================
+      // 15. CLIPBOARD, TOAST & ESCAPE UTILS
+      // =========================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function copyToClipboard(text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg || 'Copied!');
+        } catch (err) {
+          showToast('Could not copy to clipboard.');
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function checkCelebration(wasComplete) {
+        const nowComplete = getDayStats(selectedDateStr).isComplete;
+        if (!wasComplete && nowComplete && !celebratedDates.has(selectedDateStr)) {
+          celebratedDates.add(selectedDateStr);
+          launchConfetti();
+          showToast('🎉 100% Complete for today!');
+        } else if (!nowComplete) {
+          celebratedDates.delete(selectedDateStr);
+        }
+      }
+
+      // =========================================================================
+      // 16. GLOBAL EVENT DELEGATION
+      // =========================================================================
+      document.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.getAttribute('data-action');
+
+        if (action === 'google-signin') {
+          signInWithGoogle();
+          return;
+        }
+        if (action === 'google-signout') {
+          signOutGoogle();
+          return;
+        }
+        if (action === 'ro-refresh') {
+          pullStateFromCloud(false);
+          return;
+        }
+        if (action === 'toggle-dark') {
+          state.darkMode = !state.darkMode;
+          if (!IS_READONLY) saveState();
+          applyDarkMode();
+          return;
+        }
+        if (action === 'switch-tab') {
+          switchTab(target.getAttribute('data-tab'));
+          return;
+        }
+        if (action === 'prev-day') {
+          selectedDateStr = addDays(selectedDateStr, -1);
+          renderAll();
+          return;
+        }
+        if (action === 'next-day') {
+          selectedDateStr = addDays(selectedDateStr, 1);
+          renderAll();
+          return;
+        }
+        if (action === 'jump-today') {
+          selectedDateStr = toLocalDateStr(new Date());
+          renderAll();
+          return;
+        }
+        if (action === 'share-summary') {
+          const st = getDayStats(selectedDateStr);
+          const strk = getStreakStats();
+          const info = formatDisplayDate(selectedDateStr);
+          const text = `Daily Care Hub (${info.sub})\n✅ Overall: ${st.pct}% (${st.done}/${st.total})\n🧴 Skin & Meds: ${st.skinDone}/${st.skinTotal}\n🍛 Food: ${st.mealsDone}/${st.mealsTotal} meals (${st.protein}g P)\n⚖️ Weight: ${getLatestWeight().toFixed(1)} kg\n🔥 Streak: ${strk.current}d`;
+          copyToClipboard(text, '📤 Progress summary copied!');
+          return;
+        }
+        if (action === 'skin-filter') {
+          skinFilter = target.getAttribute('data-cat');
+          renderSkinView();
+          return;
+        }
+        if (action === 'timer-toggle') {
+          toggleTimer(target.getAttribute('data-timer'));
+          return;
+        }
+        if (action === 'timer-reset') {
+          resetTimer(target.getAttribute('data-timer'));
+          return;
+        }
+        if (action === 'prev-month') {
+          calendarDate.setMonth(calendarDate.getMonth() - 1);
+          if (IS_READONLY) renderProgressTab();
+          else renderDrawer();
+          return;
+        }
+        if (action === 'next-month') {
+          calendarDate.setMonth(calendarDate.getMonth() + 1);
+          if (IS_READONLY) renderProgressTab();
+          else renderDrawer();
+          return;
+        }
+        if (action === 'pick-cal-day') {
+          selectedDateStr = target.getAttribute('data-date');
+          document.getElementById('settingsDrawer').classList.add('hidden');
+          switchTab('home');
+          return;
+        }
+
+        // Everything below is OWNER-ONLY (write actions)
+        if (IS_READONLY) return;
+
+        if (action === 'open-drawer') {
+          document.getElementById('settingsDrawer').classList.remove('hidden');
+          renderDrawer();
+          return;
+        }
+        if (action === 'close-drawer') {
+          document.getElementById('settingsDrawer').classList.add('hidden');
+          return;
+        }
+        if (action === 'close-drawer-bg' && e.target === target) {
+          document.getElementById('settingsDrawer').classList.add('hidden');
+          return;
+        }
+        if (action === 'close-modal-bg' && e.target === target) {
+          target.classList.add('hidden');
+          return;
+        }
+        if (action === 'drawer-tab') {
+          activeDrawerTab = target.getAttribute('data-dtab');
+          renderDrawer();
+          return;
+        }
+        if (action === 'toggle-check') {
+          const id = target.getAttribute('data-id');
+          const was = getDayStats(selectedDateStr).isComplete;
+          const log = getLog(selectedDateStr, true);
+          log.checks[id] = !log.checks[id];
+          saveState();
+          checkCelebration(was);
+          renderAll();
+          return;
+        }
+        if (action === 'mark-section') {
+          const secId = target.getAttribute('data-sec');
+          const items = getSkinItemsForDate(selectedDateStr).filter((i) => i.section === secId && (skinFilter === 'ALL' || i.cat === skinFilter));
+          const was = getDayStats(selectedDateStr).isComplete;
+          const log = getLog(selectedDateStr, true);
+          const allDone = items.every((i) => log.checks[i.id]);
+          items.forEach((i) => { log.checks[i.id] = !allDone; });
+          saveState();
+          checkCelebration(was);
+          renderAll();
+          return;
+        }
+        if (action === 'mark-mouth-all') {
+          const was = getDayStats(selectedDateStr).isComplete;
+          const log = getLog(selectedDateStr, true);
+          const allDone = MOUTH_TASKS.every((t) => log.checks[t.id]);
+          MOUTH_TASKS.forEach((t) => { log.checks[t.id] = !allDone; });
+          saveState();
+          checkCelebration(was);
+          renderAll();
+          return;
+        }
+        if (action === 'toggle-meal') {
+          const mId = target.getAttribute('data-meal');
+          const was = getDayStats(selectedDateStr).isComplete;
+          const log = getLog(selectedDateStr, true);
+          log.meals[mId] = !log.meals[mId];
+          saveState();
+          checkCelebration(was);
+          renderAll();
+          return;
+        }
+        if (action === 'add-extra-macros') {
+          const p = Number(target.getAttribute('data-p')) || 0;
+          const k = Number(target.getAttribute('data-k')) || 0;
+          const log = getLog(selectedDateStr, true);
+          log.extraProtein = (Number(log.extraProtein) || 0) + p;
+          log.extraKcal = (Number(log.extraKcal) || 0) + k;
+          saveState();
+          renderAll();
+          showToast(`+${p}g protein logged!`);
+          return;
+        }
+        if (action === 'reset-extra-macros') {
+          const log = getLog(selectedDateStr, true);
+          log.extraProtein = 0;
+          log.extraKcal = 0;
+          saveState();
+          renderAll();
+          return;
+        }
+        if (action === 'log-weight') {
+          const inp = document.getElementById('weightInput');
+          const val = parseFloat(inp && inp.value);
+          if (!val || val < 35 || val > 200) {
+            showToast('Enter a valid weight in kg.');
+            return;
+          }
+          state.weights = (state.weights || []).filter((w) => w.date !== selectedDateStr);
+          state.weights.push({ date: selectedDateStr, kg: Math.round(val * 10) / 10 });
+          saveState();
+          renderAll();
+          showToast(`⚖️ Logged ${val.toFixed(1)} kg!`);
+          return;
+        }
+        if (action === 'set-feel') {
+          const feel = target.getAttribute('data-feel');
+          const log = getLog(selectedDateStr, true);
+          log.skinFeel = log.skinFeel === feel ? '' : feel;
+          saveState();
+          renderHomeView();
+          return;
+        }
+        if (action === 'toggle-finish-mode') {
+          finishMode = !finishMode;
+          renderSkinView();
+          return;
+        }
+        if (action === 'open-finish') {
+          const id = target.getAttribute('data-id');
+          const item = state.items.find((i) => i.id === id);
+          if (!item) return;
+          pendingFinishId = id;
+          document.getElementById('finishModalText').textContent = `Archive "${item.name}"? It will be removed from today & future checklists while preserving past history.`;
+          document.getElementById('finishModal').classList.remove('hidden');
+          return;
+        }
+        if (action === 'cancel-finish') {
+          pendingFinishId = null;
+          document.getElementById('finishModal').classList.add('hidden');
+          return;
+        }
+        if (action === 'confirm-finish') {
+          const item = state.items.find((i) => i.id === pendingFinishId);
+          if (item) {
+            item.active = false;
+            item.archivedAt = toLocalDateStr(new Date());
+            saveState();
+            showToast(`🎓 Finished "${item.name}"`);
+          }
+          pendingFinishId = null;
+          document.getElementById('finishModal').classList.add('hidden');
+          renderAll();
+          return;
+        }
+        if (action === 'toggle-archive') {
+          archiveExpanded = !archiveExpanded;
+          renderDrawer();
+          return;
+        }
+        if (action === 'restore-item') {
+          const item = state.items.find((i) => i.id === target.getAttribute('data-id'));
+          if (item) {
+            item.active = true;
+            item.archivedAt = null;
+            saveState();
+            renderAll();
+            showToast(`Restored "${item.name}"`);
+          }
+          return;
+        }
+        if (action === 'restore-defaults') {
+          const defItems = getDefaultItems();
+          const customItems = state.items.filter((i) => String(i.id || '').startsWith('custom_'));
+          state.items = [...defItems, ...customItems];
+          skinFilter = 'ALL';
+          saveState();
+          renderAll();
+          showToast('✅ Default SKIN, HAIR & MEDS items restored!');
+          return;
+        }
+        if (action === 'delete-item') {
+          state.items = state.items.filter((i) => i.id !== target.getAttribute('data-id'));
+          saveState();
+          renderAll();
+          showToast('Item deleted.');
+          return;
+        }
+        if (action === 'toggle-sched') {
+          const key = target.getAttribute('data-key');
+          const day = Number(target.getAttribute('data-day'));
+          if (!Array.isArray(state.schedule[key])) state.schedule[key] = [];
+          const idx = state.schedule[key].indexOf(day);
+          if (idx >= 0) state.schedule[key].splice(idx, 1);
+          else state.schedule[key].push(day);
+          saveState();
+          renderAll();
+          return;
+        }
+        if (action === 'set-eye-brand') {
+          state.eyeBrand = target.getAttribute('data-brand');
+          saveState();
+          renderAll();
+          showToast('Eye cream updated!');
+          return;
+        }
+        if (action === 'open-add-modal') {
+          document.getElementById('addItemForm').reset();
+          document.getElementById('addItemModal').classList.remove('hidden');
+          return;
+        }
+        if (action === 'close-add-modal') {
+          document.getElementById('addItemModal').classList.add('hidden');
+          return;
+        }
+        if (action === 'save-sync-now') {
+          const dbUrl = (document.getElementById('dbUrlInput')?.value || '').trim().replace(/\/+$/, '');
+          const apiKey = (document.getElementById('apiKeyInput')?.value || '').trim();
+          const authDomain = (document.getElementById('authDomainInput')?.value || '').trim();
+          try { localStorage.setItem(DB_URL_STORAGE_KEY, dbUrl); } catch (err) {}
+          saveAuthConfig(apiKey, authDomain);
+          pushStateToCloud(true);
+          return;
+        }
+        if (action === 'test-cloud-read') {
+          pullStateFromCloud(false);
+          return;
+        }
+        if (action === 'copy-ro-link') {
+          const base = `${window.location.origin}${window.location.pathname}`;
+          const link = `${base}?view=readonly`;
+          copyToClipboard(link, '🔗 Live read-only link copied!');
+          return;
+        }
+        if (action === 'download-json') {
+          try {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `daily-care-hub-${toLocalDateStr(new Date())}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Backup downloaded!');
+          } catch (err) {
+            showToast('Download failed. Try Copy JSON.');
+          }
+          return;
+        }
+        if (action === 'copy-json') {
+          copyToClipboard(JSON.stringify(state, null, 2), '📋 Backup JSON copied!');
+          return;
+        }
+        if (action === 'open-import-modal') {
+          document.getElementById('importTextarea').value = '';
+          document.getElementById('importFileInput').value = '';
+          document.getElementById('importModal').classList.remove('hidden');
+          return;
+        }
+        if (action === 'close-import-modal') {
+          document.getElementById('importModal').classList.add('hidden');
+          return;
+        }
+        if (action === 'confirm-import') {
+          try {
+            const parsed = JSON.parse(document.getElementById('importTextarea').value.trim());
+            state = normalizeState(parsed);
+            saveState();
+            document.getElementById('importModal').classList.add('hidden');
+            renderAll();
+            showToast('✅ Backup restored!');
+          } catch (err) {
+            showToast('❌ Invalid JSON backup.');
+          }
+          return;
+        }
+        if (action === 'open-reset-modal') {
+          document.getElementById('resetModal').classList.remove('hidden');
+          return;
+        }
+        if (action === 'close-reset-modal') {
+          document.getElementById('resetModal').classList.add('hidden');
+          return;
+        }
+        if (action === 'confirm-reset') {
+          state = getDefaultState();
+          saveState();
+          document.getElementById('resetModal').classList.add('hidden');
+          renderAll();
+          showToast('Reset to defaults.');
+          return;
+        }
+      });
+
+      // Delegated input & change listeners
+      document.addEventListener('change', (e) => {
+        if (IS_READONLY) return;
+        const action = e.target.getAttribute('data-action');
+        if (action === 'set-followup') {
+          state.followUpDate = e.target.value;
+          saveState();
+          renderHomeView();
+          showToast('Follow-up date saved.');
+        }
+      });
+
+      document.addEventListener('input', (e) => {
+        if (IS_READONLY) return;
+        const action = e.target.getAttribute('data-action');
+        if (action === 'edit-note') {
+          const log = getLog(selectedDateStr, true);
+          log.note = e.target.value;
+          saveState();
+        }
+      });
+
+      document.getElementById('addItemForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (IS_READONLY) return;
+        const name = document.getElementById('newItemName').value.trim();
+        if (!name) return;
+        state.items.push({
+          id: 'custom_' + Date.now(),
+          section: document.getElementById('newItemSection').value,
+          cat: document.getElementById('newItemCat').value,
+          isMed: document.getElementById('newItemCat').value === 'MEDS',
+          name,
+          sub: document.getElementById('newItemSub').value.trim() || 'Follow label instructions',
+          scheduleKey: 'daily',
+          active: true,
+          archivedAt: null,
+        });
+        saveState();
+        document.getElementById('addItemModal').classList.add('hidden');
+        renderAll();
+        showToast(`Added "${name}"`);
+      });
+
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          document.getElementById('importTextarea').value = ev.target.result || '';
+        };
+        reader.readAsText(file);
+      });
+
+      // =========================================================================
+      // 17. BOOTSTRAP
+      // =========================================================================
+      applyDarkMode();
+      renderAuthGate();
+      renderAll();
+      initFirebaseAuth();
+    })();
+  </script>
+</body>
+</html>
