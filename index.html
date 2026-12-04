@@ -1664,13 +1664,14 @@
       }
 
       function isSkinItemVisible(item, dateStr) {
+        if (!item || typeof item !== 'object') return false;
         const dayIdx = fromLocalDateStr(dateStr).getDay();
         const log = state.logs[dateStr];
-        if (!item.active) {
+        if (item.active === false) {
           if (item.archivedAt && dateStr >= item.archivedAt) return false;
           if (!item.archivedAt && !(log && log.checks && log.checks[item.id])) return false;
         }
-        if (item.scheduleKey === 'daily') return true;
+        if (!item.scheduleKey || item.scheduleKey === 'daily') return true;
         const arr = state.schedule[item.scheduleKey];
         return Array.isArray(arr) ? arr.includes(dayIdx) : true;
       }
@@ -2169,6 +2170,24 @@
         document.getElementById('view-skin').innerHTML = `
           ${renderDateNavHtml()}
           <div class="row-between" style="gap:6px;">
+            <div class="pills-scroll flex-1">
+              ${cats.map((cat) => `
+                <button
+                  type="button"
+                  class="pill-btn ${skinFilter === cat ? 'active' : ''}"
+                  data-action="skin-filter"
+                  data-cat="${cat}"
+                >${cat === 'ALL' ? 'ALL' : cat}</button>
+              `).join('')}
+            </div>
+            ${!IS_READONLY ? `
+              <button
+                type="button"
+                class="btn btn-sm shrink-0 ${finishMode ? 'btn-amber' : ''}"
+                data-action="toggle-finish-mode"
+              >${finishMode ? '✓ Done' : '✏️ Finish Meds'}</button>
+            ` : ''}
+          </div>
           ${sectionsHtml || `
             <div class="card stack" style="text-align:center; padding:18px; gap:8px;">
               <div class="text-xs muted">No items match this filter today.</div>
