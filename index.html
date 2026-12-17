@@ -12,9 +12,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <style>
-    /* =====================================================================
-       1. DESIGN TOKENS & THEME VARIABLES
-       ===================================================================== */
     :root {
       --bg: #F6F8F7;
       --surface: #FFFFFF;
@@ -81,7 +78,7 @@
       color: var(--text);
       line-height: 1.45;
       min-height: 100vh;
-      padding-bottom: 86px;
+      padding-bottom: 88px;
       transition: background 0.2s ease, color 0.2s ease;
     }
 
@@ -89,7 +86,6 @@
     button { cursor: pointer; border: none; background: none; padding: 0; }
     button:disabled { opacity: 0.6; cursor: default; }
 
-    /* Layout Helpers */
     .container { max-width: 480px; margin: 0 auto; padding: 0 14px; }
     .hidden { display: none !important; }
     .stack { display: flex; flex-direction: column; gap: 12px; }
@@ -99,7 +95,6 @@
     .flex-1 { flex: 1; min-width: 0; }
     .shrink-0 { flex-shrink: 0; }
 
-    /* Read-Only Live Banner */
     .readonly-banner {
       background: var(--accent-indigo-bg);
       color: var(--accent-indigo-text);
@@ -108,7 +103,6 @@
       font-size: 12px;
     }
 
-    /* Sticky Header */
     .app-header {
       position: sticky;
       top: 0;
@@ -143,11 +137,10 @@
       align-items: center;
       justify-content: center;
       font-size: 15px;
-      transition: transform 0.12s ease, background 0.15s ease;
+      transition: transform 0.12s ease;
     }
     .icon-btn:active { transform: scale(0.94); }
 
-    /* Badges & Pills */
     .badge {
       display: inline-flex;
       align-items: center;
@@ -167,7 +160,6 @@
     .badge-teal { background: var(--accent-teal-bg); color: var(--accent-teal-text); border-color: var(--accent-teal-border); }
     .badge-danger { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
 
-    /* Cards */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -188,7 +180,6 @@
     .card-title { font-size: 14px; font-weight: 800; margin: 0; }
     .card-sub { font-size: 11px; color: var(--muted); margin: 2px 0 0; }
 
-    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -212,7 +203,6 @@
     .btn-sm { padding: 5px 10px; font-size: 11px; border-radius: 10px; }
     .btn-full { width: 100%; }
 
-    /* Inputs */
     .input, .select, .textarea {
       width: 100%;
       padding: 9px 11px;
@@ -225,7 +215,6 @@
     }
     .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); background: var(--surface); }
 
-    /* Progress Ring & Bars */
     .ring-wrap { position: relative; width: 82px; height: 82px; flex-shrink: 0; }
     .ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
     .ring-bg { fill: none; stroke: var(--surface-2); stroke-width: 9; }
@@ -236,10 +225,7 @@
 
     .bar-track { width: 100%; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; background: var(--primary); transition: width 0.35s ease; }
-    .bar-amber { background: #D97706; }
-    .bar-indigo { background: #4F46E5; }
 
-    /* Module Summary Cards on Home */
     .module-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -252,7 +238,6 @@
     .module-card:active { transform: scale(0.99); }
     .module-card:hover { border-color: var(--primary); }
 
-    /* Task Rows */
     .task-row {
       padding: 12px 14px;
       border-bottom: 1px solid var(--border);
@@ -285,8 +270,22 @@
     .task-name.done { text-decoration: line-through; color: var(--muted); }
     .task-sub { font-size: 11.5px; color: var(--muted); margin: 3px 0 0; }
 
+    .wait-pill {
+      margin-top: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 7px;
+      background: var(--accent-amber-bg);
+      color: var(--accent-amber-text);
+      border: 1px solid var(--accent-amber-border);
+    }
+
     .office-tip {
-      margin-top: 6px;
+      margin-top: 5px;
       display: inline-flex;
       align-items: flex-start;
       gap: 5px;
@@ -299,7 +298,6 @@
       border: 1px solid var(--accent-sky-border);
     }
 
-    /* Timer Box */
     .timer-box {
       margin-top: 7px;
       display: inline-flex;
@@ -314,7 +312,6 @@
     }
     .timer-digits { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 800; font-size: 12px; min-width: 38px; }
 
-    /* Filter Pills & Segmented Tabs */
     .pills-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .pills-scroll::-webkit-scrollbar { display: none; }
 
@@ -332,18 +329,17 @@
 
     .seg-tabs {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 4px;
       padding: 4px;
       border-radius: 14px;
       background: var(--surface-2);
       border: 1px solid var(--border);
     }
-    .seg-tabs-5 { grid-template-columns: repeat(5, 1fr); }
-    .seg-btn { padding: 8px 4px; border-radius: 10px; font-size: 11.5px; font-weight: 700; color: var(--muted); text-align: center; }
+    .seg-btn { padding: 8px 4px; border-radius: 10px; font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; }
     .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
 
-    /* Bottom Navigation */
+    /* Fixed 5-column Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -354,8 +350,13 @@
       border-top: 1px solid var(--border);
       padding: 6px 8px;
     }
-    .bottom-nav-inner { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-    .bottom-nav-inner.cols-5 { grid-template-columns: repeat(5, 1fr); }
+    .bottom-nav-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
     .nav-item {
       display: flex;
       flex-direction: column;
@@ -371,12 +372,9 @@
     .nav-item.active { background: var(--primary-soft); color: var(--primary-text); }
     .nav-emoji { font-size: 17px; line-height: 1.1; }
 
-    /* Grids */
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
 
-    /* Day Selector Chips */
     .day-chip {
       padding: 7px 2px;
       border-radius: 10px;
@@ -392,7 +390,6 @@
     .day-chip.on-indigo { background: #4F46E5; color: #fff; border-color: #4F46E5; }
     .day-chip.on-amber { background: #D97706; color: #fff; border-color: #D97706; }
 
-    /* Heatmap Cell */
     .heat-cell {
       height: 36px;
       border-radius: 9px;
@@ -409,7 +406,6 @@
     .heat-cell.partial { background: var(--accent-amber-bg); color: var(--accent-amber-text); border-color: var(--accent-amber-border); }
     .heat-cell.today { outline: 2px solid var(--text); outline-offset: 1px; }
 
-    /* Drawer & Modals */
     .overlay {
       position: fixed;
       inset: 0;
@@ -452,7 +448,6 @@
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
     }
 
-    /* Toast */
     #toast {
       position: fixed;
       bottom: 84px;
@@ -476,7 +471,6 @@
 
     #confettiCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 80; }
 
-    /* Mystery Surprise Celebration Modal */
     .surprise-modal {
       position: fixed;
       inset: 0;
@@ -513,7 +507,6 @@
       50% { transform: translateY(-7px); }
     }
 
-    /* Full-Screen Auth Lock Gate */
     .auth-gate {
       position: fixed;
       inset: 0;
@@ -546,16 +539,16 @@
 
   <canvas id="confettiCanvas"></canvas>
 
-  <!-- Full-Screen Auth Gate: Requires Google Sign-In for Owner & Authorized Viewer -->
+  <!-- Full-Screen Google SSO Gate -->
   <div id="authGateOverlay" class="auth-gate" role="dialog" aria-modal="true" aria-label="Google Sign-In Required">
     <div id="authGateCard" class="auth-gate-card stack"></div>
   </div>
 
-  <!-- Read-Only Live Progress Banner (Shown for Viewer Account or ?view=readonly) -->
+  <!-- Read-Only Live Progress Banner (Viewer Account) -->
   <div id="readonlyBanner" class="readonly-banner hidden">
     <div class="container row-between">
       <div class="row wrap" style="gap:6px;">
-        <span class="bold">👀 Live Progress (Read-Only)</span>
+        <span class="bold">👀 Viewing Saksham (Read-Only)</span>
         <span id="roLastUpdated" style="opacity:0.85;"></span>
       </div>
       <div class="row" style="gap:6px;">
@@ -595,12 +588,11 @@
     <section id="view-mouth" class="stack hidden"></section>
     <section id="view-food" class="stack hidden"></section>
     <section id="view-partner" class="stack hidden"></section>
-    <section id="view-progress" class="stack hidden"></section>
   </main>
 
-  <!-- Bottom Navigation -->
+  <!-- Fixed 5-Column Bottom Navigation -->
   <nav class="bottom-nav" aria-label="Primary Navigation">
-    <div id="bottomNavInner" class="bottom-nav-inner cols-5">
+    <div id="bottomNavInner" class="bottom-nav-inner">
       <button type="button" class="nav-item active" data-action="switch-tab" data-tab="home">
         <span class="nav-emoji">🏠</span><span>Home</span>
       </button>
@@ -619,7 +611,7 @@
     </div>
   </nav>
 
-  <!-- Settings Drawer Overlay (Owner Only) -->
+  <!-- Settings Drawer (Owner Only) -->
   <div id="settingsDrawer" class="overlay hidden" data-action="close-drawer-bg">
     <div class="drawer" role="dialog" aria-label="Settings Drawer">
       <div class="drawer-head">
@@ -630,7 +622,7 @@
         <button type="button" class="icon-btn" data-action="close-drawer" aria-label="Close">✕</button>
       </div>
       <div style="padding: 10px 14px 0;">
-        <div class="seg-tabs seg-tabs-5">
+        <div class="seg-tabs">
           <button type="button" class="seg-btn active" data-action="drawer-tab" data-dtab="schedule">Sched</button>
           <button type="button" class="seg-btn" data-action="drawer-tab" data-dtab="meds">Meds</button>
           <button type="button" class="seg-btn" data-action="drawer-tab" data-dtab="progress">Stats</button>
@@ -642,7 +634,7 @@
     </div>
   </div>
 
-  <!-- Custom Modal: Finish Course Confirmation -->
+  <!-- Modals -->
   <div id="finishModal" class="overlay modal-center hidden" data-action="close-modal-bg">
     <div class="modal-box stack">
       <h3 class="card-title">Mark Course as Finished?</h3>
@@ -654,7 +646,6 @@
     </div>
   </div>
 
-  <!-- Custom Modal: Add New Item -->
   <div id="addItemModal" class="overlay modal-center hidden" data-action="close-modal-bg">
     <div class="modal-box stack">
       <div class="row-between">
@@ -697,7 +688,6 @@
     </div>
   </div>
 
-  <!-- Custom Modal: Import Backup -->
   <div id="importModal" class="overlay modal-center hidden" data-action="close-modal-bg">
     <div class="modal-box stack">
       <div class="row-between">
@@ -713,7 +703,6 @@
     </div>
   </div>
 
-  <!-- Custom Modal: Reset All Data -->
   <div id="resetModal" class="overlay modal-center hidden" data-action="close-modal-bg">
     <div class="modal-box stack">
       <h3 class="card-title">Reset All Local Data?</h3>
@@ -744,7 +733,7 @@
       'use strict';
 
       // =========================================================================
-      // 1. FIREBASE CONFIG & ACCESS CONTROL (OWNER + AUTHORIZED VIEWER)
+      // 1. FIREBASE CONFIG & ACCESS CONTROL
       // =========================================================================
       const DEFAULT_FIREBASE_DB_URL = "https://daily-care-hub-d9731-default-rtdb.asia-southeast1.firebasedatabase.app";
       const DEFAULT_FIREBASE_API_KEY = "AIzaSyDv8s3m31mGeVxbx_JNi5Ku2txE9hgYVLA";
@@ -769,7 +758,6 @@
       let isUnsupportedAuthEnv = false;
       let roRefreshInterval = null;
 
-      // Sync state: 'idle' | 'syncing' | 'synced' | 'error' | 'auth_required'
       let syncStatus = 'idle';
       let syncErrorReason = '';
       let lastSyncTimeStr = '';
@@ -800,24 +788,19 @@
 
       function saveAuthConfig(apiKey, authDomain) {
         try {
-          localStorage.setItem(
-            AUTH_CFG_STORAGE_KEY,
-            JSON.stringify({
-              apiKey: (apiKey || DEFAULT_FIREBASE_API_KEY).trim(),
-              authDomain: (authDomain || DEFAULT_FIREBASE_AUTH_DOMAIN).trim(),
-            })
-          );
+          localStorage.setItem(AUTH_CFG_STORAGE_KEY, JSON.stringify({
+            apiKey: (apiKey || DEFAULT_FIREBASE_API_KEY).trim(),
+            authDomain: (authDomain || DEFAULT_FIREBASE_AUTH_DOMAIN).trim(),
+          }));
         } catch (err) {}
       }
 
       function isOwnerUser(user) {
         return Boolean(user && user.email && user.email.toLowerCase() === OWNER_EMAIL.toLowerCase());
       }
-
       function isViewerUser(user) {
         return Boolean(user && user.email && user.email.toLowerCase() === VIEWER_EMAIL.toLowerCase());
       }
-
       function isAuthorizedUser(user) {
         return isOwnerUser(user) || isViewerUser(user);
       }
@@ -827,9 +810,8 @@
           const proto = window.location && window.location.protocol;
           const validProto = proto === 'http:' || proto === 'https:' || proto === 'chrome-extension:';
           if (!validProto) return false;
-          const testKey = '__dch_storage_test__';
-          window.localStorage.setItem(testKey, '1');
-          window.localStorage.removeItem(testKey);
+          window.localStorage.setItem('__dch_test__', '1');
+          window.localStorage.removeItem('__dch_test__');
           return true;
         } catch (err) {
           return false;
@@ -838,406 +820,87 @@
 
       async function getAuthIdToken() {
         if (!currentAuthUser || typeof currentAuthUser.getIdToken !== 'function') return '';
-        try {
-          return await currentAuthUser.getIdToken();
-        } catch (err) {
-          console.error('Failed to get ID token:', err);
-          return '';
-        }
+        try { return await currentAuthUser.getIdToken(); } catch (err) { return ''; }
       }
 
       // =========================================================================
-      // 2. STATIC CONSTANTS & DEFAULT DATA
+      // 2. CONSTANTS & DEFAULTS (Duplicates removed)
       // =========================================================================
-      const DAYS_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Mon -> Sun
-      const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const DAYS_ORDER = [1, 2, 3, 4, 5, 6, 0];
       const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
       const EYE_BRANDS = [
         'Beauty of Joseon Revive Eye Serum (Ginseng + Retinal)',
         'Minimalist Vitamin K + Retinal 01% Eye Cream',
       ];
-
-      const SKIN_FEELS = [
-        { id: 'Tight/Dry', emoji: '🌵' },
-        { id: 'Balanced', emoji: '✨' },
-        { id: 'Oily', emoji: '💧' },
-        { id: 'Irritated', emoji: '🔴' },
-      ];
-
-      // Rotating 7-day high-protein vegetarian meal plan (index = JS getDay())
       const MEAL_PLANS = [
-        // 0: Sunday
-        {
-          summary: 'Chole + 2 Roti + Jeera Rice + Salad',
-          meals: [
-            { id: 'm_bf', slot: 'Breakfast', name: 'Paneer Besan Chilla (2) + Curd', protein: 28, kcal: 520 },
-            { id: 'm_ln', slot: 'Lunch', name: 'Chole + 2 Roti + Jeera Rice + Beetroot Salad', protein: 26, kcal: 780 },
-            { id: 'm_sn', slot: 'Evening Snack', name: 'Whey Shake + 1 Banana + 10 Almonds', protein: 32, kcal: 420 },
-            { id: 'm_dn', slot: 'Dinner', name: 'Soya Chunks (50g) Bhurji + 2 Roti + Dal', protein: 38, kcal: 680 },
-          ],
-        },
-        // 1: Monday
-        {
-          summary: 'Rajma Chawal + Curd + Paneer Bhurji',
-          meals: [
-            { id: 'm_bf', slot: 'Breakfast', name: 'Oats + Whey + Peanut Butter + Banana', protein: 36, kcal: 610 },
-            { id: 'm_ln', slot: 'Lunch', name: 'Rajma + Jeera Rice + Curd + Cucumber', protein: 24, kcal: 740 },
-            { id: 'm_sn', slot: 'Evening Snack', name: 'Roasted Chana + Sprouts Chaat', protein: 18, kcal: 340 },
-            { id: 'm_dn', slot: 'Dinner', name: '150g Paneer Bhurji + 2 Roti + Sabzi', protein: 36, kcal: 720 },
-          ],
-        },
-        // 2: Tuesday
-        {
-          summary: 'Dal Tadka + Soya Pulao + Curd',
-          meals: [
-            { id: 'm_bf', slot: 'Breakfast', name: 'Moong Dal Chilla (2) + Paneer Stuffing', protein: 30, kcal: 540 },
-            { id: 'm_ln', slot: 'Lunch', name: 'Dal Tadka + 2 Roti + Rice + Curd', protein: 22, kcal: 720 },
-            { id: 'm_sn', slot: 'Evening Snack', name: 'Whey Protein Shake + 2 Dates + Walnuts', protein: 28, kcal: 390 },
-            { id: 'm_dn', slot: 'Dinner', name: 'Soya Chunks Pulao + Boondi Raita', protein: 36, kcal: 690 },
-          ],
-        },
-        // 3: Wednesday
-        {
-          summary: 'Palak Paneer + 2 Roti + Sprouts',
-          meals: [
-            { id: 'm_bf', slot: 'Breakfast', name: 'High-Protein Smoothie (Milk + Whey + Oats)', protein: 35, kcal: 580 },
-            { id: 'm_ln', slot: 'Lunch', name: 'Palak Paneer (150g) + 2 Roti + Rice', protein: 34, kcal: 760 },
-            { id: 'm_sn', slot: 'Evening Snack', name: 'Peanut Chaat + Greek Yogurt / Curd', protein: 20, kcal: 380 },
-            { id: 'm_dn', slot: 'Dinner', name: 'Mixed Dal Khichdi + Ghee + Roasted Papad', protein: 24, kcal: 640 },
-          ],
-        },
-        // 4: Thursday
-        {
-          summary: 'Kadhi Pakora / Dal + Paneer Tikka',
-          meals: [
-            { id: 'm_bf', slot: 'Breakfast', name: '2 Paneer Paratha (light ghee) + Curd', protein: 28, kcal: 620 },
-            { id: 'm_ln', slot: 'Lunch', name: 'Dal Makhani + 2 Roti + Jeera Rice', protein: 24, kcal: 760 },
-            { id: 'm_sn', slot: 'Evening Snack', name: 'Whey Shake + Apple + Peanut Butter', protein: 30, kcal: 410 },
-            { id: 'm_dn', slot: 'Dinner', name: 'Grilled Paneer / Tofu (150g) + 2 Roti', protein: 34, kcal: 650 },
-          ],
-        },
-        // 5: Friday
-        {
-          summary: 'Soya Matar + 2 Roti + Curd',
-          meals: [
-            { id: 'm_bf', slot: 'Breakfast', name: 'Poha with Peanuts + Sprouts + Whey Shake', protein: 34, kcal: 590 },
-            { id: 'm_ln', slot: 'Lunch', name: 'Soya Matar Curry + 2 Roti + Rice', protein: 34, kcal: 740 },
-            { id: 'm_sn', slot: 'Evening Snack', name: 'Curd Bowl + Chia Seeds + Banana', protein: 16, kcal: 360 },
-            { id: 'm_dn', slot: 'Dinner', name: 'Paneer Do Pyaza + 2 Roti + Salad', protein: 32, kcal: 700 },
-          ],
-        },
-        // 6: Saturday
-        {
-          summary: 'Chole + 2 Roti + Jeera Rice + Beetroot',
-          meals: [
-            { id: 'm_bf', slot: 'Breakfast', name: 'Oats + Whey + Almonds + Banana', protein: 35, kcal: 590 },
-            { id: 'm_ln', slot: 'Lunch', name: 'Dal Fry + 2 Roti + Rice + Curd', protein: 22, kcal: 710 },
-            { id: 'm_sn', slot: 'Evening Snack', name: 'Paneer Sandwich (Whole Wheat) + Milk', protein: 26, kcal: 460 },
-            { id: 'm_dn', slot: 'Dinner', name: 'Soya Chunks Stir-Fry + 2 Roti', protein: 36, kcal: 660 },
-          ],
-        },
-      ];
-
-      const MOUTH_TASKS = [
-        { id: 'mouth_floss', name: 'Floss / Interdental Clean', sub: 'Gently clean between back molars & tight gaps.' },
-        { id: 'mouth_salt', name: 'Warm Saltwater Gum Rinse', sub: 'Swish warm saline for 30 seconds to soothe gums.' },
-        { id: 'mouth_tongue', name: 'Tongue Scraper + Soft Brush', sub: '2-minute gentle circular brushing along gumline.' },
-        { id: 'mouth_rinse', name: 'Alcohol-Free Mouthwash', sub: '30-second swish before bed; no water for 15 mins.' },
+        { summary: 'Chole + 2 Roti + Jeera Rice + Salad', meals: [
+          { id: 'm_bf', slot: 'Breakfast', name: 'Paneer Besan Chilla (2) + Curd', protein: 28, kcal: 520 },
+          { id: 'm_ln', slot: 'Lunch', name: 'Chole + 2 Roti + Jeera Rice + Beetroot Salad', protein: 26, kcal: 780 },
+          { id: 'm_sn', slot: 'Evening Snack', name: 'Whey Shake + 1 Banana + 10 Almonds', protein: 32, kcal: 420 },
+          { id: 'm_dn', slot: 'Dinner', name: 'Soya Chunks (50g) Bhurji + 2 Roti + Dal', protein: 38, kcal: 680 },
+        ]},
+        { summary: 'Rajma Chawal + Curd + Paneer Bhurji', meals: [
+          { id: 'm_bf', slot: 'Breakfast', name: 'Oats + Whey + Peanut Butter + Banana', protein: 36, kcal: 610 },
+          { id: 'm_ln', slot: 'Lunch', name: 'Rajma + Jeera Rice + Curd + Cucumber', protein: 24, kcal: 740 },
+          { id: 'm_sn', slot: 'Evening Snack', name: 'Roasted Chana + Sprouts Chaat', protein: 18, kcal: 340 },
+          { id: 'm_dn', slot: 'Dinner', name: '150g Paneer Bhurji + 2 Roti + Sabzi', protein: 36, kcal: 720 },
+        ]},
+        { summary: 'Dal Tadka + Soya Pulao + Curd', meals: [
+          { id: 'm_bf', slot: 'Breakfast', name: 'Moong Dal Chilla (2) + Paneer Stuffing', protein: 30, kcal: 540 },
+          { id: 'm_ln', slot: 'Lunch', name: 'Dal Tadka + 2 Roti + Rice + Curd', protein: 22, kcal: 720 },
+          { id: 'm_sn', slot: 'Evening Snack', name: 'Whey Protein Shake + 2 Dates + Walnuts', protein: 28, kcal: 390 },
+          { id: 'm_dn', slot: 'Dinner', name: 'Soya Chunks Pulao + Boondi Raita', protein: 36, kcal: 690 },
+        ]},
+        { summary: 'Palak Paneer + 2 Roti + Sprouts', meals: [
+          { id: 'm_bf', slot: 'Breakfast', name: 'High-Protein Smoothie (Milk + Whey + Oats)', protein: 35, kcal: 580 },
+          { id: 'm_ln', slot: 'Lunch', name: 'Palak Paneer (150g) + 2 Roti + Rice', protein: 34, kcal: 760 },
+          { id: 'm_sn', slot: 'Evening Snack', name: 'Peanut Chaat + Greek Yogurt / Curd', protein: 20, kcal: 380 },
+          { id: 'm_dn', slot: 'Dinner', name: 'Mixed Dal Khichdi + Ghee + Roasted Papad', protein: 24, kcal: 640 },
+        ]},
+        { summary: 'Kadhi Pakora / Dal + Paneer Tikka', meals: [
+          { id: 'm_bf', slot: 'Breakfast', name: '2 Paneer Paratha (light ghee) + Curd', protein: 28, kcal: 620 },
+          { id: 'm_ln', slot: 'Lunch', name: 'Dal Makhani + 2 Roti + Jeera Rice', protein: 24, kcal: 760 },
+          { id: 'm_sn', slot: 'Evening Snack', name: 'Whey Shake + Apple + Peanut Butter', protein: 30, kcal: 410 },
+          { id: 'm_dn', slot: 'Dinner', name: 'Grilled Paneer / Tofu (150g) + 2 Roti', protein: 34, kcal: 650 },
+        ]},
+        { summary: 'Soya Matar + 2 Roti + Curd', meals: [
+          { id: 'm_bf', slot: 'Breakfast', name: 'Poha with Peanuts + Sprouts + Whey Shake', protein: 34, kcal: 590 },
+          { id: 'm_ln', slot: 'Lunch', name: 'Soya Matar Curry + 2 Roti + Rice', protein: 34, kcal: 740 },
+          { id: 'm_sn', slot: 'Evening Snack', name: 'Curd Bowl + Chia Seeds + Banana', protein: 16, kcal: 360 },
+          { id: 'm_dn', slot: 'Dinner', name: 'Paneer Do Pyaza + 2 Roti + Salad', protein: 32, kcal: 700 },
+        ]},
+        { summary: 'Chole + 2 Roti + Jeera Rice + Beetroot', meals: [
+          { id: 'm_bf', slot: 'Breakfast', name: 'Oats + Whey + Almonds + Banana', protein: 35, kcal: 590 },
+          { id: 'm_ln', slot: 'Lunch', name: 'Dal Fry + 2 Roti + Rice + Curd', protein: 22, kcal: 710 },
+          { id: 'm_sn', slot: 'Evening Snack', name: 'Paneer Sandwich (Whole Wheat) + Milk', protein: 26, kcal: 460 },
+          { id: 'm_dn', slot: 'Dinner', name: 'Soya Chunks Stir-Fry + 2 Roti', protein: 36, kcal: 660 },
+        ]},
       ];
 
       function getDefaultItems() {
         return [
-          // MORNING (AM)
-          {
-            id: 'am_aga',
-            section: 'morning',
-            cat: 'MEDS',
-            isMed: true,
-            name: 'AGA 1 mg (Finasteride 1 mg)',
-            sub: '1 tab every morning',
-            scheduleKey: 'daily',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'am_b12',
-            section: 'morning',
-            cat: 'MEDS',
-            isMed: true,
-            name: 'Vitamin B12 (T. Fobit / Nurokind)',
-            sub: '1 tab daily after breakfast',
-            scheduleKey: 'daily',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'pre_onak',
-            section: 'morning',
-            cat: 'BODY',
-            isMed: true,
-            name: 'ONAK SR Lotion (Chest & Shoulder)',
-            sub: 'Apply 30 min before bath, then wash off',
-            waitNote: '⏱ Leave on 30 mins before bath',
-            officeTip: 'Office tip: Apply right on waking so 30 min finishes before shower.',
-            scheduleKey: 'daily',
-            timerKey: 'pre_onak',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'am_rinse',
-            section: 'morning',
-            cat: 'SKIN',
-            isMed: false,
-            name: 'Lukewarm Water Rinse',
-            sub: 'Rinse only in AM (no cleanser for tight/dry cheeks)',
-            waitNote: '⏱ Leave skin slightly damp',
-            scheduleKey: 'daily',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'am_misbu',
-            section: 'morning',
-            cat: 'SKIN',
-            isMed: false,
-            name: 'MISBU Hydrate Face Serum',
-            sub: '2–3 drops on damp skin',
-            waitNote: '⏱ Immediately after rinse · wait 1 min',
-            scheduleKey: 'daily',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'am_cerave',
-            section: 'morning',
-            cat: 'SKIN',
-            isMed: false,
-            name: 'CeraVe PM Moisturizing Lotion',
-            sub: 'More on dry cheeks, thin layer on T-zone',
-            waitNote: '⏱ Wait 1–2 mins after serum',
-            scheduleKey: 'daily',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'am_spf',
-            section: 'morning',
-            cat: 'SKIN',
-            isMed: false,
-            name: 'SKIN1004 Hyalu-Cica Sun Serum SPF50+',
-            sub: '2 fingers over face & gently around under-eyes',
-            waitNote: '⏱ Wait 2–3 mins after moisturizer',
-            officeTip: 'Office commute: Reapply if heading out in bright sun.',
-            scheduleKey: 'daily',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'am_morrf',
-            section: 'morning',
-            cat: 'HAIR',
-            isMed: true,
-            name: 'Morr F 5% Lipid Solution (AM)',
-            sub: '1 ml on completely dry scalp (auto-hidden on WFO days)',
-            waitNote: '⏱ Wait 15–20 mins after bath/air-dry',
-            officeTip: 'Hidden automatically on Office (WFO) mornings.',
-            scheduleKey: 'daily',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'am_misbu',
-            section: 'morning',
-            cat: 'SKIN',
-            isMed: false,
-            name: 'MISBU Hydrate Face Serum',
-            sub: '2–3 drops on damp skin',
-            scheduleKey: 'daily',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'am_cerave',
-            section: 'morning',
-            cat: 'SKIN',
-            isMed: false,
-            name: 'CeraVe PM Moisturizing Lotion',
-            sub: 'More on dry cheeks, thin layer on T-zone',
-            scheduleKey: 'daily',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'am_spf',
-            section: 'morning',
-            cat: 'SKIN',
-            isMed: false,
-            name: 'SKIN1004 Hyalu-Cica Sun Serum SPF50+',
-            sub: '2 fingers over face & gently around under-eyes',
-            officeTip: 'Office commute: Reapply if heading out in bright sun.',
-            scheduleKey: 'daily',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'am_morrf',
-            section: 'morning',
-            cat: 'HAIR',
-            isMed: true,
-            name: 'Morr F 5% Lipid Solution (AM)',
-            sub: '1 ml on completely dry scalp',
-            officeTip: 'Office tip: Apply early so scalp dries before commute.',
-            scheduleKey: 'daily',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'am_d3',
-            section: 'morning',
-            cat: 'MEDS',
-            isMed: true,
-            name: 'Calcirol Softgel (Vitamin D3 60,000 IU)',
-            sub: '1 softgel once weekly after a meal',
-            scheduleKey: 'calcirolDays',
-            active: true,
-            archivedAt: null,
-          },
+          { id: 'am_aga', section: 'morning', cat: 'MEDS', isMed: true, name: 'AGA 1 mg (Finasteride 1 mg)', sub: '1 tab every morning', scheduleKey: 'daily', active: true, archivedAt: null },
+          { id: 'am_b12', section: 'morning', cat: 'MEDS', isMed: true, name: 'Vitamin B12 (T. Fobit / Nurokind)', sub: '1 tab daily after breakfast', scheduleKey: 'daily', active: true, archivedAt: null },
+          { id: 'pre_onak', section: 'morning', cat: 'BODY', isMed: true, name: 'ONAK SR Lotion (Chest & Shoulder)', sub: 'Apply 30 min before bath, then wash off', waitNote: '⏱ Leave on 30 mins before bath', officeTip: 'Office tip: Apply right on waking so 30 min finishes before shower.', scheduleKey: 'daily', timerKey: 'pre_onak', active: true, archivedAt: null },
+          { id: 'am_rinse', section: 'morning', cat: 'SKIN', isMed: false, name: 'Lukewarm Water Rinse', sub: 'Rinse only in AM (no cleanser for tight/dry cheeks)', waitNote: '⏱ Leave skin slightly damp', scheduleKey: 'daily', active: true, archivedAt: null },
+          { id: 'am_misbu', section: 'morning', cat: 'SKIN', isMed: false, name: 'MISBU Hydrate Face Serum', sub: '2–3 drops on damp skin', waitNote: '⏱ Immediately after rinse · wait 1 min', scheduleKey: 'daily', active: true, archivedAt: null },
+          { id: 'am_cerave', section: 'morning', cat: 'SKIN', isMed: false, name: 'CeraVe PM Moisturizing Lotion', sub: 'More on dry cheeks, thin layer on T-zone', waitNote: '⏱ Wait 1–2 mins after serum', scheduleKey: 'daily', active: true, archivedAt: null },
+          { id: 'am_spf', section: 'morning', cat: 'SKIN', isMed: false, name: 'SKIN1004 Hyalu-Cica Sun Serum SPF50+', sub: '2 fingers over face & gently around under-eyes', waitNote: '⏱ Wait 2–3 mins after moisturizer', officeTip: 'Office commute: Reapply if heading out in bright sun.', scheduleKey: 'daily', active: true, archivedAt: null },
+          { id: 'am_morrf', section: 'morning', cat: 'HAIR', isMed: true, name: 'Morr F 5% Lipid Solution (AM)', sub: '1 ml on completely dry scalp (auto-hidden on WFO days)', waitNote: '⏱ Wait 15–20 mins after bath/air-dry', scheduleKey: 'daily', active: true, archivedAt: null },
+          { id: 'am_d3', section: 'morning', cat: 'MEDS', isMed: true, name: 'Calcirol Softgel (Vitamin D3 60,000 IU)', sub: '1 softgel once weekly after a meal', scheduleKey: 'calcirolDays', active: true, archivedAt: null },
 
-          // PRE-BATH / SCALP WASH (Wed, Sun)
-          {
-            id: 'pre_cytotar',
-            section: 'prebath',
-            cat: 'HAIR',
-            isMed: true,
-            name: 'Cytotar Solution (Coal Tar + Salicylic)',
-            sub: 'Massage onto scalp, leave 10 mins, then rinse thoroughly',
-            waitNote: '⏱ Leave on scalp 10 mins before rinsing',
-            scheduleKey: 'cytotarDays',
-            timerKey: 'pre_cytotar',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'pre_mask',
-            section: 'prebath',
-            cat: 'HAIR',
-            isMed: false,
-            name: 'UBiK Trichospire Hair Mask',
-            sub: 'Hair lengths only (avoid scalp) for 3–5 mins after Cytotar',
-            waitNote: '⏱ Immediately after Cytotar rinse · leave 3–5 mins',
-            scheduleKey: 'cytotarDays',
-            active: true,
-            archivedAt: null,
-          },
-          // NIGHT (PM)
-          {
-            id: 'pm_cleanser',
-            section: 'night',
-            cat: 'SKIN',
-            isMed: false,
-            name: 'COSRX Low pH Good Morning Cleanser',
-            sub: 'Wash with lukewarm water to clear sunscreen & dust',
-            waitNote: '⏱ Massage 30–60 sec, pat gently damp',
-            scheduleKey: 'daily',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'pm_misbu',
-            section: 'night',
-            cat: 'SKIN',
-            isMed: false,
-            name: 'MISBU Hydrate Face Serum',
-            sub: '2–3 drops on damp skin',
-            waitNote: '⏱ Right after cleansing · wait 2 mins to dry',
-            scheduleKey: 'daily',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'pm_remiclin',
-            section: 'night',
-            cat: 'SKIN',
-            isMed: true,
-            name: 'Remiclin Gel (Clindamycin + Nicotinamide)',
-            sub: 'Thin layer on active acne spots only',
-            waitNote: '⏱ Wait 2–3 mins until serum dries',
-            scheduleKey: 'daily',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'pm_eye',
-            section: 'night',
-            cat: 'SKIN',
-            isMed: false,
-            name: 'Retinal Eye Cream',
-            sub: 'Rice-grain dot gently along orbital bone',
-            waitNote: '⏱ Wait 2 mins after Remiclin · avoid acne gel',
-            scheduleKey: 'retinalDays',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'pm_cerave',
-            section: 'night',
-            cat: 'SKIN',
-            isMed: false,
-            name: 'CeraVe PM Moisturizing Lotion',
-            sub: 'Generous layer on dry cheeks, light on T-zone',
-            waitNote: '⏱ Wait 3–5 mins after Retinal/Remiclin',
-            scheduleKey: 'daily',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'pm_morrf',
-            section: 'night',
-            cat: 'HAIR',
-            isMed: true,
-            name: 'Morr F 5% Lipid Solution (PM)',
-            sub: '1 ml on dry scalp; let dry before pillow',
-            waitNote: '⏱ Wait 15–20 mins before Beclosure-C or pillow',
-            scheduleKey: 'daily',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'pm_beclosure',
-            section: 'night',
-            cat: 'HAIR',
-            isMed: true,
-            name: 'Beclosure-C Lotion (Scalp)',
-            sub: 'Apply 2x/week on nights before WFH / Weekend',
-            waitNote: '⏱ Wait 15–20 mins after Morr F 5%',
-            scheduleKey: 'beclosureDays',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'pm_grofia',
-            section: 'night',
-            cat: 'MEDS',
-            isMed: true,
-            name: 'Grofia 2.5 (Oral Minoxidil 2.5 mg)',
-            sub: '1 tab every night',
-            scheduleKey: 'daily',
-            active: true,
-            archivedAt: null,
-          },
-          {
-            id: 'pm_vb7',
-            section: 'night',
-            cat: 'MEDS',
-            isMed: true,
-            name: 'VB7 Blak Tablet (Biotin + Minerals)',
-            sub: '1 tab every night after dinner',
-            scheduleKey: 'daily',
-            active: true,
-            archivedAt: null,
-          },
+          { id: 'pre_cytotar', section: 'prebath', cat: 'HAIR', isMed: true, name: 'Cytotar Solution (Coal Tar + Salicylic)', sub: 'Massage onto scalp, leave 10 mins, then rinse thoroughly', waitNote: '⏱ Leave on scalp 10 mins before rinsing', scheduleKey: 'cytotarDays', timerKey: 'pre_cytotar', active: true, archivedAt: null },
+          { id: 'pre_mask', section: 'prebath', cat: 'HAIR', isMed: false, name: 'UBiK Trichospire Hair Mask', sub: 'Hair lengths only (avoid scalp) for 3–5 mins after Cytotar', waitNote: '⏱ Immediately after Cytotar rinse · leave 3–5 mins', scheduleKey: 'cytotarDays', active: true, archivedAt: null },
+
+          { id: 'pm_cleanser', section: 'night', cat: 'SKIN', isMed: false, name: 'COSRX Low pH Good Morning Cleanser', sub: 'Wash with lukewarm water to clear sunscreen & dust', waitNote: '⏱ Massage 30–60 sec, pat gently damp', scheduleKey: 'daily', active: true, archivedAt: null },
+          { id: 'pm_misbu', section: 'night', cat: 'SKIN', isMed: false, name: 'MISBU Hydrate Face Serum', sub: '2–3 drops on damp skin', waitNote: '⏱ Right after cleansing · wait 2 mins to dry', scheduleKey: 'daily', active: true, archivedAt: null },
+          { id: 'pm_remiclin', section: 'night', cat: 'SKIN', isMed: true, name: 'Remiclin Gel (Clindamycin + Nicotinamide)', sub: 'Thin layer on active acne spots only', waitNote: '⏱ Wait 2–3 mins until serum dries', scheduleKey: 'daily', active: true, archivedAt: null },
+          { id: 'pm_eye', section: 'night', cat: 'SKIN', isMed: false, name: 'Retinal Eye Cream', sub: 'Rice-grain dot gently along orbital bone', waitNote: '⏱ Wait 2 mins after Remiclin · avoid acne gel', scheduleKey: 'retinalDays', active: true, archivedAt: null },
+          { id: 'pm_cerave', section: 'night', cat: 'SKIN', isMed: false, name: 'CeraVe PM Moisturizing Lotion', sub: 'Generous layer on dry cheeks, light on T-zone', waitNote: '⏱ Wait 3–5 mins after Retinal/Remiclin', scheduleKey: 'daily', active: true, archivedAt: null },
+          { id: 'pm_morrf', section: 'night', cat: 'HAIR', isMed: true, name: 'Morr F 5% Lipid Solution (PM)', sub: '1 ml on dry scalp; let dry before pillow', waitNote: '⏱ Wait 15–20 mins before Beclosure-C or pillow', scheduleKey: 'daily', active: true, archivedAt: null },
+          { id: 'pm_beclosure', section: 'night', cat: 'HAIR', isMed: true, name: 'Beclosure-C Lotion (Scalp)', sub: 'Apply 2x/week on nights before WFH / Weekend', waitNote: '⏱ Wait 15–20 mins after Morr F 5%', scheduleKey: 'beclosureDays', active: true, archivedAt: null },
+          { id: 'pm_grofia', section: 'night', cat: 'MEDS', isMed: true, name: 'Grofia 2.5 (Oral Minoxidil 2.5 mg)', sub: '1 tab every night', scheduleKey: 'daily', active: true, archivedAt: null },
+          { id: 'pm_vb7', section: 'night', cat: 'MEDS', isMed: true, name: 'VB7 Blak Tablet (Biotin + Minerals)', sub: '1 tab every night after dinner', scheduleKey: 'daily', active: true, archivedAt: null },
         ];
       }
 
@@ -1249,36 +912,41 @@
           eyeBrand: EYE_BRANDS[0],
           weightStart: 72.0,
           weightGoal: 80.0,
-          weights: [], // [{ date: 'YYYY-MM-DD', kg: 72.4 }]
+          weights: [],
           proteinTarget: 120,
           kcalTarget: 2500,
           schedule: {
-            officeDays: [1, 2, 4],     // Mon, Tue, Thu
-            cytotarDays: [3, 0],       // Wed, Sun
-            beclosureDays: [2, 5],     // Tue, Fri
-            calcirolDays: [0],         // Sun
-            retinalDays: [2, 5, 0],    // Tue, Fri, Sun
-            mouthDays: [1, 5],         // Legacy key kept for backup compatibility
-            showOnak: false,           // Toggleable in Settings -> Sched
-            showFood: false,           // Toggleable in Settings -> Sched
+            officeDays: [1, 2, 4],
+            cytotarDays: [3, 0],
+            beclosureDays: [2, 5],
+            calcirolDays: [0],
+            retinalDays: [2, 5, 0],
+            showOnak: false,
+            showFood: false,
           },
           items: getDefaultItems(),
-          // logs[YYYY-MM-DD] = { checks: {}, meals: {}, extraProtein: 0, extraKcal: 0, skinFeel: '', note: '' }
           logs: {},
         };
       }
 
-      // =========================================================================
-      // 3. APP STATE, PERSISTENCE & TIMERS
-      // =========================================================================
       function normalizeState(raw) {
         const def = getDefaultState();
         if (!raw || typeof raw !== 'object') return def;
+        // Deduplicate items by id if legacy data had duplicates
+        const rawItems = Array.isArray(raw.items) && raw.items.length > 0 ? raw.items : def.items;
+        const seen = new Set();
+        const items = [];
+        for (const it of rawItems) {
+          if (it && it.id && !seen.has(it.id)) {
+            seen.add(it.id);
+            items.push(it);
+          }
+        }
         return {
           ...def,
           ...raw,
           schedule: { ...def.schedule, ...(raw.schedule || {}) },
-          items: Array.isArray(raw.items) && raw.items.length > 0 ? raw.items : def.items,
+          items,
           weights: Array.isArray(raw.weights) ? raw.weights : [],
           logs: raw.logs && typeof raw.logs === 'object' ? raw.logs : {},
         };
@@ -1290,7 +958,6 @@
           if (!raw) return getDefaultState();
           return normalizeState(JSON.parse(raw));
         } catch (err) {
-          console.error('loadState error:', err);
           return getDefaultState();
         }
       }
@@ -1298,11 +965,7 @@
       function saveState() {
         if (IS_READONLY) return;
         state.updatedAt = Date.now();
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          console.error('saveState error:', err);
-        }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
         scheduleCloudPush();
       }
 
@@ -1310,34 +973,6 @@
         pre_onak: { defaultSec: 30 * 60, remainingSec: 30 * 60, running: false, intervalId: null },
         pre_cytotar: { defaultSec: 10 * 60, remainingSec: 10 * 60, running: false, intervalId: null },
       };
-
-      function renderAuthGate() {
-        const overlay = document.getElementById('authGateOverlay');
-        const card = document.getElementById('authGateCard');
-        if (!overlay || !card) return;
-        if (isAuthorizedUser(currentAuthUser)) {
-          overlay.classList.add('hidden');
-          return;
-        }
-        overlay.classList.remove('hidden');
-        const sdkOk = typeof window.firebase !== 'undefined' && Boolean(window.firebase.auth);
-        card.innerHTML = `
-          <div class="brand-icon" style="width:48px; height:48px; border-radius:16px; margin:0 auto;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 6L9 17l-5-5"/>
-            </svg>
-          </div>
-          <div>
-            <h2 class="brand-title" style="font-size:19px;">Daily Care Hub</h2>
-            <p class="text-xs muted" style="margin:6px 0 0;">Sign in with your authorized Google account to access the app.</p>
-          </div>
-          ${authErrorMsg ? `<div class="badge badge-danger" style="white-space:normal; text-align:left; padding:10px 12px; border-radius:12px;">${escapeHtml(authErrorMsg)}</div>` : ''}
-          <button type="button" class="btn btn-primary btn-full" data-action="google-signin" ${!sdkOk || isUnsupportedAuthEnv ? 'disabled' : ''}>
-            🔑 Sign in with Google
-          </button>
-          <p class="text-xs muted" style="margin:0;">${!authCheckDone && sdkOk ? 'Checking session...' : 'Owner & authorized viewer only.'}</p>
-        `;
-      }
 
       let state = loadState();
       let activeTab = 'home';
@@ -1353,16 +988,11 @@
       let viewingPartnerDetail = false;
 
       // =========================================================================
-      // MYSTERY STREAK SURPRISES (Hidden milestones for Saksham & Amirtha)
+      // 3. SURPRISES & MOTIVATION
       // =========================================================================
       const SURPRISE_KEY = 'dch_unlocked_surprises_v1';
       function getUnlockedSurprises() {
-        try {
-          const raw = localStorage.getItem(SURPRISE_KEY);
-          return raw ? JSON.parse(raw) : [];
-        } catch (err) {
-          return [];
-        }
+        try { return JSON.parse(localStorage.getItem(SURPRISE_KEY) || '[]'); } catch (err) { return []; }
       }
       function markSurpriseUnlocked(id) {
         try {
@@ -1380,10 +1010,8 @@
         { id: 's_3', check: (st, strk) => strk.current >= 3, badge: '🌟 Hat-Trick', emoji: '🧁', title: '3-Day Streak!', msg: 'Three days in a row! That deserves a little treat—maybe a favorite iced coffee or dessert date.', extra: 'Reward Idea: Coffee / Chai run together ☕' },
         { id: 's_5', check: (st, strk) => strk.current >= 5, badge: '💎 Five-Star', emoji: '🎶', title: '5 Days Strong!', msg: 'Look at that discipline. Your skin, scalp, and energy are already quietly thanking you.', extra: 'Mini Dare: Share one compliment with each other today!' },
         { id: 's_7', check: (st, strk) => strk.current >= 7, badge: '🏆 Full Week', emoji: '👑', title: '7-Day Crown!', msg: 'One whole week without breaking the chain! You officially beat the hardest week of habit building.', extra: 'Date Night Unlocked: Pick a movie & snacks! 🍿' },
-        { id: 's_10', check: (st, strk) => strk.current >= 10, badge: '🚀 Double Digits', emoji: '🌈', title: '10-Day Legend!', msg: 'Double digits! Most people quit before day 7—you kept going and made it look easy.', extra: 'Power Move: Treat yourselves to your favorite takeout!' },
         { id: 's_14', check: (st, strk) => strk.current >= 14, badge: '💖 Two Weeks', emoji: '🥳', title: '14-Day Power Couple!', msg: 'Two full weeks of showing up for yourself and each other. Real glow is officially loading!', extra: 'Reward Idea: Surprise walk or ice cream date 🍦' },
-        { id: 's_21', check: (st, strk) => strk.current >= 21, badge: '🧠 Habit Forged', emoji: '🔥', title: '21-Day Habit!', msg: 'Science loves 21 days—and you just proved why. This routine is part of your identity now.', extra: 'VIP Status: Officially Unstoppable Duo!' },
-        { id: 's_30', check: (st, strk) => strk.current >= 30, badge: '👑 Monthly Icon', emoji: '🎆', title: '30-Day Royalty!', msg: 'A FULL MONTH of consistency. You deserve a proper celebration—no excuses!', extra: 'Grand Prize: Plan a special weekend outing! ✨' },
+        { id: 's_30', check: (st, strk) => strk.current >= 30, badge: '👑 Monthly Icon', emoji: '🎆', title: '30-Day Royalty!', msg: 'A FULL MONTH of consistency. You deserve a proper celebration!', extra: 'Grand Prize: Plan a special weekend outing! ✨' },
       ];
 
       function openSurpriseModal(s) {
@@ -1407,7 +1035,7 @@
           if (!unlocked.includes(s.id) && s.check(st, strk)) {
             markSurpriseUnlocked(s.id);
             openSurpriseModal(s);
-            break; // Show one joyful surprise at a time
+            break;
           }
         }
       }
@@ -1416,26 +1044,164 @@
         const hr = new Date().getHours();
         const streak = streaks.current || 0;
         if (stats.pct >= 100) {
-          return streak >= 7
-            ? `Unstoppable! ${streak} days strong and 100% done today. So proud of you! 🎉`
-            : '100% Complete! You showed up for yourself today—enjoy the win! ✨';
+          return streak >= 7 ? `Unstoppable! ${streak} days strong and 100% done today. 🎉` : '100% Complete! Enjoy the win today! ✨';
         }
-        if (hr < 11) {
-          return office
-            ? 'Good morning! Smooth, quick office-day routine—you got this! ☀️'
-            : 'Good morning! Calm WFH vibe—great time for a fresh start. 🌿';
+        if (hr < 11) return office ? 'Good morning! Quick office-day routine—you got this! ☀️' : 'Good morning! Calm WFH vibe—great time for a fresh start. 🌿';
+        if (hr < 17) return stats.pct >= 50 ? `Awesome afternoon pace! Already ${stats.pct}% done.` : 'Midday check-in: even one small step keeps momentum alive!';
+        if (hr < 22) return streak >= 3 ? `Evening wind-down! Protect that ${streak}-day streak. 🌙` : 'Evening glow-up time! Wrap up gently and celebrate showing up. ✨';
+        return 'Late-night check-in: finish what feels easy and get cozy rest! 😴';
+      }
+
+      // =========================================================================
+      // 4. FIREBASE AUTH & SYNC
+      // =========================================================================
+      function renderAuthGate() {
+        const overlay = document.getElementById('authGateOverlay');
+        const card = document.getElementById('authGateCard');
+        if (!overlay || !card) return;
+        if (isAuthorizedUser(currentAuthUser)) {
+          overlay.classList.add('hidden');
+          return;
         }
-        if (hr < 17) {
-          return stats.pct >= 50
-            ? `Awesome afternoon pace! Already ${stats.pct}% done—keep shining.`
-            : 'Midday check-in: even one small step right now keeps your momentum alive!';
+        overlay.classList.remove('hidden');
+        const sdkOk = typeof window.firebase !== 'undefined' && Boolean(window.firebase.auth);
+        card.innerHTML = `
+          <div class="brand-icon" style="width:48px; height:48px; border-radius:16px; margin:0 auto;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <div>
+            <h2 class="brand-title" style="font-size:19px;">Daily Care Hub</h2>
+            <p class="text-xs muted" style="margin:6px 0 0;">Sign in with your authorized Google account.</p>
+          </div>
+          ${authErrorMsg ? `<div class="badge badge-danger" style="white-space:normal; text-align:left; padding:10px 12px; border-radius:12px;">${escapeHtml(authErrorMsg)}</div>` : ''}
+          <button type="button" class="btn btn-primary btn-full" data-action="google-signin" ${!sdkOk || isUnsupportedAuthEnv ? 'disabled' : ''}>🔑 Sign in with Google</button>
+          <p class="text-xs muted" style="margin:0;">${!authCheckDone && sdkOk ? 'Checking session...' : 'Saksham & Amirtha only.'}</p>
+        `;
+      }
+
+      function initFirebaseAuth() {
+        if (typeof window.firebase === 'undefined' || !window.firebase.auth) {
+          authCheckDone = true; renderAuthGate(); return;
         }
-        if (hr < 22) {
-          return streak >= 3
-            ? `Evening wind-down! Protect that ${streak}-day streak—just a few gentle steps left. 🌙`
-            : 'Evening glow-up time! Wrap up gently and celebrate showing up today. ✨';
+        if (!isBrowserAuthSupported()) {
+          isUnsupportedAuthEnv = true; authCheckDone = true;
+          authErrorMsg = 'Open your live https://thesakshamgupta.github.io/daily-care-hub/ URL in a browser to sign in.';
+          renderAuthGate(); return;
         }
-        return 'Late-night check-in: be kind to yourself, finish what feels easy, and get cozy rest! 😴';
+        const cfg = getSavedAuthConfig();
+        const dbUrl = getActiveDbUrl();
+        try {
+          if (!window.firebase.apps || window.firebase.apps.length === 0) {
+            window.firebase.initializeApp({ apiKey: cfg.apiKey, authDomain: cfg.authDomain, databaseURL: dbUrl });
+          }
+          firebaseAuthReady = true;
+          window.firebase.auth().getRedirectResult().catch(() => {});
+          window.firebase.auth().onAuthStateChanged((user) => {
+            authCheckDone = true;
+            if (roRefreshInterval) { clearInterval(roRefreshInterval); roRefreshInterval = null; }
+            if (user && !isAuthorizedUser(user)) {
+              authErrorMsg = `Access denied for ${user.email}.`;
+              currentAuthUser = null;
+              window.firebase.auth().signOut().catch(() => {});
+              renderAuthGate(); renderHeader(); return;
+            }
+            if (isAuthorizedUser(user)) {
+              authErrorMsg = '';
+              currentAuthUser = user;
+              IS_READONLY = URL_FORCE_READONLY || isViewerUser(user);
+              if (IS_READONLY) document.getElementById('settingsDrawer').classList.add('hidden');
+              pullStateFromCloud(true);
+              pullCouplesState();
+              if (IS_READONLY) {
+                roRefreshInterval = setInterval(() => { pullStateFromCloud(true); pullCouplesState(); }, 20000);
+              }
+            } else {
+              currentAuthUser = null;
+              IS_READONLY = URL_FORCE_READONLY;
+            }
+            renderAuthGate();
+            renderAll();
+          });
+        } catch (err) {
+          authCheckDone = true; renderAuthGate();
+        }
+      }
+
+      async function signInWithGoogle() {
+        if (!firebaseAuthReady) return showToast('Open your live https:// link to sign in.');
+        const provider = new window.firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        try {
+          await window.firebase.auth().signInWithPopup(provider);
+        } catch (err) {
+          if (err && err.code === 'auth/popup-blocked') {
+            window.firebase.auth().signInWithRedirect(provider);
+          }
+        }
+      }
+
+      async function signOutGoogle() {
+        if (roRefreshInterval) { clearInterval(roRefreshInterval); roRefreshInterval = null; }
+        try { await window.firebase.auth().signOut(); } catch (err) {}
+        currentAuthUser = null;
+        IS_READONLY = URL_FORCE_READONLY;
+        document.getElementById('settingsDrawer').classList.add('hidden');
+        renderAuthGate(); renderAll();
+      }
+
+      function scheduleCloudPush() {
+        if (IS_READONLY || !isOwnerUser(currentAuthUser)) return;
+        clearTimeout(cloudPushTimer);
+        syncStatus = 'syncing'; renderHeader();
+        cloudPushTimer = setTimeout(() => pushStateToCloud(false), 450);
+      }
+
+      async function pushStateToCloud(showFeedback) {
+        if (IS_READONLY || !isOwnerUser(currentAuthUser)) return false;
+        const dbUrl = getActiveDbUrl();
+        try {
+          const token = await getAuthIdToken();
+          const res = await fetch(`${dbUrl}/dailyCareHub.json${token ? '?auth=' + encodeURIComponent(token) : ''}`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          syncStatus = 'synced'; syncErrorReason = ''; lastSyncTimeStr = formatClockNow();
+          renderHeader();
+          if (showFeedback) showToast('☁️ Synced to Firebase!');
+          return true;
+        } catch (err) {
+          syncStatus = 'error'; syncErrorReason = err.message || 'Network error';
+          renderHeader();
+          if (showFeedback) showToast(`❌ Sync failed (${syncErrorReason})`);
+          return false;
+        }
+      }
+
+      async function pullStateFromCloud(silent) {
+        const dbUrl = getActiveDbUrl();
+        if (!dbUrl || !isAuthorizedUser(currentAuthUser)) return false;
+        try {
+          const token = await getAuthIdToken();
+          const res = await fetch(`${dbUrl}/dailyCareHub.json${token ? '?auth=' + encodeURIComponent(token) : ''}`, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const remote = await res.json();
+          if (remote && typeof remote === 'object') {
+            if (IS_READONLY || (Number(remote.updatedAt) || 0) >= (Number(state.updatedAt) || 0)) {
+              const prevDark = state.darkMode;
+              state = normalizeState(remote);
+              if (IS_READONLY) state.darkMode = prevDark;
+              else try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
+            }
+          }
+          syncStatus = 'synced'; syncErrorReason = ''; lastSyncTimeStr = formatClockNow();
+          renderAll();
+          if (!silent) showToast('🔄 Refreshed live data!');
+          return true;
+        } catch (err) {
+          syncStatus = 'error'; syncErrorReason = err.message || 'Network error';
+          renderHeader();
+          return false;
+        }
       }
 
       async function pullCouplesState() {
@@ -1449,33 +1215,527 @@
             if (remote && typeof remote === 'object') {
               couplesState = remote;
               if (activeTab === 'partner') renderPartnerView();
+              if (activeTab === 'mouth') renderMouthView();
             }
           }
-        } catch (err) {
-          console.error('pullCouplesState error:', err);
-        }
+        } catch (err) {}
       }
 
       async function pushCouplesState() {
         if (!couplesState || !isAuthorizedUser(currentAuthUser)) return;
         const dbUrl = getActiveDbUrl();
-        if (!dbUrl) return;
         try {
           const token = await getAuthIdToken();
           await fetch(`${dbUrl}/couplesCareHub.json${token ? '?auth=' + encodeURIComponent(token) : ''}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(couplesState),
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(couplesState),
           });
-        } catch (err) {
-          console.error('pushCouplesState error:', err);
+        } catch (err) {}
+      }
+
+      // =========================================================================
+      // 5. DATE & ROUTINE HELPERS
+      // =========================================================================
+      function toLocalDateStr(dt) {
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      }
+      function fromLocalDateStr(str) {
+        const [y, m, d] = str.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+      function addDays(dateStr, delta) {
+        const dt = fromLocalDateStr(dateStr);
+        dt.setDate(dt.getDate() + delta);
+        return toLocalDateStr(dt);
+      }
+      function formatClockNow() {
+        return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+      function formatDisplayDate(dateStr) {
+        const dt = fromLocalDateStr(dateStr);
+        const todayStr = toLocalDateStr(new Date());
+        const sub = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        if (dateStr === todayStr) return { title: 'Today', sub, isToday: true };
+        if (dateStr === addDays(todayStr, -1)) return { title: 'Yesterday', sub, isToday: false };
+        if (dateStr === addDays(todayStr, 1)) return { title: 'Tomorrow', sub, isToday: false };
+        return { title: dt.toLocaleDateString('en-US', { weekday: 'long' }), sub, isToday: false };
+      }
+      function isOfficeDay(dateStr) {
+        return (state.schedule.officeDays || []).includes(fromLocalDateStr(dateStr).getDay());
+      }
+      function getLog(dateStr, create) {
+        if (!state.logs[dateStr]) {
+          if (!create) return { checks: {}, meals: {}, extraProtein: 0, extraKcal: 0, note: '' };
+          state.logs[dateStr] = { checks: {}, meals: {}, extraProtein: 0, extraKcal: 0, note: '' };
         }
+        if (!state.logs[dateStr].checks) state.logs[dateStr].checks = {};
+        if (!state.logs[dateStr].meals) state.logs[dateStr].meals = {};
+        return state.logs[dateStr];
+      }
+      function isSkinItemVisible(item, dateStr) {
+        if (!item) return false;
+        const dayIdx = fromLocalDateStr(dateStr).getDay();
+        const log = state.logs[dateStr];
+        if (item.active === false) {
+          if (item.archivedAt && dateStr >= item.archivedAt) return false;
+          if (!item.archivedAt && !(log && log.checks && log.checks[item.id])) return false;
+        }
+        if (item.id === 'pre_onak' && !state.schedule.showOnak) return false;
+        if (item.id === 'am_morrf' && isOfficeDay(dateStr)) return false;
+        if (!item.scheduleKey || item.scheduleKey === 'daily') return true;
+        const arr = state.schedule[item.scheduleKey];
+        return Array.isArray(arr) ? arr.includes(dayIdx) : true;
+      }
+      function getSkinItemsForDate(dateStr) {
+        return state.items
+          .filter((it) => isSkinItemVisible(it, dateStr))
+          .map((it) => (it.id === 'pm_eye' ? { ...it, name: `Retinal Eye Cream (${state.eyeBrand.split(' ')[0]})` } : it));
+      }
+      function getMealPlanForDate(dateStr) {
+        return MEAL_PLANS[fromLocalDateStr(dateStr).getDay()] || MEAL_PLANS[0];
+      }
+      function getDayStats(dateStr) {
+        const log = getLog(dateStr, false);
+        const skinItems = getSkinItemsForDate(dateStr);
+        const skinDone = skinItems.filter((i) => log.checks[i.id]).length;
+        const showFood = Boolean(state.schedule.showFood);
+        const plan = getMealPlanForDate(dateStr);
+        const mealsTotal = showFood ? plan.meals.length : 0;
+        let mealsDone = 0, protein = Number(log.extraProtein) || 0, kcal = Number(log.extraKcal) || 0;
+        if (showFood) {
+          plan.meals.forEach((m) => { if (log.meals[m.id]) { mealsDone++; protein += m.protein; kcal += m.kcal; } });
+        }
+        const total = skinItems.length + mealsTotal;
+        const done = skinDone + mealsDone;
+        return {
+          skinDone, skinTotal: skinItems.length,
+          mealsDone, mealsTotal, protein, kcal,
+          done, total, pct: total > 0 ? Math.round((done / total) * 100) : 0,
+          isComplete: total > 0 && done === total,
+          isPartial: done > 0 && done < total,
+        };
+      }
+      function getStreakStats() {
+        const todayStr = toLocalDateStr(new Date());
+        let current = 0, cursor = todayStr;
+        if (getDayStats(cursor).done === 0) cursor = addDays(cursor, -1);
+        while (getDayStats(cursor).done > 0) { current++; cursor = addDays(cursor, -1); }
+        const activeDates = Object.keys(state.logs).filter((d) => getDayStats(d).done > 0).sort();
+        let best = 0, run = 0;
+        for (let i = 0; i < activeDates.length; i++) {
+          run = (i === 0 || addDays(activeDates[i - 1], 1) === activeDates[i]) ? run + 1 : 1;
+          if (run > best) best = run;
+        }
+        return { current, best: Math.max(best, current) };
+      }
+      function getLatestWeight() {
+        if (!state.weights || state.weights.length === 0) return state.weightStart;
+        const sorted = [...state.weights].sort((a, b) => (a.date > b.date ? 1 : -1));
+        return Number(sorted[sorted.length - 1].kg) || state.weightStart;
+      }
+      function getWeightProgressPct() {
+        const span = state.weightGoal - state.weightStart;
+        if (span <= 0) return 0;
+        return Math.max(0, Math.min(100, Math.round(((getLatestWeight() - state.weightStart) / span) * 100)));
+      }
+
+      // =========================================================================
+      // 6. TIMERS & CONFETTI
+      // =========================================================================
+      function formatMMSS(sec) {
+        return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+      }
+      function toggleTimer(key) {
+        const t = timers[key]; if (!t) return;
+        if (t.running) { clearInterval(t.intervalId); t.running = false; }
+        else {
+          if (t.remainingSec <= 0) t.remainingSec = t.defaultSec;
+          t.running = true;
+          t.intervalId = setInterval(() => {
+            t.remainingSec--; updateTimerUI(key);
+            if (t.remainingSec <= 0) { clearInterval(t.intervalId); t.running = false; showToast(`⏰ Timer finished!`); updateTimerUI(key); }
+          }, 1000);
+        }
+        updateTimerUI(key);
+      }
+      function resetTimer(key) {
+        const t = timers[key]; if (!t) return;
+        clearInterval(t.intervalId); t.running = false; t.remainingSec = t.defaultSec; updateTimerUI(key);
+      }
+      function updateTimerUI(key) {
+        const t = timers[key];
+        const disp = document.getElementById(`timer-disp-${key}`);
+        const btn = document.getElementById(`timer-btn-${key}`);
+        if (disp) disp.textContent = formatMMSS(t.remainingSec);
+        if (btn) {
+          btn.textContent = t.running ? 'Pause' : t.remainingSec < t.defaultSec && t.remainingSec > 0 ? 'Resume' : 'Start';
+          btn.className = t.running ? 'btn btn-sm btn-amber' : 'btn btn-sm btn-primary';
+        }
+      }
+      function launchConfetti() {
+        const canvas = document.getElementById('confettiCanvas'); if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const colors = ['#2F7A5D', '#14B8A6', '#F59E0B', '#4F46E5', '#10B981', '#F43F5E'];
+        const particles = Array.from({ length: 70 }, () => ({
+          x: Math.random() * canvas.width, y: -10 - Math.random() * 80,
+          w: 6 + Math.random() * 4, h: 4 + Math.random() * 4,
+          vx: (Math.random() - 0.5) * 4, vy: 2.5 + Math.random() * 4,
+          rot: Math.random() * 360, vRot: (Math.random() - 0.5) * 10,
+          color: colors[Math.floor(Math.random() * colors.length)], alpha: 1,
+        }));
+        let frame = 0;
+        function step() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          for (const p of particles) {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.rot += p.vRot;
+            if (frame > 70) p.alpha -= 0.025;
+            if (p.alpha > 0 && p.y < canvas.height + 20) {
+              alive = true; ctx.save(); ctx.globalAlpha = Math.max(0, p.alpha);
+              ctx.translate(p.x, p.y); ctx.rotate((p.rot * Math.PI) / 180);
+              ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+            }
+          }
+          frame++;
+          if (alive && frame < 135) requestAnimationFrame(step);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        requestAnimationFrame(step);
+      }
+
+      // =========================================================================
+      // 7. RENDERING VIEWS
+      // =========================================================================
+      function applyDarkMode() {
+        document.documentElement.classList.toggle('dark', state.darkMode);
+        document.getElementById('darkModeBtn').textContent = state.darkMode ? '☀️' : '🌙';
+      }
+
+      function renderHeader() {
+        const office = isOfficeDay(selectedDateStr);
+        const dayBadge = document.getElementById('headerDayBadge');
+        dayBadge.textContent = office ? '🏢 Office' : '🏠 Home';
+        dayBadge.className = office ? 'badge badge-office' : 'badge badge-home';
+
+        document.getElementById('readonlyBanner')?.classList.toggle('hidden', !IS_READONLY || !isAuthorizedUser(currentAuthUser));
+        document.getElementById('openSettingsBtn')?.classList.toggle('hidden', IS_READONLY);
+        if (IS_READONLY) {
+          document.getElementById('roLastUpdated').textContent = lastSyncTimeStr ? `· Updated ${lastSyncTimeStr}` : '';
+        }
+
+        const pill = document.getElementById('syncStatusPill');
+        if (!getActiveDbUrl()) { pill.classList.add('hidden'); return; }
+        pill.classList.remove('hidden');
+        if (syncStatus === 'syncing') { pill.textContent = '⏳ Syncing'; pill.className = 'badge badge-amber'; }
+        else if (syncStatus === 'synced') { pill.textContent = '☁️ Synced'; pill.className = 'badge badge-teal'; }
+        else if (syncStatus === 'error') { pill.textContent = '⚠️ Sync Err'; pill.className = 'badge badge-danger'; }
+        else { pill.textContent = '☁️ Ready'; pill.className = 'badge'; }
+      }
+
+      function renderDateNavHtml() {
+        const info = formatDisplayDate(selectedDateStr);
+        return `
+          <div class="card row-between" style="padding:10px 12px;">
+            <button type="button" class="icon-btn" data-action="prev-day" aria-label="Previous Day">‹</button>
+            <div style="text-align:center;">
+              <div class="row" style="justify-content:center; gap:6px;">
+                <span class="bold" style="font-size:15px;">${escapeHtml(info.title)}</span>
+                ${!info.isToday ? `<button type="button" class="btn btn-sm btn-soft" data-action="jump-today">Today</button>` : ''}
+              </div>
+              <div class="text-xs muted">${escapeHtml(info.sub)}</div>
+            </div>
+            <button type="button" class="icon-btn" data-action="next-day" aria-label="Next Day">›</button>
+          </div>
+        `;
+      }
+
+      function renderDayHighlightsHtml(dateStr) {
+        const dayIdx = fromLocalDateStr(dateStr).getDay();
+        const s = state.schedule || {};
+        const pills = [];
+        if (Array.isArray(s.cytotarDays) && s.cytotarDays.includes(dayIdx)) pills.push(`<span class="badge badge-teal">🧴 Cytotar + Hair Mask</span>`);
+        if (Array.isArray(s.beclosureDays) && s.beclosureDays.includes(dayIdx)) pills.push(`<span class="badge badge-teal">💧 Beclosure-C PM</span>`);
+        if (Array.isArray(s.calcirolDays) && s.calcirolDays.includes(dayIdx)) pills.push(`<span class="badge badge-indigo">💊 Weekly Vit D3</span>`);
+        if (Array.isArray(s.retinalDays) && s.retinalDays.includes(dayIdx)) pills.push(`<span class="badge badge-home">👁️ Retinal Eye PM</span>`);
+        if (pills.length === 0) pills.push(`<span class="badge">🌿 Core Daily Routine</span>`);
+        return `<div class="row wrap" style="gap:6px;">${pills.join('')}</div>`;
+      }
+
+      function renderHomeView() {
+        const stats = getDayStats(selectedDateStr);
+        const streaks = getStreakStats();
+        const office = isOfficeDay(selectedDateStr);
+        const latestW = getLatestWeight();
+        const wPct = getWeightProgressPct();
+        const circ = 2 * Math.PI * 36;
+        const offset = circ - (stats.pct / 100) * circ;
+        const msg = getPositiveMotivation(stats, streaks, office);
+
+        document.getElementById('view-home').innerHTML = `
+          ${renderDateNavHtml()}
+          <div class="card stack">
+            <div class="row" style="gap:14px;">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 88 88">
+                  <circle class="ring-bg" cx="44" cy="44" r="36"></circle>
+                  <circle class="ring-fg" cx="44" cy="44" r="36" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"></circle>
+                </svg>
+                <div class="ring-center">
+                  <span class="ring-pct">${stats.pct}%</span>
+                  <span class="ring-cnt">${stats.done}/${stats.total}</span>
+                </div>
+              </div>
+              <div class="flex-1 stack" style="gap:7px;">
+                <p class="bold text-sm" style="margin:0;">${escapeHtml(msg)}</p>
+                <div class="row wrap" style="gap:6px;">
+                  <span class="badge badge-amber">🔥 ${streaks.current}d Streak</span>
+                  <span class="badge">🏆 Best ${streaks.best}d</span>
+                </div>
+              </div>
+            </div>
+            <div style="padding-top:10px; border-top:1px solid var(--border);">${renderDayHighlightsHtml(selectedDateStr)}</div>
+            <button type="button" class="btn btn-soft btn-full" data-action="share-summary">📤 Share Today's Progress</button>
+          </div>
+
+          <div class="module-card row-between" data-action="switch-tab" data-tab="skin">
+            <div>
+              <div class="bold text-sm">🧴 Skin, Hair & Meds</div>
+              <div class="text-xs muted">AM/PM Skincare · Scalp · Wait times</div>
+            </div>
+            <span class="badge ${stats.skinDone === stats.skinTotal && stats.skinTotal > 0 ? 'badge-home' : ''}">${stats.skinDone} / ${stats.skinTotal}</span>
+          </div>
+
+          <div class="module-card row-between" data-action="switch-tab" data-tab="mouth">
+            <div>
+              <div class="bold text-sm">😴 Sleep Tracker & Trend</div>
+              <div class="text-xs muted">14-day chart · KPI cards · Motivation</div>
+            </div>
+            <span class="badge badge-indigo">View →</span>
+          </div>
+
+          <div class="module-card row-between" data-action="switch-tab" data-tab="partner">
+            <div>
+              <div class="bold text-sm">🏆 Couple's Battle</div>
+              <div class="text-xs muted">Leaderboard · Amirtha's checklist</div>
+            </div>
+            <span class="badge badge-teal">Open →</span>
+          </div>
+
+          <div class="card stack" style="gap:10px;">
+            <div class="row-between">
+              <div>
+                <h3 class="card-title">⚖️ Weight Progress</h3>
+                <p class="card-sub">Target: ${state.weightStart.toFixed(1)} → ${state.weightGoal.toFixed(1)} kg</p>
+              </div>
+              <span class="badge badge-home">${latestW.toFixed(1)} kg (${wPct}%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${wPct}%;"></div></div>
+            ${!IS_READONLY ? `
+              <div class="row">
+                <input id="weightInput" class="input flex-1" type="number" step="0.1" min="40" max="150" placeholder="Enter weight (kg) e.g. 72.5" />
+                <button type="button" class="btn btn-primary" data-action="log-weight">Log</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      function renderSkinView() {
+        const el = document.getElementById('view-skin');
+        const items = getSkinItemsForDate(selectedDateStr);
+        const log = getLog(selectedDateStr, false);
+        const office = isOfficeDay(selectedDateStr);
+        const cats = ['ALL', 'SKIN', 'HAIR', 'MEDS', 'BODY'];
+        const sections = [
+          { id: 'morning', title: '☀️ Morning (AM)', sub: office ? 'Quick Office-day routine (AM Morr F hidden)' : 'Hydrate, protect & treat' },
+          { id: 'prebath', title: '🚿 Pre-Bath / Scalp Wash', sub: 'Scheduled wash days' },
+          { id: 'night', title: '🌙 Night (PM)', sub: 'Cleanse, target & repair' },
+        ];
+
+        const secHtml = sections.map((sec) => {
+          const list = items.filter((i) => i.section === sec.id && (skinFilter === 'ALL' || i.cat === skinFilter));
+          if (!list.length) return '';
+          const doneCnt = list.filter((i) => log.checks[i.id]).length;
+          return `
+            <div class="card card-tight">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">${sec.title}</div>
+                  <div class="card-sub">${doneCnt}/${list.length} done · ${sec.sub}</div>
+                </div>
+                ${!IS_READONLY ? `<button type="button" class="btn btn-sm btn-soft" data-action="mark-section" data-sec="${sec.id}">${doneCnt === list.length ? 'Undo' : 'Mark all'}</button>` : ''}
+              </div>
+              <div>
+                ${list.map((it) => {
+                  const done = Boolean(log.checks[it.id]);
+                  const timerHtml = it.timerKey ? `
+                    <div class="timer-box">
+                      <span class="timer-digits" id="timer-disp-${it.timerKey}">${formatMMSS(timers[it.timerKey].remainingSec)}</span>
+                      <button type="button" id="timer-btn-${it.timerKey}" class="btn btn-sm btn-primary" data-action="timer-toggle" data-timer="${it.timerKey}">${timers[it.timerKey].running ? 'Pause' : 'Start'}</button>
+                      <button type="button" class="btn btn-sm" data-action="timer-reset" data-timer="${it.timerKey}">Reset</button>
+                    </div>
+                  ` : '';
+                  return `
+                    <div class="task-row">
+                      <button type="button" class="check-box ${done ? 'checked' : ''} ${IS_READONLY ? 'readonly' : ''}" data-action="toggle-check" data-id="${it.id}">${done ? '✓' : ''}</button>
+                      <div class="flex-1">
+                        <div class="row-between">
+                          <span class="task-name ${done ? 'done' : ''}">${escapeHtml(it.name)}</span>
+                          <span class="badge" style="font-size:10px; padding:2px 6px;">${it.cat}</span>
+                        </div>
+                        <div class="task-sub">${escapeHtml(it.sub)}</div>
+                        ${it.waitNote ? `<div class="wait-pill">${escapeHtml(it.waitNote)}</div>` : ''}
+                        ${office && it.officeTip ? `<div class="office-tip">${escapeHtml(it.officeTip)}</div>` : ''}
+                        ${timerHtml}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        el.innerHTML = `
+          ${renderDateNavHtml()}
+          <div class="pills-scroll">
+            ${cats.map((c) => `<button type="button" class="pill-btn ${skinFilter === c ? 'active' : ''}" data-action="skin-filter" data-cat="${c}">${c === 'ALL' ? 'All' : c}</button>`).join('')}
+          </div>
+          ${secHtml || `<div class="card text-xs muted" style="text-align:center;">No items match this filter for today.</div>`}
+        `;
+      }
+
+      function renderMouthView() {
+        const todayStr = toLocalDateStr(new Date());
+        const canEdit = isOwnerUser(currentAuthUser) && selectedDateStr >= todayStr;
+        const logs = (couplesState && couplesState.logs) || {};
+        const todaySleep = Number(logs[selectedDateStr]?.sakshamSleepHrs) || 0;
+
+        const last14 = [];
+        for (let i = 13; i >= 0; i--) {
+          const dStr = addDays(todayStr, -i);
+          last14.push({ date: dStr, label: DAY_SHORT[fromLocalDateStr(dStr).getDay()].slice(0, 1), hrs: Number(logs[dStr]?.sakshamSleepHrs) || 0 });
+        }
+        const loggedVals = last14.map((d) => d.hrs).filter((h) => h > 0);
+        const avg7Vals = last14.slice(-7).map((d) => d.hrs).filter((h) => h > 0);
+        const avg7 = avg7Vals.length ? (avg7Vals.reduce((a, b) => a + b, 0) / avg7Vals.length).toFixed(1) : '—';
+        const bestNight = loggedVals.length ? Math.max(...loggedVals).toFixed(1) : '—';
+        let goalStreak = 0;
+        for (let i = last14.length - 1; i >= 0; i--) { if (last14[i].hrs >= 7) goalStreak++; else break; }
+
+        const barsHtml = last14.map((d) => {
+          const pct = d.hrs > 0 ? Math.min(100, Math.round((d.hrs / 10) * 100)) : 4;
+          const color = d.hrs >= 7 ? 'var(--primary)' : d.hrs > 0 ? '#D97706' : 'var(--border)';
+          return `
+            <div style="display:flex; flex-direction:column; align-items:center; gap:4px; flex:1;">
+              <div style="height:82px; width:100%; display:flex; align-items:flex-end; justify-content:center;">
+                <div title="${d.date}: ${d.hrs || 0}h" style="width:72%; height:${pct}%; background:${color}; border-radius:6px 6px 2px 2px;"></div>
+              </div>
+              <span class="text-xs muted" style="font-size:10px;">${d.label}</span>
+            </div>
+          `;
+        }).join('');
+
+        const motTitle = goalStreak >= 7 ? `🔥 ${goalStreak}-Day Sleep Champion!` : todaySleep >= 7 ? '✨ Well-Rested & Glowing!' : '🌙 Recharge Mode';
+        const motBody = goalStreak >= 7
+          ? 'A full week of 7+ hour nights—your skin barrier, hair follicles, and focus are thriving.'
+          : todaySleep >= 7
+          ? '7+ hours logged! Great rest fuels better energy and earns +20 pts on the Battle leaderboard.'
+          : 'Every early night adds up. Aim for 7+ hours tonight to boost your mood and keep your streak glowing!';
+
+        document.getElementById('view-mouth').innerHTML = `
+          ${renderDateNavHtml()}
+          <div class="grid-2">
+            <div class="card" style="text-align:center; padding:12px;">
+              <div class="text-xs muted">Selected Night</div>
+              <div class="bold" style="font-size:20px; color:${todaySleep >= 7 ? 'var(--primary)' : todaySleep > 0 ? '#D97706' : 'var(--muted)'};">${todaySleep > 0 ? todaySleep.toFixed(1) + 'h' : '—'}</div>
+            </div>
+            <div class="card" style="text-align:center; padding:12px;">
+              <div class="text-xs muted">7-Day Average</div>
+              <div class="bold" style="font-size:20px;">${avg7 !== '—' ? avg7 + 'h' : '—'}</div>
+            </div>
+            <div class="card" style="text-align:center; padding:12px;">
+              <div class="text-xs muted">Best Night (14d)</div>
+              <div class="bold" style="font-size:20px; color:var(--primary);">${bestNight !== '—' ? bestNight + 'h' : '—'}</div>
+            </div>
+            <div class="card" style="text-align:center; padding:12px;">
+              <div class="text-xs muted">7h+ Streak</div>
+              <div class="bold" style="font-size:20px; color:#D97706;">🔥 ${goalStreak}d</div>
+            </div>
+          </div>
+
+          <div class="card stack" style="gap:8px;">
+            <div class="bold text-sm">😴 Log Sleep (Amazfit Active 2)</div>
+            <div class="row">
+              <input id="hubSleepInput" class="input flex-1" type="number" step="0.1" min="0" max="16" value="${todaySleep || ''}" placeholder="Hours e.g. 7.5" ${!canEdit ? 'disabled' : ''} />
+              <button type="button" class="btn btn-primary" data-action="save-hub-sleep" ${!canEdit ? 'disabled' : ''}>Save</button>
+            </div>
+          </div>
+
+          <div class="card stack" style="gap:10px;">
+            <div class="row-between">
+              <h3 class="card-title">📈 14-Day Sleep Trend</h3>
+              <span class="text-xs muted">🟩 ≥7h · 🟨 &lt;7h</span>
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:3px; padding-top:6px;">${barsHtml}</div>
+          </div>
+
+          <div class="card stack" style="gap:6px; background:var(--primary-soft); border-color:var(--primary);">
+            <div class="bold text-sm" style="color:var(--primary-text);">${motTitle}</div>
+            <p class="text-xs" style="margin:0; color:var(--text);">${motBody}</p>
+          </div>
+        `;
+      }
+
+      function renderFoodView() {
+        const el = document.getElementById('view-food');
+        const plan = getMealPlanForDate(selectedDateStr);
+        const log = getLog(selectedDateStr, false);
+        const stats = getDayStats(selectedDateStr);
+
+        el.innerHTML = `
+          ${renderDateNavHtml()}
+          ${!state.schedule.showFood ? `
+            <div class="card stack" style="text-align:center; gap:8px;">
+              <div class="bold text-sm">🍛 Food Tracking is Hidden</div>
+              <p class="text-xs muted" style="margin:0;">Turn it back on anytime inside <strong>Settings → Sched</strong>.</p>
+              ${!IS_READONLY ? `<button type="button" class="btn btn-primary" data-action="toggle-bool-sched" data-key="showFood" style="align-self:center;">Enable Food Tracker</button>` : ''}
+            </div>
+          ` : `
+            <div class="card stack" style="gap:8px;">
+              <div class="row-between">
+                <span class="bold text-sm">Today's Macros</span>
+                <span class="badge badge-amber">${stats.protein}g P · ${stats.kcal} kcal</span>
+              </div>
+              <div class="text-xs muted">Goal: ${state.proteinTarget}g protein · ${state.kcalTarget} kcal</div>
+            </div>
+            <div class="card card-tight">
+              <div class="card-header"><div class="card-title">Rotating Meal Plan</div></div>
+              <div>
+                ${plan.meals.map((m) => {
+                  const done = Boolean(log.meals[m.id]);
+                  return `
+                    <div class="task-row">
+                      <button type="button" class="check-box ${done ? 'checked' : ''} ${IS_READONLY ? 'readonly' : ''}" data-action="toggle-meal" data-meal="${m.id}">${done ? '✓' : ''}</button>
+                      <div class="flex-1">
+                        <div class="row-between">
+                          <span class="task-name ${done ? 'done' : ''}">${escapeHtml(m.slot)}: ${escapeHtml(m.name)}</span>
+                        </div>
+                        <div class="task-sub">${m.protein}g protein · ${m.kcal} kcal</div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `}
+        `;
       }
 
       function renderPartnerView() {
         const el = document.getElementById('view-partner');
         if (!el) return;
-        const log = (couplesState && couplesState.logs && couplesState.logs[selectedDateStr]) || { checks: {}, partnerSkincareDone: false, partnerPoints: 0, sakshamSleepHrs: '' };
+        const log = (couplesState && couplesState.logs && couplesState.logs[selectedDateStr]) || { checks: {}, sakshamSleepHrs: '' };
         const checks = log.checks || {};
         const herSkinItems = [
           { id: 'skin_cleanser', name: 'Gentle Cleanser', sub: 'Wash face with lukewarm water & pat dry' },
@@ -1495,19 +1755,21 @@
         const myStats = getDayStats(selectedDateStr);
         const mySkinComplete = myStats.skinTotal > 0 && myStats.skinDone === myStats.skinTotal;
         const locked = selectedDateStr < toLocalDateStr(new Date());
-        const canEditMe = isOwnerUser(currentAuthUser) && !locked;
+        const isAmirtha = isViewerUser(currentAuthUser);
+        const isSaksham = isOwnerUser(currentAuthUser);
+        const canEditHer = isAmirtha && !locked;
+        const canEditMe = isSaksham && !locked;
 
-        // Detailed Read-Only Profile View when clicking Amirtha's card
+        // If Amirtha clicks her own card OR Saksham clicks Amirtha's card, show detailed checklist
+        // Amirtha can toggle her own checkboxes; Saksham views them read-only!
         if (viewingPartnerDetail) {
-          const herOffice = ((couplesState && couplesState.schedule && couplesState.schedule.officeDays) || [1, 2, 4]).includes(fromLocalDateStr(selectedDateStr).getDay());
           const totalItems = herSkinItems.length + herChoreItems.length;
           const totalDone = herSkinDone + herChoresDone;
-          const pct = totalItems > 0 ? Math.round((totalDone / totalItems) * 100) : 0;
-
+          const pct = Math.round((totalDone / totalItems) * 100);
           el.innerHTML = `
             <div class="row-between">
               <button type="button" class="btn btn-sm" data-action="close-partner-detail">‹ Back to Battle</button>
-              <span class="badge badge-indigo">👀 Read-Only View</span>
+              <span class="badge ${canEditHer ? 'badge-home' : 'badge-indigo'}">${canEditHer ? '✏️ Your Checklist' : '👀 Read-Only View'}</span>
             </div>
             ${renderDateNavHtml()}
             <div class="card stack" style="gap:8px;">
@@ -1516,28 +1778,21 @@
                   <span style="font-size:24px;">🌸</span>
                   <div>
                     <div class="bold" style="font-size:16px;">Amirtha's Daily Care Hub</div>
-                    <div class="text-xs muted">${herOffice ? '🏢 Office Day' : '🏠 Home / WFH'} · ${totalDone}/${totalItems} completed (${pct}%)</div>
+                    <div class="text-xs muted">${totalDone}/${totalItems} completed (${pct}%)</div>
                   </div>
                 </div>
                 <span class="badge ${herSkinComplete ? 'badge-home' : 'badge-amber'}">${pct}%</span>
               </div>
               <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
             </div>
-
             <div class="card card-tight">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">🧴 Skincare Routine</div>
-                  <div class="card-sub">${herSkinDone} / ${herSkinItems.length} done</div>
-                </div>
-                ${herSkinComplete ? `<span class="badge badge-home">✨ Complete</span>` : ''}
-              </div>
+              <div class="card-header"><div class="card-title">🧴 Skincare Routine</div><span class="badge">${herSkinDone}/3</span></div>
               <div>
                 ${herSkinItems.map((item) => {
                   const done = Boolean(checks[item.id]);
                   return `
                     <div class="task-row">
-                      <div class="check-box readonly ${done ? 'checked' : ''}">${done ? '✓' : ''}</div>
+                      <button type="button" class="check-box ${done ? 'checked' : ''} ${!canEditHer ? 'readonly' : ''}" ${canEditHer ? `data-action="toggle-her-check" data-id="${item.id}"` : ''}>${done ? '✓' : ''}</button>
                       <div class="flex-1">
                         <div class="task-name ${done ? 'done' : ''}">${escapeHtml(item.name)}</div>
                         <div class="task-sub">${escapeHtml(item.sub)}</div>
@@ -1547,20 +1802,14 @@
                 }).join('')}
               </div>
             </div>
-
             <div class="card card-tight">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">🧹 Home & Kitchen Chores</div>
-                  <div class="card-sub">${herChoresDone} logged today</div>
-                </div>
-              </div>
+              <div class="card-header"><div class="card-title">🧹 Home & Kitchen Chores</div><span class="badge">${herChoresDone} done</span></div>
               <div>
                 ${herChoreItems.map((item) => {
                   const done = Boolean(checks[item.id]);
                   return `
                     <div class="task-row">
-                      <div class="check-box readonly ${done ? 'checked' : ''}">${done ? '✓' : ''}</div>
+                      <button type="button" class="check-box ${done ? 'checked' : ''} ${!canEditHer ? 'readonly' : ''}" ${canEditHer ? `data-action="toggle-her-check" data-id="${item.id}"` : ''}>${done ? '✓' : ''}</button>
                       <div class="flex-1">
                         <div class="row-between">
                           <span class="task-name ${done ? 'done' : ''}">${escapeHtml(item.name)}</span>
@@ -1572,7 +1821,6 @@
                 }).join('')}
               </div>
             </div>
-
             <button type="button" class="btn btn-soft btn-full" data-action="refresh-partner">🔄 Refresh Live Status</button>
           `;
           return;
@@ -1602,950 +1850,53 @@
               <div class="bold text-sm">Amirtha</div>
               <div class="text-xs muted">Skincare: ${herSkinDone}/3 ${herSkinComplete ? '✅' : ''}</div>
               <div class="text-xs muted">Chores: ${herChoresDone} done</div>
-              <div class="text-xs bold" style="color:var(--primary); margin-top:2px;">View Tasks →</div>
+              <div class="text-xs bold" style="color:var(--primary); margin-top:2px;">${isAmirtha ? 'Edit My Tasks →' : 'View Tasks →'}</div>
             </button>
-            <div class="card stack" style="text-align:center; gap:4px;">
+
+            <button type="button" class="card stack" data-action="switch-tab" data-tab="skin" style="text-align:center; gap:4px; cursor:pointer; border-color:var(--primary);">
               <div style="font-size:22px;">💪</div>
               <div class="bold text-sm">Saksham</div>
               <div class="text-xs muted">Skincare: ${myStats.skinDone}/${myStats.skinTotal} ${mySkinComplete ? '✅' : ''}</div>
               <div class="text-xs muted">Sleep: ${log.sakshamSleepHrs || '—'} hrs</div>
-            </div>
+              <div class="text-xs bold" style="color:var(--primary); margin-top:2px;">${isSaksham ? 'Edit My Tasks →' : 'View Tasks →'}</div>
+            </button>
           </div>
 
           <div class="card stack" style="gap:8px;">
-            <div class="bold text-sm">😴 Sleep Tracker (Amazfit Active 2)</div>
+            <div class="bold text-sm">😴 Saksham's Sleep (Amazfit Active 2)</div>
             <div class="row">
               <input id="hubSleepInput" class="input flex-1" type="number" step="0.1" min="0" max="16" value="${escapeHtml(log.sakshamSleepHrs || '')}" placeholder="Hours e.g. 7.5" ${!canEditMe ? 'disabled' : ''} />
               <button type="button" class="btn btn-primary" data-action="save-hub-sleep" ${!canEditMe ? 'disabled' : ''}>Save</button>
             </div>
-            <p class="text-xs muted" style="margin:0;">${(() => {
-              const sHrs = Number(log.sakshamSleepHrs) || 0;
-              if (sHrs >= 7) return `✨ Amazing ${sHrs}h rest! +20 pts earned—your energy is going to love today!`;
-              if (sHrs > 0) return `💛 ${sHrs}h logged. Tomorrow is a fresh chance to recharge even better!`;
-              return '7+ hours earns +20 pts and keeps your streak energy high. Locks at 12:00 AM.';
-            })()}</p>
           </div>
           <button type="button" class="btn btn-soft btn-full" data-action="refresh-partner">🔄 Refresh Partner Data</button>
         `;
       }
 
-      function initFirebaseAuth() {
-        if (typeof window.firebase === 'undefined' || !window.firebase.auth) {
-          firebaseAuthReady = false;
-          authCheckDone = true;
-          renderAuthGate();
-          return false;
-        }
-
-        if (!isBrowserAuthSupported()) {
-          firebaseAuthReady = false;
-          isUnsupportedAuthEnv = true;
-          authCheckDone = true;
-          authErrorMsg = 'Preview sandboxes using blob/sandboxed frames do not support Firebase Auth. Open your live https://thesakshamgupta.github.io/daily-care-hub/ URL in a browser to sign in.';
-          renderAuthGate();
-          return false;
-        }
-
-        isUnsupportedAuthEnv = false;
-
-        const cfg = getSavedAuthConfig();
-        const dbUrl = getActiveDbUrl();
-        if (!cfg.apiKey) {
-          firebaseAuthReady = false;
-          authCheckDone = true;
-          renderAuthGate();
-          return false;
-        }
-
-        try {
-          if (window.firebase.apps && window.firebase.apps.length > 0) {
-            const existing = window.firebase.apps[0];
-            if (existing.options && existing.options.apiKey !== cfg.apiKey) {
-              existing.delete().then(() => initFirebaseAuth());
-              return false;
-            }
-          } else {
-            window.firebase.initializeApp({
-              apiKey: cfg.apiKey,
-              authDomain: cfg.authDomain || DEFAULT_FIREBASE_AUTH_DOMAIN,
-              databaseURL: dbUrl || DEFAULT_FIREBASE_DB_URL,
-            });
-          }
-
-          firebaseAuthReady = true;
-
-          // Handle mobile redirect sign-in result gracefully without noisy errors in restricted frames
-          window.firebase.auth().getRedirectResult().catch((err) => {
-            if (err && err.code === 'auth/operation-not-supported-in-this-environment') {
-              isUnsupportedAuthEnv = true;
-              authErrorMsg = 'This preview environment does not support Firebase Auth. Open your live https:// GitHub Pages link in a browser to sign in.';
-              renderAuthGate();
-            } else if (err && err.code) {
-              console.error('Redirect result error:', err);
-              authErrorMsg = `Sign-in failed (${err.code}). Please try again.`;
-              renderAuthGate();
-            }
-          });
-
-          window.firebase.auth().onAuthStateChanged((user) => {
-            authCheckDone = true;
-            if (roRefreshInterval) {
-              clearInterval(roRefreshInterval);
-              roRefreshInterval = null;
-            }
-
-            if (user && !isAuthorizedUser(user)) {
-              const badEmail = user.email || 'this account';
-              authErrorMsg = `⛔ Access denied for ${badEmail}. Only authorized accounts can open this app.`;
-              currentAuthUser = null;
-              window.firebase.auth().signOut().catch(() => {});
-              showToast(`⛔ Access denied: ${badEmail}`);
-              renderAuthGate();
-              renderHeader();
-              return;
-            }
-
-            if (isAuthorizedUser(user)) {
-              authErrorMsg = '';
-              currentAuthUser = user;
-              IS_READONLY = URL_FORCE_READONLY || isViewerUser(user);
-
-              if (IS_READONLY) {
-                document.getElementById('settingsDrawer').classList.add('hidden');
-              }
-
-              // Pull latest state with authenticated ID token
-              if (getActiveDbUrl()) {
-                pullStateFromCloud(true).then(() => {
-                  if (!IS_READONLY && syncStatus === 'auth_required') {
-                    scheduleCloudPush();
-                  }
-                });
-                pullCouplesState();
-                if (IS_READONLY) {
-                  roRefreshInterval = setInterval(() => {
-                    pullStateFromCloud(true);
-                    pullCouplesState();
-                  }, 20000);
-                }
-              }
-            } else {
-              currentAuthUser = null;
-              IS_READONLY = URL_FORCE_READONLY;
-            }
-
-            renderAuthGate();
-            renderAll();
-          });
-
-          return true;
-        } catch (err) {
-          console.error('initFirebaseAuth error:', err);
-          firebaseAuthReady = false;
-          authCheckDone = true;
-          renderAuthGate();
-          return false;
-        }
-      }
-
-      async function signInWithGoogle() {
-        if (isUnsupportedAuthEnv || !isBrowserAuthSupported()) {
-          isUnsupportedAuthEnv = true;
-          authErrorMsg = 'Firebase Google Sign-In is not supported in this preview environment. Open your live GitHub Pages URL in a browser.';
-          renderAuthGate();
-          showToast('⚠️ Sign in on your live https:// URL.');
-          return;
-        }
-        if (typeof window.firebase === 'undefined' || !window.firebase.auth) {
-          showToast('⚠️ Offline or Firebase SDK unavailable.');
-          return;
-        }
-        const cfg = getSavedAuthConfig();
-        if (!cfg.apiKey) {
-          showToast('⚠️ Missing Firebase Web API Key.');
-          return;
-        }
-        if (!firebaseAuthReady) initFirebaseAuth();
-        if (!firebaseAuthReady) {
-          showToast('⚠️ Could not initialize Firebase Auth.');
-          return;
-        }
-        authErrorMsg = '';
-        const provider = new window.firebase.auth.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
-        try {
-          const cred = await window.firebase.auth().signInWithPopup(provider);
-          if (cred && cred.user && isOwnerUser(cred.user)) {
-            showToast('✅ Signed in as Owner!');
-          } else if (cred && cred.user && isViewerUser(cred.user)) {
-            showToast('✅ Signed in (Read-Only View)');
-          }
-        } catch (err) {
-          if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
-            try {
-              await window.firebase.auth().signInWithRedirect(provider);
-            } catch (redErr) {
-              console.error('Redirect sign-in error:', redErr);
-              showToast('❌ Google Sign-In failed.');
-            }
-          } else if (err && err.code !== 'auth/popup-closed-by-user') {
-            console.error('Popup sign-in error:', err);
-            authErrorMsg = `Sign-in error: ${err.code || 'Please try again.'}`;
-            renderAuthGate();
-            showToast('❌ Google Sign-In failed.');
-          }
-        }
-      }
-
-      async function signOutGoogle() {
-        if (roRefreshInterval) {
-          clearInterval(roRefreshInterval);
-          roRefreshInterval = null;
-        }
-        try {
-          if (typeof window.firebase !== 'undefined' && window.firebase.auth) {
-            await window.firebase.auth().signOut();
-          }
-        } catch (err) {
-          console.error('Sign out error:', err);
-        }
-        currentAuthUser = null;
-        IS_READONLY = URL_FORCE_READONLY;
-        document.getElementById('settingsDrawer').classList.add('hidden');
-        renderAuthGate();
-        renderAll();
-        showToast('Signed out.');
-      }
-
-      function scheduleCloudPush() {
-        if (IS_READONLY || !isOwnerUser(currentAuthUser)) return;
-        const dbUrl = getActiveDbUrl();
-        if (!dbUrl) return;
-        clearTimeout(cloudPushTimer);
-        syncStatus = 'syncing';
-        renderHeader();
-        cloudPushTimer = setTimeout(() => {
-          pushStateToCloud(false);
-        }, 450);
-      }
-
-      async function pushStateToCloud(showFeedback) {
-        if (IS_READONLY) return false;
-        const dbUrl = getActiveDbUrl();
-        if (!dbUrl) {
-          syncStatus = 'idle';
-          renderHeader();
-          return false;
-        }
-        if (!isOwnerUser(currentAuthUser)) {
-          syncStatus = 'auth_required';
-          renderHeader();
-          if (showFeedback) showToast('🔒 Owner sign-in required to sync.');
-          return false;
-        }
-
-        syncStatus = 'syncing';
-        renderHeader();
-        try {
-          const token = await getAuthIdToken();
-          const endpoint = `${dbUrl}/dailyCareHub.json${token ? '?auth=' + encodeURIComponent(token) : ''}`;
-          const res = await fetch(endpoint, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(state),
-          });
-          if (res.status === 401 || res.status === 403) {
-            syncStatus = 'auth_required';
-            syncErrorReason = 'Permission denied by Firebase Rules';
-            renderHeader();
-            if (showFeedback) showToast('🔒 Permission denied. Check Firebase Rules.');
-            return false;
-          }
-          if (!res.ok) {
-            const errText = await res.text().catch(() => '');
-            throw new Error(`HTTP ${res.status}${errText ? ': ' + errText.slice(0, 80) : ''}`);
-          }
-          syncStatus = 'synced';
-          syncErrorReason = '';
-          lastSyncTimeStr = formatClockNow();
-          renderHeader();
-          if (showFeedback) showToast('☁️ Synced to Firebase!');
-          return true;
-        } catch (err) {
-          console.error('Cloud push failed:', err);
-          syncStatus = 'error';
-          syncErrorReason = err && err.message ? err.message : 'Network error';
-          renderHeader();
-          if (showFeedback) showToast(`❌ Sync failed (${syncErrorReason})`);
-          return false;
-        }
-      }
-
-      async function pullStateFromCloud(silent) {
-        const dbUrl = getActiveDbUrl();
-        if (!dbUrl || !isAuthorizedUser(currentAuthUser)) return false;
-
-        try {
-          const token = await getAuthIdToken();
-          const endpoint = `${dbUrl}/dailyCareHub.json${token ? '?auth=' + encodeURIComponent(token) : ''}`;
-          const res = await fetch(endpoint, { method: 'GET', cache: 'no-store' });
-
-          if (res.status === 401 || res.status === 403) {
-            syncStatus = 'auth_required';
-            syncErrorReason = 'Read denied by Firebase Rules';
-            renderHeader();
-            if (!silent) showToast('🔒 Read denied. Check Firebase Rules for your email.');
-            return false;
-          }
-          if (!res.ok) {
-            const errText = await res.text().catch(() => '');
-            throw new Error(`HTTP ${res.status}${errText ? ': ' + errText.slice(0, 80) : ''}`);
-          }
-          const remote = await res.json();
-
-          if (remote && typeof remote === 'object') {
-            const remoteTs = Number(remote.updatedAt) || 0;
-            const localTs = Number(state.updatedAt) || 0;
-
-            if (IS_READONLY || remoteTs >= localTs) {
-              const prevDark = state.darkMode;
-              state = normalizeState(remote);
-              if (IS_READONLY) state.darkMode = prevDark; // Let viewer keep own dark mode
-              if (!IS_READONLY) {
-                try {
-                  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                } catch (err) {}
-              }
-            } else if (!IS_READONLY && localTs > remoteTs) {
-              // Local owner changes are newer — push up
-              scheduleCloudPush();
-            }
-          } else if (!IS_READONLY && isOwnerUser(currentAuthUser)) {
-            // Cloud DB is empty — initialize with local state
-            scheduleCloudPush();
-          }
-
-          syncStatus = 'synced';
-          syncErrorReason = '';
-          lastSyncTimeStr = formatClockNow();
-          renderAll();
-          if (!silent) showToast('🔄 Refreshed live data!');
-          return true;
-        } catch (err) {
-          console.error('Cloud pull failed:', err);
-          syncStatus = 'error';
-          syncErrorReason = err && err.message ? err.message : 'Network error';
-          renderHeader();
-          if (!silent) showToast(`❌ Load failed (${syncErrorReason})`);
-          return false;
-        }
-      }
-
-      // =========================================================================
-      // 5. DATE & ROUTINE HELPERS
-      // =========================================================================
-      function toLocalDateStr(dt) {
-        const y = dt.getFullYear();
-        const m = String(dt.getMonth() + 1).padStart(2, '0');
-        const d = String(dt.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
-      }
-
-      function fromLocalDateStr(str) {
-        const [y, m, d] = str.split('-').map(Number);
-        return new Date(y, m - 1, d);
-      }
-
-      function addDays(dateStr, delta) {
-        const dt = fromLocalDateStr(dateStr);
-        dt.setDate(dt.getDate() + delta);
-        return toLocalDateStr(dt);
-      }
-
-      function formatClockNow() {
-        return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      }
-
-      function formatDisplayDate(dateStr) {
-        const dt = fromLocalDateStr(dateStr);
-        const todayStr = toLocalDateStr(new Date());
-        const yestStr = addDays(todayStr, -1);
-        const tomStr = addDays(todayStr, 1);
-        const sub = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-        if (dateStr === todayStr) return { title: 'Today', sub, isToday: true };
-        if (dateStr === yestStr) return { title: 'Yesterday', sub, isToday: false };
-        if (dateStr === tomStr) return { title: 'Tomorrow', sub, isToday: false };
-        return { title: dt.toLocaleDateString('en-US', { weekday: 'long' }), sub, isToday: false };
-      }
-
-      function isOfficeDay(dateStr) {
-        return (state.schedule.officeDays || []).includes(fromLocalDateStr(dateStr).getDay());
-      }
-
-      function isMouthDay(dateStr) {
-        return (state.schedule.mouthDays || []).includes(fromLocalDateStr(dateStr).getDay());
-      }
-
-      function getLog(dateStr, create) {
-        if (!state.logs[dateStr]) {
-          if (!create) return { checks: {}, meals: {}, extraProtein: 0, extraKcal: 0, skinFeel: '', note: '' };
-          state.logs[dateStr] = { checks: {}, meals: {}, extraProtein: 0, extraKcal: 0, skinFeel: '', note: '' };
-        }
-        const lg = state.logs[dateStr];
-        if (!lg.checks) lg.checks = {};
-        if (!lg.meals) lg.meals = {};
-        return lg;
-      }
-
-      function isSkinItemVisible(item, dateStr) {
-        if (!item || typeof item !== 'object') return false;
-        const dayIdx = fromLocalDateStr(dateStr).getDay();
-        const log = state.logs[dateStr];
-        if (item.active === false) {
-          if (item.archivedAt && dateStr >= item.archivedAt) return false;
-          if (!item.archivedAt && !(log && log.checks && log.checks[item.id])) return false;
-        }
-        // Toggleable ONAK SR in Settings -> Sched
-        if (item.id === 'pre_onak' && state.schedule.showOnak === false) return false;
-        // Hide AM Morr F 5% on Office (WFO) days
-        if (item.id === 'am_morrf' && isOfficeDay(dateStr)) return false;
-        if (!item.scheduleKey || item.scheduleKey === 'daily') return true;
-        const arr = state.schedule[item.scheduleKey];
-        return Array.isArray(arr) ? arr.includes(dayIdx) : true;
-      }
-
-      function getSkinItemsForDate(dateStr) {
-        return state.items
-          .filter((it) => isSkinItemVisible(it, dateStr))
-          .map((it) => (it.id === 'pm_eye' ? { ...it, name: `Retinal Eye Cream (${state.eyeBrand.split(' ')[0]})` } : it));
-      }
-
-      function getMealPlanForDate(dateStr) {
-        const idx = fromLocalDateStr(dateStr).getDay();
-        return MEAL_PLANS[idx] || MEAL_PLANS[0];
-      }
-
-      function getDayStats(dateStr) {
-        const log = getLog(dateStr, false);
-        const skinItems = getSkinItemsForDate(dateStr);
-        const skinDone = skinItems.filter((i) => log.checks[i.id]).length;
-
-        const showFood = Boolean(state.schedule.showFood);
-        const plan = getMealPlanForDate(dateStr);
-        const mealsTotal = showFood ? plan.meals.length : 0;
-        let mealsDone = 0;
-        let protein = Number(log.extraProtein) || 0;
-        let kcal = Number(log.extraKcal) || 0;
-        if (showFood) {
-          plan.meals.forEach((m) => {
-            if (log.meals[m.id]) {
-              mealsDone++;
-              protein += m.protein;
-              kcal += m.kcal;
-            }
-          });
-        }
-
-        const total = skinItems.length + mealsTotal;
-        const done = skinDone + mealsDone;
-        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-
-        return {
-          skinDone, skinTotal: skinItems.length,
-          mouthActive: false, mouthDone: 0, mouthTotal: 0,
-          mealsDone, mealsTotal, protein, kcal,
-          done, total, pct,
-          isComplete: total > 0 && done === total,
-          isPartial: done > 0 && done < total,
-        };
-      }
-
-      function getStreakStats() {
-        const todayStr = toLocalDateStr(new Date());
-        let current = 0;
-        let cursor = todayStr;
-        if (getDayStats(cursor).done === 0) cursor = addDays(cursor, -1);
-        while (getDayStats(cursor).done > 0) {
-          current++;
-          cursor = addDays(cursor, -1);
-        }
-        const activeDates = Object.keys(state.logs).filter((d) => getDayStats(d).done > 0).sort();
-        let best = 0;
-        let run = 0;
-        for (let i = 0; i < activeDates.length; i++) {
-          if (i === 0 || addDays(activeDates[i - 1], 1) === activeDates[i]) run++;
-          else run = 1;
-          if (run > best) best = run;
-        }
-        return { current, best: Math.max(best, current) };
-      }
-
-      function getLatestWeight() {
-        if (!state.weights || state.weights.length === 0) return state.weightStart;
-        const sorted = [...state.weights].sort((a, b) => (a.date > b.date ? 1 : -1));
-        return Number(sorted[sorted.length - 1].kg) || state.weightStart;
-      }
-
-      function getWeightProgressPct() {
-        const curr = getLatestWeight();
-        const span = state.weightGoal - state.weightStart;
-        if (span <= 0) return 0;
-        return Math.max(0, Math.min(100, Math.round(((curr - state.weightStart) / span) * 100)));
-      }
-
-      function getDaysUntilFollowUp() {
-        if (!state.followUpDate) return null;
-        const today = fromLocalDateStr(toLocalDateStr(new Date()));
-        const target = fromLocalDateStr(state.followUpDate);
-        return Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-      }
-
-      function renderDayHighlightsHtml(dateStr) {
-        const dayIdx = fromLocalDateStr(dateStr).getDay();
-        const s = state.schedule || {};
-        const pills = [];
-        if (Array.isArray(s.cytotarDays) && s.cytotarDays.includes(dayIdx)) {
-          pills.push(`<span class="badge badge-teal">🧴 Cytotar + Hair Mask</span>`);
-        }
-        if (Array.isArray(s.beclosureDays) && s.beclosureDays.includes(dayIdx)) {
-          pills.push(`<span class="badge badge-teal">💧 Beclosure-C PM</span>`);
-        }
-        if (Array.isArray(s.calcirolDays) && s.calcirolDays.includes(dayIdx)) {
-          pills.push(`<span class="badge badge-indigo">💊 Weekly Vit D3</span>`);
-        }
-        if (Array.isArray(s.retinalDays) && s.retinalDays.includes(dayIdx)) {
-          pills.push(`<span class="badge badge-home">👁️ Retinal Eye PM</span>`);
-        }
-        if (pills.length === 0) {
-          pills.push(`<span class="badge">🌿 Core Daily Routine</span>`);
-        }
-        return `<div class="row wrap" style="gap:6px;">${pills.join('')}</div>`;
-      }
-
-      // =========================================================================
-      // 6. TIMERS & CONFETTI
-      // =========================================================================
-      function formatMMSS(sec) {
-        const m = String(Math.floor(sec / 60)).padStart(2, '0');
-        const s = String(sec % 60).padStart(2, '0');
-        return `${m}:${s}`;
-      }
-
-      function toggleTimer(key) {
-        const t = timers[key];
-        if (!t) return;
-        if (t.running) {
-          clearInterval(t.intervalId);
-          t.running = false;
-        } else {
-          if (t.remainingSec <= 0) t.remainingSec = t.defaultSec;
-          t.running = true;
-          t.intervalId = setInterval(() => {
-            t.remainingSec--;
-            updateTimerUI(key);
-            if (t.remainingSec <= 0) {
-              clearInterval(t.intervalId);
-              t.running = false;
-              showToast(`⏰ ${key === 'pre_onak' ? 'ONAK SR 30:00' : 'Cytotar 10:00'} timer finished!`);
-              updateTimerUI(key);
-            }
-          }, 1000);
-        }
-        updateTimerUI(key);
-      }
-
-      function resetTimer(key) {
-        const t = timers[key];
-        if (!t) return;
-        clearInterval(t.intervalId);
-        t.running = false;
-        t.remainingSec = t.defaultSec;
-        updateTimerUI(key);
-      }
-
-      function updateTimerUI(key) {
-        const t = timers[key];
-        const disp = document.getElementById(`timer-disp-${key}`);
-        const btn = document.getElementById(`timer-btn-${key}`);
-        if (disp) disp.textContent = formatMMSS(t.remainingSec);
-        if (btn) {
-          btn.textContent = t.running ? 'Pause' : t.remainingSec < t.defaultSec && t.remainingSec > 0 ? 'Resume' : 'Start';
-          btn.className = t.running ? 'btn btn-sm btn-amber' : 'btn btn-sm btn-primary';
-        }
-      }
-
-      function launchConfetti() {
-        const canvas = document.getElementById('confettiCanvas');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        const colors = ['#2F7A5D', '#14B8A6', '#F59E0B', '#4F46E5', '#10B981', '#F43F5E'];
-        const particles = Array.from({ length: 75 }, () => ({
-          x: Math.random() * canvas.width,
-          y: -10 - Math.random() * 90,
-          w: 6 + Math.random() * 5,
-          h: 4 + Math.random() * 4,
-          vx: (Math.random() - 0.5) * 4,
-          vy: 2.5 + Math.random() * 4.5,
-          rot: Math.random() * 360,
-          vRot: (Math.random() - 0.5) * 10,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          alpha: 1,
-        }));
-        let frame = 0;
-        function step() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          let alive = false;
-          for (const p of particles) {
-            p.x += p.vx;
-            p.y += p.vy;
-            p.vy += 0.08;
-            p.rot += p.vRot;
-            if (frame > 75) p.alpha -= 0.025;
-            if (p.alpha > 0 && p.y < canvas.height + 20) {
-              alive = true;
-              ctx.save();
-              ctx.globalAlpha = Math.max(0, p.alpha);
-              ctx.translate(p.x, p.y);
-              ctx.rotate((p.rot * Math.PI) / 180);
-              ctx.fillStyle = p.color;
-              ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-              ctx.restore();
-            }
-          }
-          frame++;
-          if (alive && frame < 140) requestAnimationFrame(step);
-          else ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-        requestAnimationFrame(step);
-      }
-
-      // =========================================================================
-      // 7. RENDERING: HEADER & NAVIGATION
-      // =========================================================================
-      function applyDarkMode() {
-        document.documentElement.classList.toggle('dark', state.darkMode);
-        document.getElementById('darkModeBtn').textContent = state.darkMode ? '☀️' : '🌙';
-      }
-
-      function renderHeader() {
-        const office = isOfficeDay(selectedDateStr);
-        const dayBadge = document.getElementById('headerDayBadge');
-        dayBadge.textContent = office ? '🏢 Office' : '🏠 Home';
-        dayBadge.className = office ? 'badge badge-office' : 'badge badge-home';
-
-        // Read-only banner & controls
-        const roBanner = document.getElementById('readonlyBanner');
-        const settingsBtn = document.getElementById('openSettingsBtn');
-        const roProgBtn = document.getElementById('roProgressNavBtn');
-        const navInner = document.getElementById('bottomNavInner');
-
-        if (roBanner) roBanner.classList.toggle('hidden', !IS_READONLY || !isAuthorizedUser(currentAuthUser));
-        if (settingsBtn) settingsBtn.classList.toggle('hidden', IS_READONLY);
-        if (roProgBtn) roProgBtn.classList.toggle('hidden', !IS_READONLY);
-        if (navInner) navInner.classList.toggle('cols-5', IS_READONLY);
-
-        if (IS_READONLY) {
-          document.getElementById('roLastUpdated').textContent = lastSyncTimeStr ? `· Updated ${lastSyncTimeStr}` : '';
-        }
-
-        // Cloud sync status pill
-        const pill = document.getElementById('syncStatusPill');
-        if (!getActiveDbUrl()) {
-          pill.classList.add('hidden');
-        } else {
-          pill.classList.remove('hidden');
-          if (syncStatus === 'syncing') {
-            pill.textContent = '⏳ Syncing';
-            pill.className = 'badge badge-amber';
-          } else if (syncStatus === 'synced') {
-            pill.textContent = '☁️ Synced';
-            pill.className = 'badge badge-teal';
-          } else if (syncStatus === 'auth_required') {
-            pill.textContent = '🔒 Locked';
-            pill.className = 'badge badge-amber';
-          } else if (syncStatus === 'error') {
-            pill.textContent = '⚠️ Sync Err';
-            pill.title = syncErrorReason || 'Sync error';
-            pill.className = 'badge badge-danger';
-          } else {
-            pill.textContent = '☁️ Ready';
-            pill.className = 'badge';
-          }
-        }
-      }
-
-      function renderDateNavHtml() {
-        const info = formatDisplayDate(selectedDateStr);
-        return `
-          <div class="card row-between" style="padding:10px 12px;">
-            <button type="button" class="icon-btn" data-action="prev-day" aria-label="Previous Day">‹</button>
-            <div style="text-align:center;">
-              <div class="row" style="justify-content:center; gap:6px;">
-                <span class="bold" style="font-size:15px;">${escapeHtml(info.title)}</span>
-                ${!info.isToday ? `<button type="button" class="btn btn-sm btn-soft" data-action="jump-today">Today</button>` : ''}
-              </div>
-              <div class="text-xs muted">${escapeHtml(info.sub)}</div>
-            </div>
-            <button type="button" class="icon-btn" data-action="next-day" aria-label="Next Day">›</button>
-          </div>
-        `;
-      }
-
-      // =========================================================================
-      // 8. RENDERING: HOME TAB
-      // =========================================================================
-      function renderHomeView() {
-        const stats = getDayStats(selectedDateStr);
+      function buildStatsHtml() {
         const streaks = getStreakStats();
-        const office = isOfficeDay(selectedDateStr);
-        const log = getLog(selectedDateStr, false);
-        const latestW = getLatestWeight();
-        const wPct = getWeightProgressPct();
-        const tomorrowPlan = getMealPlanForDate(addDays(selectedDateStr, 1));
-        const tomorrowDayName = DAY_SHORT[fromLocalDateStr(addDays(selectedDateStr, 1)).getDay()];
-        const daysLeft = getDaysUntilFollowUp();
-
-        const circ = 2 * Math.PI * 36;
-        const offset = circ - (stats.pct / 100) * circ;
-
-        const msg = getPositiveMotivation(stats, streaks, office);
-
-        let followUpSub = 'Set a date';
-        if (daysLeft !== null) {
-          if (daysLeft > 0) followUpSub = `In ${daysLeft} day${daysLeft === 1 ? '' : 's'}`;
-          else if (daysLeft === 0) followUpSub = 'Today!';
-          else followUpSub = `${Math.abs(daysLeft)}d ago`;
-        }
-
-        document.getElementById('view-home').innerHTML = `
-          ${renderDateNavHtml()}
-
-          <!-- Hero Ring Card -->
-          <div class="card stack">
-            <div class="row" style="gap:14px;">
-              <div class="ring-wrap">
-                <svg viewBox="0 0 88 88">
-                  <circle class="ring-bg" cx="44" cy="44" r="36"></circle>
-                  <circle class="ring-fg" cx="44" cy="44" r="36" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"></circle>
-                </svg>
-                <div class="ring-center">
-                  <span class="ring-pct">${stats.pct}%</span>
-                  <span class="ring-cnt">${stats.done}/${stats.total}</span>
-                </div>
-              </div>
-              <div class="flex-1 stack" style="gap:7px;">
-                <p class="bold text-sm" style="margin:0;">${escapeHtml(msg)}</p>
-                <div class="row wrap" style="gap:6px;">
-                  <span class="badge badge-amber">🔥 ${streaks.current}d Streak</span>
-                  <span class="badge">🏆 Best ${streaks.best}d</span>
-                </div>
-              </div>
-            </div>
-            <div style="padding-top:10px; border-top:1px solid var(--border);">
-              ${renderDayHighlightsHtml(selectedDateStr)}
-            </div>
-            <button type="button" class="btn btn-soft btn-full" data-action="share-summary">
-              📤 Share Today's Progress
-            </button>
-          </div>
-
-          <!-- Weight Goal Card -->
-          <div class="module-card stack" style="gap:8px;" data-action="switch-tab" data-tab="food">
-            <div class="row-between">
-              <span class="bold text-sm">⚖️ Weight Goal: ${state.weightStart.toFixed(1)} → ${state.weightGoal.toFixed(1)} kg</span>
-              <span class="text-xs bold" style="color:var(--primary);">${latestW.toFixed(1)} kg (${wPct}%)</span>
-            </div>
-            <div class="bar-track"><div class="bar-fill" style="width:${wPct}%;"></div></div>
-          </div>
-
-          <!-- Module Summary Cards -->
-          <div class="module-card row-between" data-action="switch-tab" data-tab="skin">
-            <div>
-              <div class="bold text-sm">🧴 Skin, Hair & Meds</div>
-              <div class="text-xs muted">AM/PM Skincare · Scalp · Prescriptions</div>
-            </div>
-            <span class="badge ${stats.skinDone === stats.skinTotal && stats.skinTotal > 0 ? 'badge-home' : ''}">
-              ${stats.skinDone} / ${stats.skinTotal}
-            </span>
-          </div>
-
-          <div class="module-card row-between" data-action="switch-tab" data-tab="mouth">
-            <div>
-              <div class="bold text-sm">😴 Sleep Tracker & Science</div>
-              <div class="text-xs muted">14-day trend · KPI cards · Wake-up call facts</div>
-            </div>
-            <span class="badge badge-indigo">View →</span>
-          </div>
-
-          ${state.schedule.showFood ? `
-          <div class="module-card stack" style="gap:6px;" data-action="switch-tab" data-tab="food">
-            <div class="row-between">
-              <div>
-                <div class="bold text-sm">🍛 Food & Nutrition</div>
-                <div class="text-xs muted">${stats.protein}g P · ${stats.kcal} kcal logged</div>
-              </div>
-              <span class="badge badge-amber">${stats.mealsDone} / ${stats.mealsTotal} meals</span>
-            </div>
-            <div class="row-between text-xs muted" style="padding-top:6px; border-top:1px solid var(--border);">
-              <span class="truncate">Tomorrow (${tomorrowDayName}): ${escapeHtml(tomorrowPlan.summary)}</span>
-              <span class="bold shrink-0" style="color:var(--primary);">See Plan →</span>
-            </div>
-          </div>
-          ` : ''}
-
-          <!-- Weight Tracker -->
-          <div class="card stack" style="gap:10px;">
-            <div class="row-between">
-              <div>
-                <h3 class="card-title">⚖️ Weight Progress</h3>
-                <p class="card-sub">Target: ${state.weightStart.toFixed(1)} → ${state.weightGoal.toFixed(1)} kg</p>
-              </div>
-              <span class="badge badge-home">${latestW.toFixed(1)} kg (${wPct}%)</span>
-            </div>
-            <div class="bar-track"><div class="bar-fill" style="width:${wPct}%;"></div></div>
-
-            ${!IS_READONLY ? `
-              <div class="row">
-                <input id="weightInput" class="input flex-1" type="number" step="0.1" min="40" max="150" placeholder="Enter weight (kg) e.g. 72.5" />
-                <button type="button" class="btn btn-primary" data-action="log-weight">Log</button>
-              </div>
-            ` : ''}
-            ${state.weights && state.weights.length > 0 ? `
-              <div class="stack" style="gap:4px;">
-                ${[...state.weights].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 3).map((w) => `
-                  <div class="row-between text-xs muted">
-                    <span>${escapeHtml(w.date)}</span>
-                    <span class="bold">${Number(w.kg).toFixed(1)} kg</span>
-                  </div>
-                `).join('')}
-              </div>
-            ` : `<p class="text-xs muted" style="margin:0;">No weigh-ins logged yet.</p>`}
-          </div>
-        `;
-      }
-
-      // =========================================================================
-      // 10. RENDERING: SLEEP TRACKER, TREND & FACTS TAB (replaces Mouth)
-      // =========================================================================
-      function renderMouthView() {
-        const todayStr = toLocalDateStr(new Date());
-        const canEdit = isOwnerUser(currentAuthUser) && selectedDateStr >= todayStr;
-        const logs = (couplesState && couplesState.logs) || {};
-        const todaySleep = Number(logs[selectedDateStr]?.sakshamSleepHrs) || 0;
-
-        // Gather last 14 days of sleep logs
-        const last14 = [];
-        for (let i = 13; i >= 0; i--) {
-          const dStr = addDays(todayStr, -i);
-          const hrs = Number(logs[dStr]?.sakshamSleepHrs) || 0;
-          last14.push({ date: dStr, label: DAY_SHORT[fromLocalDateStr(dStr).getDay()].slice(0, 1), hrs });
-        }
-        const loggedVals = last14.map((d) => d.hrs).filter((h) => h > 0);
-        const avg7Vals = last14.slice(-7).map((d) => d.hrs).filter((h) => h > 0);
-        const avg7 = avg7Vals.length ? (avg7Vals.reduce((a, b) => a + b, 0) / avg7Vals.length).toFixed(1) : '—';
-        const bestNight = loggedVals.length ? Math.max(...loggedVals).toFixed(1) : '—';
-        let goalStreak = 0;
-        for (let i = last14.length - 1; i >= 0; i--) {
-          if (last14[i].hrs >= 7) goalStreak++;
-          else break;
-        }
-
-        const barsHtml = last14
-          .map((d) => {
-            const pct = d.hrs > 0 ? Math.min(100, Math.round((d.hrs / 10) * 100)) : 4;
-            const color = d.hrs >= 7 ? 'var(--primary)' : d.hrs > 0 ? '#D97706' : 'var(--border)';
-            return `
-              <div style="display:flex; flex-direction:column; align-items:center; gap:4px; flex:1;">
-                <div style="height:82px; width:100%; display:flex; align-items:flex-end; justify-content:center;">
-                  <div title="${d.date}: ${d.hrs || 0}h" style="width:72%; height:${pct}%; background:${color}; border-radius:6px 6px 2px 2px; transition:height 0.3s ease;"></div>
-                </div>
-                <span class="text-xs muted" style="font-size:10px;">${d.label}</span>
-              </div>
-            `;
-          })
-          .join('');
-
-        const facts = [
-          { icon: '🧠', title: 'Brain Shrinks & Forgets', body: 'Chronic sleep under 6 hrs cuts memory consolidation by up to 40% and accelerates cognitive aging.' },
-          { icon: '🧴', title: 'Faster Skin Aging & Hair Loss', body: 'Deep sleep triggers growth hormone & cortisol reset. Skipping it spikes oil/acne, dark circles, and telogen hair shedding.' },
-          { icon: '💔', title: 'Heart & Metabolic Risk', body: 'Sleeping <6 hrs/night raises blood pressure, insulin resistance, and long-term cardiovascular risk.' },
-          { icon: '⚖️', title: 'Testosterone & Recovery Drop', body: '1 week of 5-hour nights can lower testosterone by 10–15% — equivalent to aging 10–15 years.' },
-        ];
-
-        document.getElementById('view-mouth').innerHTML = `
-          ${renderDateNavHtml()}
-
-          <!-- KPI Cards -->
+        const totalLogged = Object.keys(state.logs).filter((d) => getDayStats(d).done > 0).length;
+        return `
           <div class="grid-2">
-            <div class="card" style="text-align:center; padding:12px;">
-              <div class="text-xs muted">Selected Night</div>
-              <div class="bold" style="font-size:20px; color:${todaySleep >= 7 ? 'var(--primary)' : todaySleep > 0 ? '#D97706' : 'var(--muted)'};">${todaySleep > 0 ? todaySleep.toFixed(1) + 'h' : '—'}</div>
+            <div class="card" style="text-align:center;">
+              <div class="text-xs muted">Current Streak</div>
+              <div class="bold" style="font-size:22px; color:var(--primary);">🔥 ${streaks.current}d</div>
             </div>
-            <div class="card" style="text-align:center; padding:12px;">
-              <div class="text-xs muted">7-Day Average</div>
-              <div class="bold" style="font-size:20px;">${avg7 !== '—' ? avg7 + 'h' : '—'}</div>
-            </div>
-            <div class="card" style="text-align:center; padding:12px;">
-              <div class="text-xs muted">Best Night (14d)</div>
-              <div class="bold" style="font-size:20px; color:var(--primary);">${bestNight !== '—' ? bestNight + 'h' : '—'}</div>
-            </div>
-            <div class="card" style="text-align:center; padding:12px;">
-              <div class="text-xs muted">7h+ Streak</div>
-              <div class="bold" style="font-size:20px; color:#D97706;">🔥 ${goalStreak}d</div>
+            <div class="card" style="text-align:center;">
+              <div class="text-xs muted">Best Streak</div>
+              <div class="bold" style="font-size:22px;">🏆 ${streaks.best}d</div>
             </div>
           </div>
-
-          <!-- Quick Log -->
-          <div class="card stack" style="gap:8px;">
-            <div class="bold text-sm">😴 Log Sleep (Amazfit Active 2)</div>
-            <div class="row">
-              <input id="hubSleepInput" class="input flex-1" type="number" step="0.1" min="0" max="16" value="${todaySleep || ''}" placeholder="Hours e.g. 7.5" ${!canEdit ? 'disabled' : ''} />
-              <button type="button" class="btn btn-primary" data-action="save-hub-sleep" ${!canEdit ? 'disabled' : ''}>Save</button>
-            </div>
-            <p class="text-xs muted" style="margin:0;">Goal: 7+ hours nightly. Also awards +20 pts on the Battle leaderboard.</p>
-          </div>
-
-          <!-- 14-Day Trend Chart -->
-          <div class="card stack" style="gap:10px;">
-            <div class="row-between">
-              <h3 class="card-title">📈 14-Day Sleep Trend</h3>
-              <span class="text-xs muted">🟩 ≥7h · 🟨 &lt;7h</span>
-            </div>
-            <div style="display:flex; align-items:flex-end; gap:3px; padding-top:6px;">
-              ${barsHtml}
-            </div>
-          </div>
-
-          <!-- Hard-Hitting Sleep Deprivation Facts -->
-          <div class="card stack" style="gap:10px; border-color:var(--danger-border); background:var(--danger-bg);">
-            <h3 class="card-title" style="color:var(--danger-text);">⚠️ Why You MUST Sleep 7–8 Hours</h3>
-            ${facts.map((f) => `
-              <div style="padding:8px 10px; background:var(--surface); border-radius:10px; border:1px solid var(--border);">
-                <div class="bold text-xs">${f.icon} ${f.title}</div>
-                <div class="text-xs muted" style="margin-top:2px;">${f.body}</div>
-              </div>
-            `).join('')}
-          </div>
+          <div class="card text-xs muted" style="text-align:center;">Total active days logged: <strong>${totalLogged}</strong></div>
         `;
       }
 
-      function renderProgressTab() {
-        document.getElementById('view-progress').innerHTML = buildStatsHtml();
-      }
-
-      // =========================================================================
-      // 13. RENDERING: SETTINGS DRAWER (OWNER ONLY)
-      // =========================================================================
       function renderDrawer() {
         if (IS_READONLY) return;
         document.querySelectorAll('[data-action="drawer-tab"]').forEach((btn) => {
           btn.classList.toggle('active', btn.getAttribute('data-dtab') === activeDrawerTab);
         });
-
         const body = document.getElementById('drawerBody');
-
         if (activeDrawerTab === 'schedule') {
           const configs = [
             { key: 'officeDays', title: '🏢 Office Days (WFO)', sub: 'AM Morr F 5% is auto-hidden on these days', cls: 'on-sky' },
@@ -2558,17 +1909,11 @@
             <div class="card stack" style="gap:8px;">
               <div class="bold text-sm">🎛 Optional Modules</div>
               <div class="row-between">
-                <div>
-                  <div class="bold text-xs">ONAK SR Lotion (Chest/Shoulder)</div>
-                  <div class="text-xs muted">Turn on whenever you want it back</div>
-                </div>
+                <div><div class="bold text-xs">ONAK SR Lotion</div><div class="text-xs muted">Show/hide anytime</div></div>
                 <button type="button" class="btn btn-sm ${state.schedule.showOnak ? 'btn-primary' : ''}" data-action="toggle-bool-sched" data-key="showOnak">${state.schedule.showOnak ? 'ON' : 'OFF'}</button>
               </div>
               <div class="row-between" style="padding-top:6px; border-top:1px solid var(--border);">
-                <div>
-                  <div class="bold text-xs">Food & Meal Plan Tracking</div>
-                  <div class="text-xs muted">Show/hide Food card & meal counts</div>
-                </div>
+                <div><div class="bold text-xs">Food & Meal Plan</div><div class="text-xs muted">Show/hide Food tracker</div></div>
                 <button type="button" class="btn btn-sm ${state.schedule.showFood ? 'btn-primary' : ''}" data-action="toggle-bool-sched" data-key="showFood">${state.schedule.showFood ? 'ON' : 'OFF'}</button>
               </div>
             </div>
@@ -2576,167 +1921,65 @@
               const arr = state.schedule[cfg.key] || [];
               return `
                 <div class="card stack" style="gap:8px;">
-                  <div>
-                    <div class="bold text-sm">${cfg.title}</div>
-                    <div class="text-xs muted">${cfg.sub}</div>
-                  </div>
+                  <div><div class="bold text-sm">${cfg.title}</div><div class="text-xs muted">${cfg.sub}</div></div>
                   <div class="grid-7">
-                    ${DAYS_ORDER.map((d) => `
-                      <button type="button" class="day-chip ${arr.includes(d) ? cfg.cls : ''}" data-action="toggle-sched" data-key="${cfg.key}" data-day="${d}">
-                        ${DAY_SHORT[d]}
-                      </button>
-                    `).join('')}
+                    ${DAYS_ORDER.map((d) => `<button type="button" class="day-chip ${arr.includes(d) ? cfg.cls : ''}" data-action="toggle-sched" data-key="${cfg.key}" data-day="${d}">${DAY_SHORT[d]}</button>`).join('')}
                   </div>
                 </div>
               `;
             }).join('')}
-
-            <div class="card stack" style="gap:8px;">
-              <div class="bold text-sm">👁️ Active Retinal Eye Cream</div>
-              ${EYE_BRANDS.map((b) => `
-                <button type="button" class="btn btn-full ${state.eyeBrand === b ? 'btn-soft' : ''}" style="justify-content:space-between; text-align:left;" data-action="set-eye-brand" data-brand="${escapeHtml(b)}">
-                  <span class="truncate">${escapeHtml(b)}</span>
-                  <span>${state.eyeBrand === b ? '✓' : ''}</span>
-                </button>
-              `).join('')}
-            </div>
           `;
         } else if (activeDrawerTab === 'meds') {
           const activeItems = state.items.filter((i) => i.active);
-          const archivedItems = state.items.filter((i) => !i.active);
           body.innerHTML = `
             <div class="row-between">
-              <div>
-                <div class="bold text-sm">Active Meds & Products</div>
-                <div class="text-xs muted">${activeItems.length} active items</div>
-              </div>
+              <div class="bold text-sm">Active Meds (${activeItems.length})</div>
               <button type="button" class="btn btn-primary btn-sm" data-action="open-add-modal">+ Add Item</button>
             </div>
             <div class="card card-tight">
               ${activeItems.map((it) => `
                 <div class="task-row" style="align-items:center;">
-                  <div class="flex-1">
-                    <div class="bold text-xs truncate">${escapeHtml(it.name)}</div>
-                    <div class="text-xs muted truncate">${escapeHtml(it.sub)}</div>
-                  </div>
+                  <div class="flex-1"><div class="bold text-xs truncate">${escapeHtml(it.name)}</div><div class="text-xs muted truncate">${escapeHtml(it.sub)}</div></div>
                   <button type="button" class="btn btn-sm btn-amber" data-action="open-finish" data-id="${it.id}">Finish</button>
                 </div>
               `).join('')}
-            </div>
-
-            <div class="card card-tight">
-              <button type="button" class="card-header" style="width:100%;" data-action="toggle-archive">
-                <span class="bold text-xs">📦 Completed & Archived (${archivedItems.length})</span>
-                <span class="text-xs muted">${archiveExpanded ? '▲' : '▼'}</span>
-              </button>
-              ${archiveExpanded ? `
-                <div>
-                  ${archivedItems.length === 0 ? `<div class="task-row text-xs muted">No archived items yet.</div>` : archivedItems.map((it) => `
-                    <div class="task-row" style="align-items:center;">
-                      <div class="flex-1">
-                        <div class="bold text-xs muted" style="text-decoration:line-through;">${escapeHtml(it.name)}</div>
-                        <div class="text-xs muted">Finished ${it.archivedAt || ''}</div>
-                      </div>
-                      <div class="row" style="gap:4px;">
-                        <button type="button" class="btn btn-sm btn-soft" data-action="restore-item" data-id="${it.id}">Restore</button>
-                        <button type="button" class="btn btn-sm btn-danger" data-action="delete-item" data-id="${it.id}">Del</button>
-                      </div>
-                    </div>
-                  `).join('')}
-                </div>
-              ` : ''}
             </div>
           `;
         } else if (activeDrawerTab === 'progress') {
           body.innerHTML = buildStatsHtml();
         } else if (activeDrawerTab === 'share') {
-          const dbUrl = getActiveDbUrl();
-          const cfg = getSavedAuthConfig();
-          const signedInEmail = currentAuthUser ? currentAuthUser.email : '';
           body.innerHTML = `
-            <div class="card stack" style="gap:10px;">
-              <div class="row-between">
-                <div>
-                  <div class="bold text-sm">🔐 Authenticated Account</div>
-                  <div class="text-xs muted">Owner write · Girlfriend read-only</div>
-                </div>
-                <span class="badge badge-home">✅ Owner</span>
-              </div>
-              <div class="row-between" style="background:var(--surface-2); padding:9px 11px; border-radius:11px;">
-                <div class="truncate">
-                  <div class="bold text-xs">${escapeHtml(currentAuthUser?.displayName || 'Owner')}</div>
-                  <div class="text-xs muted truncate">${escapeHtml(signedInEmail)}</div>
-                </div>
-                <button type="button" class="btn btn-sm btn-danger" data-action="google-signout">Sign Out</button>
-              </div>
-            </div>
-
-            <div class="card stack" style="gap:10px;">
-              <div>
-                <div class="bold text-sm">☁️ Firebase Config & Sync</div>
-                <div class="text-xs muted">Protected by Google Sign-In & private Firebase Rules.</div>
-              </div>
-              <div>
-                <label class="text-xs bold muted">Realtime Database URL</label>
-                <input id="dbUrlInput" class="input" type="url" value="${escapeHtml(dbUrl)}" style="margin-top:4px;" />
-              </div>
-              <div>
-                <label class="text-xs bold muted">Firebase Web API Key</label>
-                <input id="apiKeyInput" class="input" type="password" value="${escapeHtml(cfg.apiKey)}" style="margin-top:4px;" />
-              </div>
-              <div>
-                <label class="text-xs bold muted">Firebase Auth Domain</label>
-                <input id="authDomainInput" class="input" type="text" value="${escapeHtml(cfg.authDomain)}" style="margin-top:4px;" />
-              </div>
-              <div class="grid-2">
-                <button type="button" class="btn btn-primary" data-action="save-sync-now">💾 Save & Sync Now</button>
-                <button type="button" class="btn" data-action="test-cloud-read">🔌 Test Read</button>
-              </div>
-              ${syncErrorReason ? `<div class="text-xs" style="color:var(--danger-text); font-weight:600;">Last error: ${escapeHtml(syncErrorReason)}</div>` : ''}
-            </div>
-
             <div class="card stack" style="gap:8px;">
-              <div class="bold text-sm">🔗 Live Link for Girlfriend</div>
-              <p class="text-xs muted" style="margin:0;">
-                She signs in with <strong>${escapeHtml(VIEWER_EMAIL)}</strong> and gets an auto-refreshing read-only view. All other emails are blocked.
-              </p>
-              <button type="button" class="btn btn-indigo btn-full" data-action="copy-ro-link">
-                🔗 Copy Live Link for Girlfriend
-              </button>
+              <div class="bold text-sm">🔐 ${escapeHtml(currentAuthUser?.email || '')}</div>
+              <button type="button" class="btn btn-danger btn-sm" data-action="google-signout" style="align-self:flex-start;">Sign Out</button>
+            </div>
+            <div class="card stack" style="gap:8px;">
+              <button type="button" class="btn btn-primary btn-full" data-action="save-sync-now">☁️ Push Sync Now</button>
+              <button type="button" class="btn btn-indigo btn-full" data-action="copy-ro-link">🔗 Copy Link for Amirtha</button>
             </div>
           `;
         } else if (activeDrawerTab === 'backup') {
           body.innerHTML = `
-            <div class="card stack" style="gap:10px;">
-              <div>
-                <div class="bold text-sm">💾 Local Backup & Restore</div>
-                <div class="text-xs muted">Export or restore your full history anytime.</div>
-              </div>
-              <div class="grid-2">
-                <button type="button" class="btn" data-action="download-json">⬇ Download JSON</button>
-                <button type="button" class="btn" data-action="copy-json">📋 Copy JSON</button>
-                <button type="button" class="btn btn-soft" data-action="open-import-modal">⬆ Import Backup</button>
-                <button type="button" class="btn btn-danger" data-action="open-reset-modal">🗑 Reset All</button>
-              </div>
+            <div class="grid-2">
+              <button type="button" class="btn" data-action="download-json">⬇ Download JSON</button>
+              <button type="button" class="btn" data-action="copy-json">📋 Copy JSON</button>
+              <button type="button" class="btn btn-soft" data-action="open-import-modal">⬆ Import Backup</button>
+              <button type="button" class="btn btn-danger" data-action="open-reset-modal">🗑 Reset All</button>
             </div>
           `;
         }
       }
 
       // =========================================================================
-      // 14. NAVIGATION & MASTER RENDER
+      // 8. NAVIGATION & EVENTS
       // =========================================================================
       function switchTab(tab) {
-        if (tab === 'progress' && !IS_READONLY) tab = 'home';
-        if (tab === 'mouth' || tab === 'food') tab = 'home';
         activeTab = tab;
-        ['home', 'skin', 'mouth', 'food', 'partner', 'progress'].forEach((t) => {
-          document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        ['home', 'skin', 'mouth', 'food', 'partner'].forEach((t) => {
+          document.getElementById(`view-${t}`)?.classList.toggle('hidden', t !== tab);
         });
-        document.querySelectorAll('[data-action="switch-tab"]').forEach((btn) => {
-          if (btn.classList.contains('nav-item')) {
-            btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
-          }
+        document.querySelectorAll('[data-action="switch-tab"].nav-item').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
         });
         renderCurrentTab();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2748,102 +1991,74 @@
         else if (activeTab === 'mouth') renderMouthView();
         else if (activeTab === 'food') renderFoodView();
         else if (activeTab === 'partner') renderPartnerView();
-        else if (activeTab === 'progress') renderProgressTab();
       }
 
       function renderAll() {
         applyDarkMode();
         renderHeader();
         renderCurrentTab();
-        if (!document.getElementById('settingsDrawer').classList.contains('hidden')) {
-          renderDrawer();
-        }
+        if (!document.getElementById('settingsDrawer').classList.contains('hidden')) renderDrawer();
       }
 
-      // =========================================================================
-      // 15. CLIPBOARD, TOAST & ESCAPE UTILS
-      // =========================================================================
       let toastTimer = null;
       function showToast(msg) {
         const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
       }
-
-      function copyToClipboard(text, successMsg) {
+      function copyToClipboard(text, msg) {
         try {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          showToast(successMsg || 'Copied!');
-        } catch (err) {
-          showToast('Could not copy to clipboard.');
-        }
+          const ta = document.createElement('textarea'); ta.value = text;
+          ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+          showToast(msg || 'Copied!');
+        } catch (err) {}
       }
-
       function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
-
       function checkCelebration(wasComplete) {
         const nowComplete = getDayStats(selectedDateStr).isComplete;
         if (!wasComplete && nowComplete && !celebratedDates.has(selectedDateStr)) {
-          celebratedDates.add(selectedDateStr);
-          launchConfetti();
-          showToast('🎉 100% Complete for today!');
-        } else if (!nowComplete) {
-          celebratedDates.delete(selectedDateStr);
-        }
+          celebratedDates.add(selectedDateStr); launchConfetti(); showToast('🎉 100% Complete for today!');
+        } else if (!nowComplete) celebratedDates.delete(selectedDateStr);
         checkMysterySurprises();
       }
 
-      // =========================================================================
-      // 16. GLOBAL EVENT DELEGATION
-      // =========================================================================
       document.addEventListener('click', (e) => {
         const target = e.target.closest('[data-action]');
         if (!target) return;
         const action = target.getAttribute('data-action');
 
-        if (action === 'google-signin') {
-          signInWithGoogle();
+        if (action === 'google-signin') { signInWithGoogle(); return; }
+        if (action === 'google-signout') { signOutGoogle(); return; }
+        if (action === 'close-surprise') { document.getElementById('surpriseModal')?.classList.add('hidden'); return; }
+        if (action === 'ro-refresh') { pullStateFromCloud(false); pullCouplesState(); return; }
+        if (action === 'refresh-partner') { pullCouplesState(); showToast('🔄 Refreshed!'); return; }
+        if (action === 'open-partner-detail') { viewingPartnerDetail = true; renderPartnerView(); return; }
+        if (action === 'close-partner-detail') { viewingPartnerDetail = false; renderPartnerView(); return; }
+        if (action === 'switch-tab') { switchTab(target.getAttribute('data-tab')); return; }
+        if (action === 'prev-day') { selectedDateStr = addDays(selectedDateStr, -1); renderAll(); return; }
+        if (action === 'next-day') { selectedDateStr = addDays(selectedDateStr, 1); renderAll(); return; }
+        if (action === 'jump-today') { selectedDateStr = toLocalDateStr(new Date()); renderAll(); return; }
+        if (action === 'skin-filter') { skinFilter = target.getAttribute('data-cat'); renderSkinView(); return; }
+        if (action === 'timer-toggle') { toggleTimer(target.getAttribute('data-timer')); return; }
+        if (action === 'timer-reset') { resetTimer(target.getAttribute('data-timer')); return; }
+        if (action === 'toggle-dark') { state.darkMode = !state.darkMode; saveState(); applyDarkMode(); return; }
+        if (action === 'share-summary') {
+          const st = getDayStats(selectedDateStr);
+          copyToClipboard(`Daily Care Hub: ${st.pct}% (${st.done}/${st.total}) done today!`, '📤 Progress copied!');
           return;
         }
-        if (action === 'google-signout') {
-          signOutGoogle();
-          return;
-        }
-        if (action === 'close-surprise') {
-          document.getElementById('surpriseModal')?.classList.add('hidden');
-          return;
-        }
-        if (action === 'ro-refresh') {
-          pullStateFromCloud(false);
-          return;
-        }
-        if (action === 'refresh-partner') {
-          pullCouplesState();
-          showToast('🔄 Refreshed partner data!');
-          return;
-        }
-        if (action === 'open-partner-detail') {
-          viewingPartnerDetail = true;
-          renderPartnerView();
-          return;
-        }
-        if (action === 'close-partner-detail') {
-          viewingPartnerDetail = false;
+        if (action === 'toggle-her-check') {
+          if (!isViewerUser(currentAuthUser) || selectedDateStr < toLocalDateStr(new Date())) return;
+          const id = target.getAttribute('data-id');
+          if (!couplesState) couplesState = { logs: {} };
+          if (!couplesState.logs) couplesState.logs = {};
+          if (!couplesState.logs[selectedDateStr]) couplesState.logs[selectedDateStr] = { checks: {} };
+          if (!couplesState.logs[selectedDateStr].checks) couplesState.logs[selectedDateStr].checks = {};
+          couplesState.logs[selectedDateStr].checks[id] = !couplesState.logs[selectedDateStr].checks[id];
+          pushCouplesState();
           renderPartnerView();
           return;
         }
@@ -2856,370 +2071,95 @@
           couplesState.logs[selectedDateStr].sakshamSleepHrs = hrs > 0 ? Math.min(16, hrs) : '';
           pushCouplesState();
           renderPartnerView();
+          if (activeTab === 'mouth') renderMouthView();
           showToast(hrs >= 7 ? `😴 ${hrs}h logged! +20 pts!` : `😴 ${hrs}h sleep logged.`);
           return;
         }
-        if (action === 'switch-tab') {
-          switchTab(target.getAttribute('data-tab'));
-          return;
-        }
-        if (action === 'prev-day') {
-          selectedDateStr = addDays(selectedDateStr, -1);
-          renderAll();
-          return;
-        }
-        if (action === 'next-day') {
-          selectedDateStr = addDays(selectedDateStr, 1);
-          renderAll();
-          return;
-        }
-        if (action === 'jump-today') {
-          selectedDateStr = toLocalDateStr(new Date());
-          renderAll();
-          return;
-        }
-        if (action === 'share-summary') {
-          const st = getDayStats(selectedDateStr);
-          const strk = getStreakStats();
-          const info = formatDisplayDate(selectedDateStr);
-          const text = `Daily Care Hub (${info.sub})\n✅ Overall: ${st.pct}% (${st.done}/${st.total})\n🧴 Skin, Hair & Meds: ${st.skinDone}/${st.skinTotal}\n🔥 Streak: ${strk.current}d`;
-          copyToClipboard(text, '📤 Progress summary copied!');
-          return;
-        }
-        if (action === 'skin-filter') {
-          skinFilter = target.getAttribute('data-cat');
-          renderSkinView();
-          return;
-        }
-        if (action === 'timer-toggle') {
-          toggleTimer(target.getAttribute('data-timer'));
-          return;
-        }
-        if (action === 'timer-reset') {
-          resetTimer(target.getAttribute('data-timer'));
-          return;
-        }
-        if (action === 'prev-month') {
-          calendarDate.setMonth(calendarDate.getMonth() - 1);
-          if (IS_READONLY) renderProgressTab();
-          else renderDrawer();
-          return;
-        }
-        if (action === 'next-month') {
-          calendarDate.setMonth(calendarDate.getMonth() + 1);
-          if (IS_READONLY) renderProgressTab();
-          else renderDrawer();
-          return;
-        }
-        if (action === 'pick-cal-day') {
-          selectedDateStr = target.getAttribute('data-date');
-          document.getElementById('settingsDrawer').classList.add('hidden');
-          switchTab('home');
-          return;
-        }
 
-        // Everything below is OWNER-ONLY (write actions)
         if (IS_READONLY) return;
 
-        if (action === 'open-drawer') {
-          document.getElementById('settingsDrawer').classList.remove('hidden');
-          renderDrawer();
-          return;
-        }
-        if (action === 'close-drawer') {
-          document.getElementById('settingsDrawer').classList.add('hidden');
-          return;
-        }
-        if (action === 'close-drawer-bg' && e.target === target) {
-          document.getElementById('settingsDrawer').classList.add('hidden');
-          return;
-        }
-        if (action === 'close-modal-bg' && e.target === target) {
-          target.classList.add('hidden');
-          return;
-        }
-        if (action === 'drawer-tab') {
-          activeDrawerTab = target.getAttribute('data-dtab');
-          renderDrawer();
-          return;
-        }
+        if (action === 'open-drawer') { document.getElementById('settingsDrawer').classList.remove('hidden'); renderDrawer(); return; }
+        if (action === 'close-drawer' || (action === 'close-drawer-bg' && e.target === target)) { document.getElementById('settingsDrawer').classList.add('hidden'); return; }
+        if (action === 'close-modal-bg' && e.target === target) { target.classList.add('hidden'); return; }
+        if (action === 'drawer-tab') { activeDrawerTab = target.getAttribute('data-dtab'); renderDrawer(); return; }
         if (action === 'toggle-check') {
           const id = target.getAttribute('data-id');
           const was = getDayStats(selectedDateStr).isComplete;
           const log = getLog(selectedDateStr, true);
           log.checks[id] = !log.checks[id];
-          saveState();
-          checkCelebration(was);
-          renderAll();
-          return;
+          saveState(); checkCelebration(was); renderAll(); return;
         }
         if (action === 'mark-section') {
           const secId = target.getAttribute('data-sec');
-          const items = getSkinItemsForDate(selectedDateStr).filter((i) => i.section === secId && (skinFilter === 'ALL' || i.cat === skinFilter));
+          const list = getSkinItemsForDate(selectedDateStr).filter((i) => i.section === secId && (skinFilter === 'ALL' || i.cat === skinFilter));
           const was = getDayStats(selectedDateStr).isComplete;
           const log = getLog(selectedDateStr, true);
-          const allDone = items.every((i) => log.checks[i.id]);
-          items.forEach((i) => { log.checks[i.id] = !allDone; });
-          saveState();
-          checkCelebration(was);
-          renderAll();
-          return;
-        }
-        if (action === 'mark-mouth-all') {
-          const was = getDayStats(selectedDateStr).isComplete;
-          const log = getLog(selectedDateStr, true);
-          const allDone = MOUTH_TASKS.every((t) => log.checks[t.id]);
-          MOUTH_TASKS.forEach((t) => { log.checks[t.id] = !allDone; });
-          saveState();
-          checkCelebration(was);
-          renderAll();
-          return;
+          const allDone = list.every((i) => log.checks[i.id]);
+          list.forEach((i) => { log.checks[i.id] = !allDone; });
+          saveState(); checkCelebration(was); renderAll(); return;
         }
         if (action === 'toggle-meal') {
           const mId = target.getAttribute('data-meal');
           const was = getDayStats(selectedDateStr).isComplete;
           const log = getLog(selectedDateStr, true);
           log.meals[mId] = !log.meals[mId];
-          saveState();
-          checkCelebration(was);
-          renderAll();
-          return;
-        }
-        if (action === 'add-extra-macros') {
-          const p = Number(target.getAttribute('data-p')) || 0;
-          const k = Number(target.getAttribute('data-k')) || 0;
-          const log = getLog(selectedDateStr, true);
-          log.extraProtein = (Number(log.extraProtein) || 0) + p;
-          log.extraKcal = (Number(log.extraKcal) || 0) + k;
-          saveState();
-          renderAll();
-          showToast(`+${p}g protein logged!`);
-          return;
-        }
-        if (action === 'reset-extra-macros') {
-          const log = getLog(selectedDateStr, true);
-          log.extraProtein = 0;
-          log.extraKcal = 0;
-          saveState();
-          renderAll();
-          return;
+          saveState(); checkCelebration(was); renderAll(); return;
         }
         if (action === 'log-weight') {
-          const inp = document.getElementById('weightInput');
-          const val = parseFloat(inp && inp.value);
-          if (!val || val < 35 || val > 200) {
-            showToast('Enter a valid weight in kg.');
-            return;
-          }
+          const val = parseFloat(document.getElementById('weightInput')?.value || '0');
+          if (!val || val < 35 || val > 200) return showToast('Enter a valid weight.');
           state.weights = (state.weights || []).filter((w) => w.date !== selectedDateStr);
           state.weights.push({ date: selectedDateStr, kg: Math.round(val * 10) / 10 });
-          saveState();
-          renderAll();
-          showToast(`⚖️ Logged ${val.toFixed(1)} kg!`);
-          return;
-        }
-        if (action === 'set-feel') {
-          const feel = target.getAttribute('data-feel');
-          const log = getLog(selectedDateStr, true);
-          log.skinFeel = log.skinFeel === feel ? '' : feel;
-          saveState();
-          renderHomeView();
-          return;
-        }
-        if (action === 'toggle-finish-mode') {
-          finishMode = !finishMode;
-          renderSkinView();
-          return;
-        }
-        if (action === 'open-finish') {
-          const id = target.getAttribute('data-id');
-          const item = state.items.find((i) => i.id === id);
-          if (!item) return;
-          pendingFinishId = id;
-          document.getElementById('finishModalText').textContent = `Archive "${item.name}"? It will be removed from today & future checklists while preserving past history.`;
-          document.getElementById('finishModal').classList.remove('hidden');
-          return;
-        }
-        if (action === 'cancel-finish') {
-          pendingFinishId = null;
-          document.getElementById('finishModal').classList.add('hidden');
-          return;
-        }
-        if (action === 'confirm-finish') {
-          const item = state.items.find((i) => i.id === pendingFinishId);
-          if (item) {
-            item.active = false;
-            item.archivedAt = toLocalDateStr(new Date());
-            saveState();
-            showToast(`🎓 Finished "${item.name}"`);
-          }
-          pendingFinishId = null;
-          document.getElementById('finishModal').classList.add('hidden');
-          renderAll();
-          return;
-        }
-        if (action === 'toggle-archive') {
-          archiveExpanded = !archiveExpanded;
-          renderDrawer();
-          return;
-        }
-        if (action === 'restore-item') {
-          const item = state.items.find((i) => i.id === target.getAttribute('data-id'));
-          if (item) {
-            item.active = true;
-            item.archivedAt = null;
-            saveState();
-            renderAll();
-            showToast(`Restored "${item.name}"`);
-          }
-          return;
-        }
-        if (action === 'restore-defaults') {
-          const defItems = getDefaultItems();
-          const customItems = state.items.filter((i) => String(i.id || '').startsWith('custom_'));
-          state.items = [...defItems, ...customItems];
-          skinFilter = 'ALL';
-          saveState();
-          renderAll();
-          showToast('✅ Default SKIN, HAIR & MEDS items restored!');
-          return;
+          saveState(); renderAll(); showToast(`⚖️ Logged ${val.toFixed(1)} kg!`); return;
         }
         if (action === 'toggle-bool-sched') {
           const key = target.getAttribute('data-key');
           state.schedule[key] = !state.schedule[key];
-          saveState();
-          renderAll();
-          showToast(`${key === 'showOnak' ? 'ONAK SR' : 'Food tracker'} ${state.schedule[key] ? 'enabled' : 'hidden'}.`);
-          return;
+          saveState(); renderAll(); return;
         }
         if (action === 'toggle-sched') {
           const key = target.getAttribute('data-key');
           const day = Number(target.getAttribute('data-day'));
           if (!Array.isArray(state.schedule[key])) state.schedule[key] = [];
           const idx = state.schedule[key].indexOf(day);
-          if (idx >= 0) state.schedule[key].splice(idx, 1);
-          else state.schedule[key].push(day);
-          saveState();
-          renderAll();
+          if (idx >= 0) state.schedule[key].splice(idx, 1); else state.schedule[key].push(day);
+          saveState(); renderAll(); return;
+        }
+        if (action === 'open-finish') {
+          pendingFinishId = target.getAttribute('data-id');
+          const item = state.items.find((i) => i.id === pendingFinishId);
+          if (item) {
+            document.getElementById('finishModalText').textContent = `Archive "${item.name}"?`;
+            document.getElementById('finishModal').classList.remove('hidden');
+          }
           return;
         }
-        if (action === 'set-eye-brand') {
-          state.eyeBrand = target.getAttribute('data-brand');
-          saveState();
-          renderAll();
-          showToast('Eye cream updated!');
-          return;
+        if (action === 'cancel-finish') { pendingFinishId = null; document.getElementById('finishModal').classList.add('hidden'); return; }
+        if (action === 'confirm-finish') {
+          const item = state.items.find((i) => i.id === pendingFinishId);
+          if (item) { item.active = false; item.archivedAt = toLocalDateStr(new Date()); saveState(); }
+          pendingFinishId = null; document.getElementById('finishModal').classList.add('hidden'); renderAll(); return;
         }
-        if (action === 'open-add-modal') {
-          document.getElementById('addItemForm').reset();
-          document.getElementById('addItemModal').classList.remove('hidden');
-          return;
-        }
-        if (action === 'close-add-modal') {
-          document.getElementById('addItemModal').classList.add('hidden');
-          return;
-        }
-        if (action === 'save-sync-now') {
-          const dbUrl = (document.getElementById('dbUrlInput')?.value || '').trim().replace(/\/+$/, '');
-          const apiKey = (document.getElementById('apiKeyInput')?.value || '').trim();
-          const authDomain = (document.getElementById('authDomainInput')?.value || '').trim();
-          try { localStorage.setItem(DB_URL_STORAGE_KEY, dbUrl); } catch (err) {}
-          saveAuthConfig(apiKey, authDomain);
-          pushStateToCloud(true);
-          return;
-        }
-        if (action === 'test-cloud-read') {
-          pullStateFromCloud(false);
-          return;
-        }
-        if (action === 'copy-ro-link') {
-          const base = `${window.location.origin}${window.location.pathname}`;
-          const link = `${base}?view=readonly`;
-          copyToClipboard(link, '🔗 Live read-only link copied!');
-          return;
-        }
+        if (action === 'open-add-modal') { document.getElementById('addItemForm').reset(); document.getElementById('addItemModal').classList.remove('hidden'); return; }
+        if (action === 'close-add-modal') { document.getElementById('addItemModal').classList.add('hidden'); return; }
+        if (action === 'save-sync-now') { pushStateToCloud(true); return; }
+        if (action === 'copy-ro-link') { copyToClipboard(`${window.location.origin}${window.location.pathname}`, '🔗 Shared link copied!'); return; }
         if (action === 'download-json') {
-          try {
-            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `daily-care-hub-${toLocalDateStr(new Date())}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('Backup downloaded!');
-          } catch (err) {
-            showToast('Download failed. Try Copy JSON.');
-          }
-          return;
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+          a.download = `daily-care-hub-${toLocalDateStr(new Date())}.json`; a.click(); return;
         }
-        if (action === 'copy-json') {
-          copyToClipboard(JSON.stringify(state, null, 2), '📋 Backup JSON copied!');
-          return;
-        }
-        if (action === 'open-import-modal') {
-          document.getElementById('importTextarea').value = '';
-          document.getElementById('importFileInput').value = '';
-          document.getElementById('importModal').classList.remove('hidden');
-          return;
-        }
-        if (action === 'close-import-modal') {
-          document.getElementById('importModal').classList.add('hidden');
-          return;
-        }
+        if (action === 'copy-json') { copyToClipboard(JSON.stringify(state, null, 2), '📋 Backup copied!'); return; }
+        if (action === 'open-import-modal') { document.getElementById('importModal').classList.remove('hidden'); return; }
+        if (action === 'close-import-modal') { document.getElementById('importModal').classList.add('hidden'); return; }
         if (action === 'confirm-import') {
-          try {
-            const parsed = JSON.parse(document.getElementById('importTextarea').value.trim());
-            state = normalizeState(parsed);
-            saveState();
-            document.getElementById('importModal').classList.add('hidden');
-            renderAll();
-            showToast('✅ Backup restored!');
-          } catch (err) {
-            showToast('❌ Invalid JSON backup.');
-          }
+          try { state = normalizeState(JSON.parse(document.getElementById('importTextarea').value.trim())); saveState(); document.getElementById('importModal').classList.add('hidden'); renderAll(); showToast('✅ Restored!'); }
+          catch (err) { showToast('❌ Invalid JSON.'); }
           return;
         }
-        if (action === 'open-reset-modal') {
-          document.getElementById('resetModal').classList.remove('hidden');
-          return;
-        }
-        if (action === 'close-reset-modal') {
-          document.getElementById('resetModal').classList.add('hidden');
-          return;
-        }
-        if (action === 'confirm-reset') {
-          state = getDefaultState();
-          saveState();
-          document.getElementById('resetModal').classList.add('hidden');
-          renderAll();
-          showToast('Reset to defaults.');
-          return;
-        }
-      });
-
-      // Delegated input & change listeners
-      document.addEventListener('change', (e) => {
-        if (IS_READONLY) return;
-        const action = e.target.getAttribute('data-action');
-        if (action === 'set-followup') {
-          state.followUpDate = e.target.value;
-          saveState();
-          renderHomeView();
-          showToast('Follow-up date saved.');
-        }
-      });
-
-      document.addEventListener('input', (e) => {
-        if (IS_READONLY) return;
-        const action = e.target.getAttribute('data-action');
-        if (action === 'edit-note') {
-          const log = getLog(selectedDateStr, true);
-          log.note = e.target.value;
-          saveState();
-        }
+        if (action === 'open-reset-modal') { document.getElementById('resetModal').classList.remove('hidden'); return; }
+        if (action === 'close-reset-modal') { document.getElementById('resetModal').classList.add('hidden'); return; }
+        if (action === 'confirm-reset') { state = getDefaultState(); saveState(); document.getElementById('resetModal').classList.add('hidden'); renderAll(); showToast('Reset to defaults.'); return; }
       });
 
       document.getElementById('addItemForm').addEventListener('submit', (e) => {
@@ -3232,31 +2172,12 @@
           section: document.getElementById('newItemSection').value,
           cat: document.getElementById('newItemCat').value,
           isMed: document.getElementById('newItemCat').value === 'MEDS',
-          name,
-          sub: document.getElementById('newItemSub').value.trim() || 'Follow label instructions',
-          scheduleKey: 'daily',
-          active: true,
-          archivedAt: null,
+          name, sub: document.getElementById('newItemSub').value.trim() || 'Follow instructions',
+          scheduleKey: 'daily', active: true, archivedAt: null,
         });
-        saveState();
-        document.getElementById('addItemModal').classList.add('hidden');
-        renderAll();
-        showToast(`Added "${name}"`);
+        saveState(); document.getElementById('addItemModal').classList.add('hidden'); renderAll();
       });
 
-      document.getElementById('importFileInput').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          document.getElementById('importTextarea').value = ev.target.result || '';
-        };
-        reader.readAsText(file);
-      });
-
-      // =========================================================================
-      // 17. BOOTSTRAP
-      // =========================================================================
       applyDarkMode();
       renderAuthGate();
       renderAll();
