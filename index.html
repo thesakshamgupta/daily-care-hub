@@ -1570,12 +1570,42 @@
         { id: 'pm_moisturizer', name: 'Moisturizer (PM)', sub: 'Lock in overnight hydration' },
       ];
       const HER_CHORES = [
-        { id: 'chore_kitchen', name: 'Kitchen Cleaning', sub: 'Wipe counters, stove & sink' },
-        { id: 'chore_dinner', name: 'Dinner Cooking', sub: 'Home-cooked evening meal' },
-        { id: 'chore_bathroom', name: 'Bathroom Cleaning', sub: 'Weekly bathroom refresh' },
-        { id: 'chore_home', name: 'Home Cleaning', sub: 'Sweeping, dusting & tidying' },
-        { id: 'chore_gardening', name: 'Gardening & Plant Care', sub: 'Watering & pruning plants' },
+        { id: 'chore_kitchen', tag: 'DAILY', name: 'Kitchen Cleaning', sub: 'Wipe counters, stove & sink' },
+        { id: 'chore_dinner', tag: 'DAILY', name: 'Dinner Cooking', sub: 'Home-cooked evening meal' },
+        { id: 'chore_bathroom', tag: 'WEEKLY', name: 'Bathroom Cleaning', sub: 'Scrub floor, sink, mirror & toilet' },
+        { id: 'chore_home', tag: 'ALT DAYS', name: 'Home Cleaning', sub: 'Sweeping, dusting & tidying' },
+        { id: 'chore_gardening', tag: '10-DAY', name: 'Gardening & Plant Care', sub: 'Watering, pruning & soil check' },
       ];
+
+      function getHerChoresForDate(dateStr) {
+        const sched = ensureCouplesSchedule();
+        const dayIdx = fromLocalDateStr(dateStr).getDay();
+        const officeDays = Array.isArray(sched.officeDays) ? sched.officeDays : [1, 2, 4];
+        const isHerOffice = officeDays.includes(dayIdx);
+        const bathDays = Array.isArray(sched.bathroomDays) ? sched.bathroomDays : [3];
+        const anchor = sched.homeCleanAnchor || toLocalDateStr(new Date());
+        const diffDays = Math.abs(Math.round((fromLocalDateStr(dateStr).getTime() - fromLocalDateStr(anchor).getTime()) / 86400000));
+        const isAltCleanDay = diffDays % 2 === 0;
+        const interval = Number(sched.gardeningIntervalDays) || 10;
+        const gardenDaysSince = sched.gardeningLastDone
+          ? Math.round((fromLocalDateStr(dateStr).getTime() - fromLocalDateStr(sched.gardeningLastDone).getTime()) / 86400000)
+          : interval;
+        const isGardenDue = gardenDaysSince >= interval;
+        const log = (couplesState && couplesState.logs && couplesState.logs[dateStr]) ? couplesState.logs[dateStr] : {};
+        const checks = log.checks || {};
+
+        return HER_CHORES.filter((c) => {
+          if (c.id === 'chore_bathroom') return bathDays.includes(dayIdx);
+          if (c.id === 'chore_home') return isAltCleanDay;
+          if (c.id === 'chore_gardening') return isGardenDue || Boolean(checks.chore_gardening);
+          return true;
+        }).map((c) => ({
+          ...c,
+          sub: (c.id === 'chore_kitchen' || c.id === 'chore_dinner') && isHerOffice
+            ? `${c.sub} · Quick office-day routine`
+            : c.sub,
+        }));
+      }
 
       function getHerDayStats(dateStr) {
         const log = (couplesState && couplesState.logs && couplesState.logs[dateStr]) ? couplesState.logs[dateStr] : {};
@@ -1584,8 +1614,9 @@
         const pmDone = HER_PM_SKIN.filter((i) => checks[i.id]).length;
         const skinDone = amDone + pmDone;
         const skinTotal = HER_AM_SKIN.length + HER_PM_SKIN.length;
-        const choresDone = HER_CHORES.filter((c) => checks[c.id]).length;
-        const choresTotal = HER_CHORES.length;
+        const activeChores = getHerChoresForDate(dateStr);
+        const choresDone = activeChores.filter((c) => checks[c.id]).length;
+        const choresTotal = activeChores.length;
         const done = skinDone + choresDone;
         const total = skinTotal + choresTotal;
         return {
@@ -1655,6 +1686,7 @@
               </div>
               <span class="badge badge-teal">Open →</span>
             </div>
+            ${renderHerSec('🧹 Home Chores', getHerChoresForDate(selectedDateStr))}
           `;
           return;
         }
@@ -2122,9 +2154,16 @@
           couplesState.schedule = {
             officeDays: [1, 2, 4],
             bathroomDays: [3],
+            homeCleanAnchor: toLocalDateStr(new Date()),
             gardeningLastDone: addDays(toLocalDateStr(new Date()), -10),
             gardeningIntervalDays: 10,
           };
+        }
+        if (!couplesState.schedule.homeCleanAnchor) {
+          couplesState.schedule.homeCleanAnchor = toLocalDateStr(new Date());
+        }
+        if (!couplesState.schedule.gardeningIntervalDays) {
+          couplesState.schedule.gardeningIntervalDays = 10;
         }
         return couplesState.schedule;
       }
@@ -2405,6 +2444,11 @@
           if (!couplesState.logs[selectedDateStr]) couplesState.logs[selectedDateStr] = { checks: {} };
           if (!couplesState.logs[selectedDateStr].checks) couplesState.logs[selectedDateStr].checks = {};
           couplesState.logs[selectedDateStr].checks[id] = !couplesState.logs[selectedDateStr].checks[id];
+          if (id === 'chore_gardening' && couplesState.logs[selectedDateStr].checks[id]) {
+            const sched = ensureCouplesSchedule();
+            sched.gardeningLastDone = selectedDateStr;
+            showToast('🌿 Gardening logged! Next due in 10 days.');
+          }
           pushCouplesState();
           renderPartnerView();
           return;
