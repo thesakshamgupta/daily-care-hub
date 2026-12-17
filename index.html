@@ -2137,29 +2137,35 @@
         if (action === 'cancel-finish') { pendingFinishId = null; document.getElementById('finishModal').classList.add('hidden'); return; }
         if (action === 'confirm-finish') {
           const item = state.items.find((i) => i.id === pendingFinishId);
-          if (item) { item.active = false; item.archivedAt = toLocalDateStr(new Date()); saveState(); }
-          pendingFinishId = null; document.getElementById('finishModal').classList.add('hidden'); renderAll(); return;
+        if (action === 'open-import-modal') {
+          document.getElementById('importFileInput').value = '';
+          document.getElementById('importTextarea').value = '';
+          document.getElementById('importModal').classList.remove('hidden');
+          return;
         }
-        if (action === 'open-add-modal') { document.getElementById('addItemForm').reset(); document.getElementById('addItemModal').classList.remove('hidden'); return; }
-        if (action === 'close-add-modal') { document.getElementById('addItemModal').classList.add('hidden'); return; }
-        if (action === 'save-sync-now') { pushStateToCloud(true); return; }
-        if (action === 'copy-ro-link') { copyToClipboard(`${window.location.origin}${window.location.pathname}`, '🔗 Shared link copied!'); return; }
-        if (action === 'download-json') {
-          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-          const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-          a.download = `daily-care-hub-${toLocalDateStr(new Date())}.json`; a.click(); return;
-        }
-        if (action === 'copy-json') { copyToClipboard(JSON.stringify(state, null, 2), '📋 Backup copied!'); return; }
-        if (action === 'open-import-modal') { document.getElementById('importModal').classList.remove('hidden'); return; }
         if (action === 'close-import-modal') { document.getElementById('importModal').classList.add('hidden'); return; }
         if (action === 'confirm-import') {
-          try { state = normalizeState(JSON.parse(document.getElementById('importTextarea').value.trim())); saveState(); document.getElementById('importModal').classList.add('hidden'); renderAll(); showToast('✅ Restored!'); }
-          catch (err) { showToast('❌ Invalid JSON.'); }
+          const raw = document.getElementById('importTextarea').value.trim();
+          if (!raw) { showToast('❌ Paste JSON or pick a .json file first.'); return; }
+          try {
+            const parsed = JSON.parse(raw);
+            state = normalizeState(parsed.dailyCareHub && typeof parsed.dailyCareHub === 'object' ? parsed.dailyCareHub : parsed);
+            saveState();
+            document.getElementById('importModal').classList.add('hidden');
+            renderAll();
+            showToast('✅ Restored all logs!');
+          } catch (err) { showToast('❌ Invalid JSON.'); }
           return;
         }
         if (action === 'open-reset-modal') { document.getElementById('resetModal').classList.remove('hidden'); return; }
-        if (action === 'close-reset-modal') { document.getElementById('resetModal').classList.add('hidden'); return; }
-        if (action === 'confirm-reset') { state = getDefaultState(); saveState(); document.getElementById('resetModal').classList.add('hidden'); renderAll(); showToast('Reset to defaults.'); return; }
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          document.getElementById('importTextarea').value = String(ev.target?.result || '');
+        };
+        reader.readAsText(file);
       });
 
       document.getElementById('addItemForm').addEventListener('submit', (e) => {
