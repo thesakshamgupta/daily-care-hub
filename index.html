@@ -476,6 +476,43 @@
 
     #confettiCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 80; }
 
+    /* Mystery Surprise Celebration Modal */
+    .surprise-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 98;
+      background: rgba(10, 16, 14, 0.65);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .surprise-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      border-radius: 24px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      animation: surprisePop 0.32s cubic-bezier(0.2, 1.3, 0.4, 1) forwards;
+    }
+    @keyframes surprisePop {
+      0% { transform: scale(0.75) translateY(18px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .surprise-emoji {
+      font-size: 54px;
+      line-height: 1.1;
+      animation: surpriseBounce 1.2s ease-in-out infinite;
+    }
+    @keyframes surpriseBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
     /* Full-Screen Auth Lock Gate */
     .auth-gate {
       position: fixed;
@@ -539,7 +576,7 @@
         </div>
         <div>
           <h1 class="brand-title">Daily Care Hub</h1>
-          <p class="brand-sub">Skin · Hair · Mouth · Food</p>
+          <p class="brand-sub">Skin · Hair · Sleep · Battle</p>
         </div>
       </div>
       <div class="row" style="gap:6px;">
@@ -571,7 +608,7 @@
         <span class="nav-emoji">🧴</span><span>Skin</span>
       </button>
       <button type="button" class="nav-item" data-action="switch-tab" data-tab="mouth">
-        <span class="nav-emoji">🦷</span><span>Mouth</span>
+        <span class="nav-emoji">😴</span><span>Sleep</span>
       </button>
       <button type="button" class="nav-item" data-action="switch-tab" data-tab="food">
         <span class="nav-emoji">🍛</span><span>Food</span>
@@ -685,6 +722,18 @@
         <button type="button" class="btn" data-action="close-reset-modal">Cancel</button>
         <button type="button" class="btn btn-danger" data-action="confirm-reset">Yes, Reset</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Mystery Streak Surprise Modal -->
+  <div id="surpriseModal" class="surprise-modal hidden" role="dialog" aria-modal="true" aria-label="Surprise Unlocked">
+    <div class="surprise-card stack" style="gap:12px;">
+      <div id="surpriseBadge" class="badge badge-amber" style="align-self:center;"></div>
+      <div id="surpriseEmoji" class="surprise-emoji">🎁</div>
+      <h2 id="surpriseTitle" class="card-title" style="font-size:20px;"></h2>
+      <p id="surpriseMessage" class="text-sm muted" style="margin:0; line-height:1.55;"></p>
+      <div id="surpriseExtra" class="badge badge-home" style="align-self:center; white-space:normal; padding:8px 12px; border-radius:12px;"></div>
+      <button type="button" class="btn btn-primary btn-full" data-action="close-surprise" style="margin-top:4px; padding:11px;">Claim & Keep Going ✨</button>
     </div>
   </div>
 
@@ -929,6 +978,7 @@
             isMed: true,
             name: 'ONAK SR Lotion (Chest & Shoulder)',
             sub: 'Apply 30 min before bath, then wash off',
+            waitNote: '⏱ Leave on 30 mins before bath',
             officeTip: 'Office tip: Apply right on waking so 30 min finishes before shower.',
             scheduleKey: 'daily',
             timerKey: 'pre_onak',
@@ -942,6 +992,57 @@
             isMed: false,
             name: 'Lukewarm Water Rinse',
             sub: 'Rinse only in AM (no cleanser for tight/dry cheeks)',
+            waitNote: '⏱ Leave skin slightly damp',
+            scheduleKey: 'daily',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'am_misbu',
+            section: 'morning',
+            cat: 'SKIN',
+            isMed: false,
+            name: 'MISBU Hydrate Face Serum',
+            sub: '2–3 drops on damp skin',
+            waitNote: '⏱ Immediately after rinse · wait 1 min',
+            scheduleKey: 'daily',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'am_cerave',
+            section: 'morning',
+            cat: 'SKIN',
+            isMed: false,
+            name: 'CeraVe PM Moisturizing Lotion',
+            sub: 'More on dry cheeks, thin layer on T-zone',
+            waitNote: '⏱ Wait 1–2 mins after serum',
+            scheduleKey: 'daily',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'am_spf',
+            section: 'morning',
+            cat: 'SKIN',
+            isMed: false,
+            name: 'SKIN1004 Hyalu-Cica Sun Serum SPF50+',
+            sub: '2 fingers over face & gently around under-eyes',
+            waitNote: '⏱ Wait 2–3 mins after moisturizer',
+            officeTip: 'Office commute: Reapply if heading out in bright sun.',
+            scheduleKey: 'daily',
+            active: true,
+            archivedAt: null,
+          },
+          {
+            id: 'am_morrf',
+            section: 'morning',
+            cat: 'HAIR',
+            isMed: true,
+            name: 'Morr F 5% Lipid Solution (AM)',
+            sub: '1 ml on completely dry scalp (auto-hidden on WFO days)',
+            waitNote: '⏱ Wait 15–20 mins after bath/air-dry',
+            officeTip: 'Hidden automatically on Office (WFO) mornings.',
             scheduleKey: 'daily',
             active: true,
             archivedAt: null,
@@ -1012,6 +1113,7 @@
             isMed: true,
             name: 'Cytotar Solution (Coal Tar + Salicylic)',
             sub: 'Massage onto scalp, leave 10 mins, then rinse thoroughly',
+            waitNote: '⏱ Leave on scalp 10 mins before rinsing',
             scheduleKey: 'cytotarDays',
             timerKey: 'pre_cytotar',
             active: true,
@@ -1024,11 +1126,11 @@
             isMed: false,
             name: 'UBiK Trichospire Hair Mask',
             sub: 'Hair lengths only (avoid scalp) for 3–5 mins after Cytotar',
+            waitNote: '⏱ Immediately after Cytotar rinse · leave 3–5 mins',
             scheduleKey: 'cytotarDays',
             active: true,
             archivedAt: null,
           },
-
           // NIGHT (PM)
           {
             id: 'pm_cleanser',
@@ -1037,6 +1139,7 @@
             isMed: false,
             name: 'COSRX Low pH Good Morning Cleanser',
             sub: 'Wash with lukewarm water to clear sunscreen & dust',
+            waitNote: '⏱ Massage 30–60 sec, pat gently damp',
             scheduleKey: 'daily',
             active: true,
             archivedAt: null,
@@ -1048,6 +1151,7 @@
             isMed: false,
             name: 'MISBU Hydrate Face Serum',
             sub: '2–3 drops on damp skin',
+            waitNote: '⏱ Right after cleansing · wait 2 mins to dry',
             scheduleKey: 'daily',
             active: true,
             archivedAt: null,
@@ -1059,6 +1163,7 @@
             isMed: true,
             name: 'Remiclin Gel (Clindamycin + Nicotinamide)',
             sub: 'Thin layer on active acne spots only',
+            waitNote: '⏱ Wait 2–3 mins until serum dries',
             scheduleKey: 'daily',
             active: true,
             archivedAt: null,
@@ -1070,6 +1175,7 @@
             isMed: false,
             name: 'Retinal Eye Cream',
             sub: 'Rice-grain dot gently along orbital bone',
+            waitNote: '⏱ Wait 2 mins after Remiclin · avoid acne gel',
             scheduleKey: 'retinalDays',
             active: true,
             archivedAt: null,
@@ -1081,6 +1187,7 @@
             isMed: false,
             name: 'CeraVe PM Moisturizing Lotion',
             sub: 'Generous layer on dry cheeks, light on T-zone',
+            waitNote: '⏱ Wait 3–5 mins after Retinal/Remiclin',
             scheduleKey: 'daily',
             active: true,
             archivedAt: null,
@@ -1092,6 +1199,7 @@
             isMed: true,
             name: 'Morr F 5% Lipid Solution (PM)',
             sub: '1 ml on dry scalp; let dry before pillow',
+            waitNote: '⏱ Wait 15–20 mins before Beclosure-C or pillow',
             scheduleKey: 'daily',
             active: true,
             archivedAt: null,
@@ -1103,6 +1211,7 @@
             isMed: true,
             name: 'Beclosure-C Lotion (Scalp)',
             sub: 'Apply 2x/week on nights before WFH / Weekend',
+            waitNote: '⏱ Wait 15–20 mins after Morr F 5%',
             scheduleKey: 'beclosureDays',
             active: true,
             archivedAt: null,
@@ -1149,7 +1258,9 @@
             beclosureDays: [2, 5],     // Tue, Fri
             calcirolDays: [0],         // Sun
             retinalDays: [2, 5, 0],    // Tue, Fri, Sun
-            mouthDays: [1, 5],         // Mon, Fri
+            mouthDays: [1, 5],         // Legacy key kept for backup compatibility
+            showOnak: false,           // Toggleable in Settings -> Sched
+            showFood: false,           // Toggleable in Settings -> Sched
           },
           items: getDefaultItems(),
           // logs[YYYY-MM-DD] = { checks: {}, meals: {}, extraProtein: 0, extraKcal: 0, skinFeel: '', note: '' }
@@ -1240,6 +1351,92 @@
       let celebratedDates = new Set();
       let couplesState = null;
 
+      // =========================================================================
+      // MYSTERY STREAK SURPRISES (Hidden milestones for Saksham & Amirtha)
+      // =========================================================================
+      const SURPRISE_KEY = 'dch_unlocked_surprises_v1';
+      function getUnlockedSurprises() {
+        try {
+          const raw = localStorage.getItem(SURPRISE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (err) {
+          return [];
+        }
+      }
+      function markSurpriseUnlocked(id) {
+        try {
+          const list = getUnlockedSurprises();
+          if (!list.includes(id)) {
+            list.push(id);
+            localStorage.setItem(SURPRISE_KEY, JSON.stringify(list));
+          }
+        } catch (err) {}
+      }
+
+      const MYSTERY_SURPRISES = [
+        { id: 's_1', check: (st, strk) => strk.current >= 1 && st.isComplete, badge: '✨ First Spark', emoji: '🎉', title: 'Day 1 Unlocked!', msg: 'Every great glow-up starts with one day where you showed up. You two just set the tone!', extra: 'Couples Vibe: Send a quick high-five! 🙌' },
+        { id: 's_2', check: (st, strk) => strk.current >= 2, badge: '🔥 Double Up', emoji: '💫', title: '2-Day Momentum!', msg: 'Two days straight is how habits stop feeling like a chore and start feeling effortless.', extra: 'Bonus Aura: +10 Consistency Energy' },
+        { id: 's_3', check: (st, strk) => strk.current >= 3, badge: '🌟 Hat-Trick', emoji: '🧁', title: '3-Day Streak!', msg: 'Three days in a row! That deserves a little treat—maybe a favorite iced coffee or dessert date.', extra: 'Reward Idea: Coffee / Chai run together ☕' },
+        { id: 's_5', check: (st, strk) => strk.current >= 5, badge: '💎 Five-Star', emoji: '🎶', title: '5 Days Strong!', msg: 'Look at that discipline. Your skin, scalp, and energy are already quietly thanking you.', extra: 'Mini Dare: Share one compliment with each other today!' },
+        { id: 's_7', check: (st, strk) => strk.current >= 7, badge: '🏆 Full Week', emoji: '👑', title: '7-Day Crown!', msg: 'One whole week without breaking the chain! You officially beat the hardest week of habit building.', extra: 'Date Night Unlocked: Pick a movie & snacks! 🍿' },
+        { id: 's_10', check: (st, strk) => strk.current >= 10, badge: '🚀 Double Digits', emoji: '🌈', title: '10-Day Legend!', msg: 'Double digits! Most people quit before day 7—you kept going and made it look easy.', extra: 'Power Move: Treat yourselves to your favorite takeout!' },
+        { id: 's_14', check: (st, strk) => strk.current >= 14, badge: '💖 Two Weeks', emoji: '🥳', title: '14-Day Power Couple!', msg: 'Two full weeks of showing up for yourself and each other. Real glow is officially loading!', extra: 'Reward Idea: Surprise walk or ice cream date 🍦' },
+        { id: 's_21', check: (st, strk) => strk.current >= 21, badge: '🧠 Habit Forged', emoji: '🔥', title: '21-Day Habit!', msg: 'Science loves 21 days—and you just proved why. This routine is part of your identity now.', extra: 'VIP Status: Officially Unstoppable Duo!' },
+        { id: 's_30', check: (st, strk) => strk.current >= 30, badge: '👑 Monthly Icon', emoji: '🎆', title: '30-Day Royalty!', msg: 'A FULL MONTH of consistency. You deserve a proper celebration—no excuses!', extra: 'Grand Prize: Plan a special weekend outing! ✨' },
+      ];
+
+      function openSurpriseModal(s) {
+        const modal = document.getElementById('surpriseModal');
+        if (!modal || !s) return;
+        document.getElementById('surpriseBadge').textContent = s.badge;
+        document.getElementById('surpriseEmoji').textContent = s.emoji;
+        document.getElementById('surpriseTitle').textContent = s.title;
+        document.getElementById('surpriseMessage').textContent = s.msg;
+        document.getElementById('surpriseExtra').textContent = s.extra;
+        modal.classList.remove('hidden');
+        launchConfetti();
+        setTimeout(launchConfetti, 500);
+      }
+
+      function checkMysterySurprises() {
+        const st = getDayStats(selectedDateStr);
+        const strk = getStreakStats();
+        const unlocked = getUnlockedSurprises();
+        for (const s of MYSTERY_SURPRISES) {
+          if (!unlocked.includes(s.id) && s.check(st, strk)) {
+            markSurpriseUnlocked(s.id);
+            openSurpriseModal(s);
+            break; // Show one joyful surprise at a time
+          }
+        }
+      }
+
+      function getPositiveMotivation(stats, streaks, office) {
+        const hr = new Date().getHours();
+        const streak = streaks.current || 0;
+        if (stats.pct >= 100) {
+          return streak >= 7
+            ? `Unstoppable! ${streak} days strong and 100% done today. So proud of you! 🎉`
+            : '100% Complete! You showed up for yourself today—enjoy the win! ✨';
+        }
+        if (hr < 11) {
+          return office
+            ? 'Good morning! Smooth, quick office-day routine—you got this! ☀️'
+            : 'Good morning! Calm WFH vibe—great time for a fresh start. 🌿';
+        }
+        if (hr < 17) {
+          return stats.pct >= 50
+            ? `Awesome afternoon pace! Already ${stats.pct}% done—keep shining.`
+            : 'Midday check-in: even one small step right now keeps your momentum alive!';
+        }
+        if (hr < 22) {
+          return streak >= 3
+            ? `Evening wind-down! Protect that ${streak}-day streak—just a few gentle steps left. 🌙`
+            : 'Evening glow-up time! Wrap up gently and celebrate showing up today. ✨';
+        }
+        return 'Late-night check-in: be kind to yourself, finish what feels easy, and get cozy rest! 😴';
+      }
+
       async function pullCouplesState() {
         const dbUrl = getActiveDbUrl();
         if (!dbUrl || !isAuthorizedUser(currentAuthUser)) return;
@@ -1325,7 +1522,12 @@
               <input id="hubSleepInput" class="input flex-1" type="number" step="0.1" min="0" max="16" value="${escapeHtml(log.sakshamSleepHrs || '')}" placeholder="Hours e.g. 7.5" ${!canEditMe ? 'disabled' : ''} />
               <button type="button" class="btn btn-primary" data-action="save-hub-sleep" ${!canEditMe ? 'disabled' : ''}>Save</button>
             </div>
-            <p class="text-xs muted" style="margin:0;">7+ hours earns +20 pts. Locks automatically at 12:00 AM.</p>
+            <p class="text-xs muted" style="margin:0;">${(() => {
+              const sHrs = Number(log.sakshamSleepHrs) || 0;
+              if (sHrs >= 7) return `✨ Amazing ${sHrs}h rest! +20 pts earned—your energy is going to love today!`;
+              if (sHrs > 0) return `💛 ${sHrs}h logged. Tomorrow is a fresh chance to recharge even better!`;
+              return '7+ hours earns +20 pts and keeps your streak energy high. Locks at 12:00 AM.';
+            })()}</p>
           </div>
           <button type="button" class="btn btn-soft btn-full" data-action="refresh-partner">🔄 Refresh Partner Data</button>
         `;
@@ -1707,6 +1909,10 @@
           if (item.archivedAt && dateStr >= item.archivedAt) return false;
           if (!item.archivedAt && !(log && log.checks && log.checks[item.id])) return false;
         }
+        // Toggleable ONAK SR in Settings -> Sched
+        if (item.id === 'pre_onak' && state.schedule.showOnak === false) return false;
+        // Hide AM Morr F 5% on Office (WFO) days
+        if (item.id === 'am_morrf' && isOfficeDay(dateStr)) return false;
         if (!item.scheduleKey || item.scheduleKey === 'daily') return true;
         const arr = state.schedule[item.scheduleKey];
         return Array.isArray(arr) ? arr.includes(dayIdx) : true;
@@ -1728,30 +1934,29 @@
         const skinItems = getSkinItemsForDate(dateStr);
         const skinDone = skinItems.filter((i) => log.checks[i.id]).length;
 
-        const mouthActive = isMouthDay(dateStr);
-        const mouthTotal = mouthActive ? MOUTH_TASKS.length : 0;
-        const mouthDone = mouthActive ? MOUTH_TASKS.filter((m) => log.checks[m.id]).length : 0;
-
+        const showFood = Boolean(state.schedule.showFood);
         const plan = getMealPlanForDate(dateStr);
-        const mealsTotal = plan.meals.length;
+        const mealsTotal = showFood ? plan.meals.length : 0;
         let mealsDone = 0;
         let protein = Number(log.extraProtein) || 0;
         let kcal = Number(log.extraKcal) || 0;
-        plan.meals.forEach((m) => {
-          if (log.meals[m.id]) {
-            mealsDone++;
-            protein += m.protein;
-            kcal += m.kcal;
-          }
-        });
+        if (showFood) {
+          plan.meals.forEach((m) => {
+            if (log.meals[m.id]) {
+              mealsDone++;
+              protein += m.protein;
+              kcal += m.kcal;
+            }
+          });
+        }
 
-        const total = skinItems.length + mouthTotal + mealsTotal;
-        const done = skinDone + mouthDone + mealsDone;
+        const total = skinItems.length + mealsTotal;
+        const done = skinDone + mealsDone;
         const pct = total > 0 ? Math.round((done / total) * 100) : 0;
 
         return {
           skinDone, skinTotal: skinItems.length,
-          mouthActive, mouthDone, mouthTotal,
+          mouthActive: false, mouthDone: 0, mouthTotal: 0,
           mealsDone, mealsTotal, protein, kcal,
           done, total, pct,
           isComplete: total > 0 && done === total,
@@ -2009,12 +2214,7 @@
         const circ = 2 * Math.PI * 36;
         const offset = circ - (stats.pct / 100) * circ;
 
-        let msg = office
-          ? 'Office day! Start ONAK SR early for a smooth morning.'
-          : 'Home day! Great pace for full skin & food care.';
-        if (stats.pct >= 100) msg = '100% Complete! Incredible consistency today! 🎉';
-        else if (stats.pct >= 65) msg = 'Almost there! Finish strong tonight.';
-        else if (stats.pct > 0) msg = 'Great momentum — keep checking off steps!';
+        const msg = getPositiveMotivation(stats, streaks, office);
 
         let followUpSub = 'Set a date';
         if (daysLeft !== null) {
@@ -2077,14 +2277,13 @@
 
           <div class="module-card row-between" data-action="switch-tab" data-tab="mouth">
             <div>
-              <div class="bold text-sm">🦷 Mouth & Gum Care</div>
-              <div class="text-xs muted">${stats.mouthActive ? 'Scheduled care day' : 'Rest Day — No mouth routine today'}</div>
+              <div class="bold text-sm">😴 Sleep Tracker & Science</div>
+              <div class="text-xs muted">14-day trend · KPI cards · Wake-up call facts</div>
             </div>
-            <span class="badge ${stats.mouthActive ? (stats.mouthDone === stats.mouthTotal ? 'badge-home' : 'badge-indigo') : ''}">
-              ${stats.mouthActive ? `${stats.mouthDone} / ${stats.mouthTotal}` : 'Rest Day'}
-            </span>
+            <span class="badge badge-indigo">View →</span>
           </div>
 
+          ${state.schedule.showFood ? `
           <div class="module-card stack" style="gap:6px;" data-action="switch-tab" data-tab="food">
             <div class="row-between">
               <div>
@@ -2098,289 +2297,6 @@
               <span class="bold shrink-0" style="color:var(--primary);">See Plan →</span>
             </div>
           </div>
-
-          <!-- Dermatologist Follow-Up -->
-          <div class="card row-between">
-            <div>
-              <div class="bold text-sm">🩺 Dermatologist Follow-Up</div>
-              <div class="text-xs muted">${escapeHtml(followUpSub)}</div>
-            </div>
-            <input
-              type="date"
-              class="input"
-              style="width:auto; padding:6px 9px; font-size:12px;"
-              value="${escapeHtml(state.followUpDate || '')}"
-              data-action="set-followup"
-              ${IS_READONLY ? 'disabled' : ''}
-            />
-          </div>
-
-          <!-- Skin Feel & Daily Note -->
-          <div class="card stack" style="gap:10px;">
-            <div>
-              <div class="bold text-sm">How did your skin feel today?</div>
-              <div class="row wrap" style="margin-top:8px;">
-                ${SKIN_FEELS.map((f) => `
-                  <button type="button" class="pill-btn ${log.skinFeel === f.id ? 'active' : ''}" data-action="set-feel" data-feel="${f.id}" ${IS_READONLY ? 'disabled' : ''}>
-                    ${f.emoji} ${f.id}
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-            <div>
-              <label class="text-xs bold muted">Daily Note</label>
-              <textarea
-                class="textarea"
-                rows="2"
-                placeholder="${IS_READONLY ? 'No note logged for this day.' : 'Add a quick note about skin, scalp, or energy...'}"
-                data-action="edit-note"
-                style="margin-top:4px;"
-                ${IS_READONLY ? 'disabled' : ''}
-              >${escapeHtml(log.note || '')}</textarea>
-            </div>
-          </div>
-        `;
-      }
-
-      // =========================================================================
-      // 9. RENDERING: SKIN, HAIR & MEDS TAB
-      // =========================================================================
-      function renderSkinView() {
-        const log = getLog(selectedDateStr, false);
-        const office = isOfficeDay(selectedDateStr);
-        const items = getSkinItemsForDate(selectedDateStr);
-
-        const sections = [
-          { id: 'morning', title: 'Morning (AM)', emoji: '☀️', items: items.filter((i) => i.section === 'morning') },
-          { id: 'prebath', title: 'Pre-Bath / Scalp Wash', emoji: '🚿', items: items.filter((i) => i.section === 'prebath') },
-          { id: 'night', title: 'Night (PM)', emoji: '🌙', items: items.filter((i) => i.section === 'night') },
-        ];
-
-        const cats = ['ALL', 'SKIN', 'HAIR', 'MEDS', 'BODY'];
-
-        const sectionsHtml = sections
-          .map((sec) => {
-            const visible = skinFilter === 'ALL' ? sec.items : sec.items.filter((i) => i.cat === skinFilter);
-            if (visible.length === 0) return '';
-            const doneCount = visible.filter((i) => log.checks[i.id]).length;
-            const allDone = doneCount === visible.length;
-
-            const rows = visible
-              .map((item) => {
-                const checked = Boolean(log.checks[item.id]);
-                const catCls =
-                  item.cat === 'MEDS' ? 'badge-indigo' : item.cat === 'HAIR' ? 'badge-teal' : item.cat === 'BODY' ? 'badge-amber' : 'badge-home';
-
-                const timerHtml = item.timerKey
-                  ? (() => {
-                      const t = timers[item.timerKey];
-                      const label = item.timerKey === 'pre_onak' ? '30:00 Wait' : '10:00 Wait';
-                      const btnLbl = t.running ? 'Pause' : t.remainingSec < t.defaultSec && t.remainingSec > 0 ? 'Resume' : 'Start';
-                      return `
-                        <div class="timer-box">
-                          <span class="muted bold">⏱ ${label}</span>
-                          <span id="timer-disp-${item.timerKey}" class="timer-digits">${formatMMSS(t.remainingSec)}</span>
-                          <button type="button" id="timer-btn-${item.timerKey}" class="btn btn-sm ${t.running ? 'btn-amber' : 'btn-primary'}" data-action="timer-toggle" data-timer="${item.timerKey}">${btnLbl}</button>
-                          <button type="button" class="btn btn-sm" data-action="timer-reset" data-timer="${item.timerKey}">Reset</button>
-                        </div>
-                      `;
-                    })()
-                  : '';
-
-                return `
-                  <div class="task-row">
-                    <button
-                      type="button"
-                      class="check-box ${checked ? 'checked' : ''} ${IS_READONLY ? 'readonly' : ''}"
-                      data-action="toggle-check"
-                      data-id="${item.id}"
-                      aria-label="Toggle ${escapeHtml(item.name)}"
-                    >${checked ? '✓' : ''}</button>
-                    <div class="flex-1">
-                      <div class="row-between">
-                        <span class="badge ${catCls}" style="font-size:10px; padding:2px 7px;">${item.cat}</span>
-                        ${!IS_READONLY && finishMode && item.active ? `<button type="button" class="btn btn-sm btn-amber" data-action="open-finish" data-id="${item.id}">✓ Finish</button>` : ''}
-                      </div>
-                      <div class="task-name ${checked ? 'done' : ''}" ${!IS_READONLY ? `data-action="toggle-check" data-id="${item.id}" style="cursor:pointer;"` : ''}>
-                        ${escapeHtml(item.name)}
-                      </div>
-                      <div class="task-sub">${escapeHtml(item.sub)}</div>
-                      ${office && item.officeTip ? `<div class="office-tip">🏢 ${escapeHtml(item.officeTip)}</div>` : ''}
-                      ${timerHtml}
-                    </div>
-                  </div>
-                `;
-              })
-              .join('');
-
-            return `
-              <div class="card card-tight">
-                <div class="card-header">
-                  <div>
-                    <h3 class="card-title">${sec.emoji} ${sec.title}</h3>
-                    <p class="card-sub">${doneCount} / ${visible.length} completed</p>
-                  </div>
-                  ${!IS_READONLY ? `<button type="button" class="btn btn-sm" data-action="mark-section" data-sec="${sec.id}">${allDone ? 'Undo' : 'Mark All'}</button>` : ''}
-                </div>
-                <div>${rows}</div>
-              </div>
-            `;
-          })
-          .join('');
-
-        document.getElementById('view-skin').innerHTML = `
-          ${renderDateNavHtml()}
-          <div class="card" style="padding:10px 12px;">
-            ${renderDayHighlightsHtml(selectedDateStr)}
-          </div>
-          <div class="row-between" style="gap:6px;">
-            <div class="pills-scroll flex-1">
-              ${cats.map((cat) => `
-                <button
-                  type="button"
-                  class="pill-btn ${skinFilter === cat ? 'active' : ''}"
-                  data-action="skin-filter"
-                  data-cat="${cat}"
-                >${cat === 'ALL' ? 'ALL' : cat}</button>
-              `).join('')}
-            </div>
-            ${!IS_READONLY ? `
-              <button
-                type="button"
-                class="btn btn-sm shrink-0 ${finishMode ? 'btn-amber' : ''}"
-                data-action="toggle-finish-mode"
-              >${finishMode ? '✓ Done' : '✏️ Finish Meds'}</button>
-            ` : ''}
-          </div>
-          ${sectionsHtml || `
-            <div class="card stack" style="text-align:center; padding:18px; gap:8px;">
-              <div class="text-xs muted">No items match this filter today.</div>
-              ${!IS_READONLY ? `<button type="button" class="btn btn-sm btn-soft" style="align-self:center;" data-action="restore-defaults">↺ Restore Default Items</button>` : ''}
-            </div>
-          `}
-        `;
-      }
-
-      // =========================================================================
-      // 10. RENDERING: MOUTH & GUM CARE TAB
-      // =========================================================================
-      function renderMouthView() {
-        const active = isMouthDay(selectedDateStr);
-        const log = getLog(selectedDateStr, false);
-        const done = MOUTH_TASKS.filter((t) => log.checks[t.id]).length;
-
-        document.getElementById('view-mouth').innerHTML = `
-          ${renderDateNavHtml()}
-          ${
-            !active
-              ? `
-                <div class="card stack" style="text-align:center; padding:26px 18px;">
-                  <div style="font-size:32px;">🦷</div>
-                  <h3 class="card-title">Rest Day for Mouth Routine</h3>
-                  <p class="text-xs muted" style="margin:0;">Scheduled on ${(state.schedule.mouthDays || []).map((d) => DAY_SHORT[d]).join(', ') || 'selected days'}. Change days anytime in Settings → Sched.</p>
-                </div>
-              `
-              : `
-                <div class="card card-tight">
-                  <div class="card-header">
-                    <div>
-                      <h3 class="card-title">🦷 Mouth & Gum Care</h3>
-                      <p class="card-sub">${done} / ${MOUTH_TASKS.length} completed</p>
-                    </div>
-                    ${!IS_READONLY ? `<button type="button" class="btn btn-sm" data-action="mark-mouth-all">${done === MOUTH_TASKS.length ? 'Undo' : 'Mark All'}</button>` : ''}
-                  </div>
-                  <div>
-                    ${MOUTH_TASKS.map((t) => {
-                      const checked = Boolean(log.checks[t.id]);
-                      return `
-                        <div class="task-row">
-                          <button type="button" class="check-box ${checked ? 'checked' : ''} ${IS_READONLY ? 'readonly' : ''}" data-action="toggle-check" data-id="${t.id}">${checked ? '✓' : ''}</button>
-                          <div class="flex-1" ${!IS_READONLY ? `data-action="toggle-check" data-id="${t.id}" style="cursor:pointer;"` : ''}>
-                            <div class="task-name ${checked ? 'done' : ''}">${escapeHtml(t.name)}</div>
-                            <div class="task-sub">${escapeHtml(t.sub)}</div>
-                          </div>
-                        </div>
-                      `;
-                    }).join('')}
-                  </div>
-                </div>
-              `
-          }
-        `;
-      }
-
-      // =========================================================================
-      // 11. RENDERING: FOOD & WEIGHT TAB
-      // =========================================================================
-      function renderFoodView() {
-        const plan = getMealPlanForDate(selectedDateStr);
-        const log = getLog(selectedDateStr, false);
-        const stats = getDayStats(selectedDateStr);
-        const pPct = Math.min(100, Math.round((stats.protein / state.proteinTarget) * 100));
-        const kPct = Math.min(100, Math.round((stats.kcal / state.kcalTarget) * 100));
-        const latestW = getLatestWeight();
-        const wPct = getWeightProgressPct();
-        const recentWeights = [...(state.weights || [])].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 5);
-
-        document.getElementById('view-food').innerHTML = `
-          ${renderDateNavHtml()}
-
-          <!-- Protein & Calorie Summary -->
-          <div class="card stack" style="gap:10px;">
-            <div class="row-between">
-              <h3 class="card-title">🍛 Daily Nutrition</h3>
-              <span class="badge badge-amber">${stats.mealsDone} / ${stats.mealsTotal} meals</span>
-            </div>
-            <div class="stack" style="gap:4px;">
-              <div class="row-between text-xs"><span class="bold">Protein</span><span class="muted">${stats.protein}g / ${state.proteinTarget}g (${pPct}%)</span></div>
-              <div class="bar-track"><div class="bar-fill" style="width:${pPct}%;"></div></div>
-            </div>
-            <div class="stack" style="gap:4px;">
-              <div class="row-between text-xs"><span class="bold">Calories</span><span class="muted">${stats.kcal} / ${state.kcalTarget} kcal (${kPct}%)</span></div>
-              <div class="bar-track"><div class="bar-fill bar-amber" style="width:${kPct}%;"></div></div>
-            </div>
-          </div>
-
-          <!-- Meals Checklist -->
-          <div class="card card-tight">
-            <div class="card-header">
-              <div>
-                <h3 class="card-title">Today's Meal Plan</h3>
-                <p class="card-sub">${DAY_NAMES[fromLocalDateStr(selectedDateStr).getDay()]} High-Protein Veg Plan</p>
-              </div>
-            </div>
-            <div>
-              ${plan.meals.map((m) => {
-                const checked = Boolean(log.meals[m.id]);
-                return `
-                  <div class="task-row">
-                    <button type="button" class="check-box ${checked ? 'checked' : ''} ${IS_READONLY ? 'readonly' : ''}" data-action="toggle-meal" data-meal="${m.id}">${checked ? '✓' : ''}</button>
-                    <div class="flex-1" ${!IS_READONLY ? `data-action="toggle-meal" data-meal="${m.id}" style="cursor:pointer;"` : ''}>
-                      <div class="row-between">
-                        <span class="badge badge-amber" style="font-size:10px; padding:2px 7px;">${m.slot}</span>
-                        <span class="text-xs muted bold">${m.protein}g P · ${m.kcal} kcal</span>
-                      </div>
-                      <div class="task-name ${checked ? 'done' : ''}">${escapeHtml(m.name)}</div>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-
-          <!-- Quick Extra Protein / Snack (Owner Only) -->
-          ${!IS_READONLY ? `
-            <div class="card stack" style="gap:8px;">
-              <div class="row-between">
-                <span class="bold text-sm">⚡ Extra Protein / Shake</span>
-                <span class="text-xs muted">Logged: +${Number(log.extraProtein) || 0}g P</span>
-              </div>
-              <div class="row wrap">
-                <button type="button" class="btn btn-sm btn-soft" data-action="add-extra-macros" data-p="24" data-k="130">+1 Scoop Whey (24g)</button>
-                <button type="button" class="btn btn-sm" data-action="add-extra-macros" data-p="10" data-k="180">+Milk/Curd (10g)</button>
-                ${(Number(log.extraProtein) || 0) > 0 ? `<button type="button" class="btn btn-sm btn-danger" data-action="reset-extra-macros">Clear</button>` : ''}
-              </div>
-            </div>
           ` : ''}
 
           <!-- Weight Tracker -->
@@ -2400,12 +2316,11 @@
                 <button type="button" class="btn btn-primary" data-action="log-weight">Log</button>
               </div>
             ` : ''}
-
-            ${recentWeights.length > 0 ? `
-              <div class="stack" style="gap:4px; padding-top:4px; border-top:1px solid var(--border);">
-                ${recentWeights.map((w) => `
-                  <div class="row-between text-xs">
-                    <span class="muted">${escapeHtml(w.date)}</span>
+            ${state.weights && state.weights.length > 0 ? `
+              <div class="stack" style="gap:4px;">
+                ${[...state.weights].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 3).map((w) => `
+                  <div class="row-between text-xs muted">
+                    <span>${escapeHtml(w.date)}</span>
                     <span class="bold">${Number(w.kg).toFixed(1)} kg</span>
                   </div>
                 `).join('')}
@@ -2416,82 +2331,106 @@
       }
 
       // =========================================================================
-      // 12. RENDERING: STATS / PROGRESS (SHARED BY DRAWER & VIEWER TAB)
+      // 10. RENDERING: SLEEP TRACKER, TREND & FACTS TAB (replaces Mouth)
       // =========================================================================
-      function buildStatsHtml() {
-        const year = calendarDate.getFullYear();
-        const month = calendarDate.getMonth();
-        const monthLabel = calendarDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-        const firstDay = new Date(year, month, 1);
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const startOffset = (firstDay.getDay() + 6) % 7;
+      function renderMouthView() {
         const todayStr = toLocalDateStr(new Date());
+        const canEdit = isOwnerUser(currentAuthUser) && selectedDateStr >= todayStr;
+        const logs = (couplesState && couplesState.logs) || {};
+        const todaySleep = Number(logs[selectedDateStr]?.sakshamSleepHrs) || 0;
 
-        let cells = '';
-        for (let i = 0; i < startOffset; i++) cells += `<div></div>`;
-        for (let d = 1; d <= daysInMonth; d++) {
-          const dStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-          const st = getDayStats(dStr);
-          const cls = st.isComplete ? 'done' : st.isPartial ? 'partial' : '';
-          cells += `<button type="button" class="heat-cell ${cls} ${dStr === todayStr ? 'today' : ''}" data-action="pick-cal-day" data-date="${dStr}">${d}</button>`;
+        // Gather last 14 days of sleep logs
+        const last14 = [];
+        for (let i = 13; i >= 0; i--) {
+          const dStr = addDays(todayStr, -i);
+          const hrs = Number(logs[dStr]?.sakshamSleepHrs) || 0;
+          last14.push({ date: dStr, label: DAY_SHORT[fromLocalDateStr(dStr).getDay()].slice(0, 1), hrs });
+        }
+        const loggedVals = last14.map((d) => d.hrs).filter((h) => h > 0);
+        const avg7Vals = last14.slice(-7).map((d) => d.hrs).filter((h) => h > 0);
+        const avg7 = avg7Vals.length ? (avg7Vals.reduce((a, b) => a + b, 0) / avg7Vals.length).toFixed(1) : '—';
+        const bestNight = loggedVals.length ? Math.max(...loggedVals).toFixed(1) : '—';
+        let goalStreak = 0;
+        for (let i = last14.length - 1; i >= 0; i--) {
+          if (last14[i].hrs >= 7) goalStreak++;
+          else break;
         }
 
-        // 7-day consistency
-        let skinDone7 = 0, skinTot7 = 0, mealDone7 = 0, mealTot7 = 0;
-        for (let i = 0; i < 7; i++) {
-          const st = getDayStats(addDays(todayStr, -i));
-          skinDone7 += st.skinDone;
-          skinTot7 += st.skinTotal;
-          mealDone7 += st.mealsDone;
-          mealTot7 += st.mealsTotal;
-        }
-        const skinPct7 = skinTot7 > 0 ? Math.round((skinDone7 / skinTot7) * 100) : 0;
-        const mealPct7 = mealTot7 > 0 ? Math.round((mealDone7 / mealTot7) * 100) : 0;
-        const streaks = getStreakStats();
+        const barsHtml = last14
+          .map((d) => {
+            const pct = d.hrs > 0 ? Math.min(100, Math.round((d.hrs / 10) * 100)) : 4;
+            const color = d.hrs >= 7 ? 'var(--primary)' : d.hrs > 0 ? '#D97706' : 'var(--border)';
+            return `
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px; flex:1;">
+                <div style="height:82px; width:100%; display:flex; align-items:flex-end; justify-content:center;">
+                  <div title="${d.date}: ${d.hrs || 0}h" style="width:72%; height:${pct}%; background:${color}; border-radius:6px 6px 2px 2px; transition:height 0.3s ease;"></div>
+                </div>
+                <span class="text-xs muted" style="font-size:10px;">${d.label}</span>
+              </div>
+            `;
+          })
+          .join('');
 
-        return `
-          <div class="grid-3">
-            <div class="card" style="text-align:center; padding:10px;">
-              <div class="text-xs muted">Streak</div>
-              <div class="bold" style="font-size:18px; color:var(--primary);">${streaks.current}d</div>
+        const facts = [
+          { icon: '🧠', title: 'Brain Shrinks & Forgets', body: 'Chronic sleep under 6 hrs cuts memory consolidation by up to 40% and accelerates cognitive aging.' },
+          { icon: '🧴', title: 'Faster Skin Aging & Hair Loss', body: 'Deep sleep triggers growth hormone & cortisol reset. Skipping it spikes oil/acne, dark circles, and telogen hair shedding.' },
+          { icon: '💔', title: 'Heart & Metabolic Risk', body: 'Sleeping <6 hrs/night raises blood pressure, insulin resistance, and long-term cardiovascular risk.' },
+          { icon: '⚖️', title: 'Testosterone & Recovery Drop', body: '1 week of 5-hour nights can lower testosterone by 10–15% — equivalent to aging 10–15 years.' },
+        ];
+
+        document.getElementById('view-mouth').innerHTML = `
+          ${renderDateNavHtml()}
+
+          <!-- KPI Cards -->
+          <div class="grid-2">
+            <div class="card" style="text-align:center; padding:12px;">
+              <div class="text-xs muted">Selected Night</div>
+              <div class="bold" style="font-size:20px; color:${todaySleep >= 7 ? 'var(--primary)' : todaySleep > 0 ? '#D97706' : 'var(--muted)'};">${todaySleep > 0 ? todaySleep.toFixed(1) + 'h' : '—'}</div>
             </div>
-            <div class="card" style="text-align:center; padding:10px;">
-              <div class="text-xs muted">Best</div>
-              <div class="bold" style="font-size:18px;">${streaks.best}d</div>
+            <div class="card" style="text-align:center; padding:12px;">
+              <div class="text-xs muted">7-Day Average</div>
+              <div class="bold" style="font-size:20px;">${avg7 !== '—' ? avg7 + 'h' : '—'}</div>
             </div>
-            <div class="card" style="text-align:center; padding:10px;">
-              <div class="text-xs muted">Weight</div>
-              <div class="bold" style="font-size:18px;">${getLatestWeight().toFixed(1)}kg</div>
+            <div class="card" style="text-align:center; padding:12px;">
+              <div class="text-xs muted">Best Night (14d)</div>
+              <div class="bold" style="font-size:20px; color:var(--primary);">${bestNight !== '—' ? bestNight + 'h' : '—'}</div>
+            </div>
+            <div class="card" style="text-align:center; padding:12px;">
+              <div class="text-xs muted">7h+ Streak</div>
+              <div class="bold" style="font-size:20px; color:#D97706;">🔥 ${goalStreak}d</div>
             </div>
           </div>
 
+          <!-- Quick Log -->
+          <div class="card stack" style="gap:8px;">
+            <div class="bold text-sm">😴 Log Sleep (Amazfit Active 2)</div>
+            <div class="row">
+              <input id="hubSleepInput" class="input flex-1" type="number" step="0.1" min="0" max="16" value="${todaySleep || ''}" placeholder="Hours e.g. 7.5" ${!canEdit ? 'disabled' : ''} />
+              <button type="button" class="btn btn-primary" data-action="save-hub-sleep" ${!canEdit ? 'disabled' : ''}>Save</button>
+            </div>
+            <p class="text-xs muted" style="margin:0;">Goal: 7+ hours nightly. Also awards +20 pts on the Battle leaderboard.</p>
+          </div>
+
+          <!-- 14-Day Trend Chart -->
           <div class="card stack" style="gap:10px;">
             <div class="row-between">
-              <button type="button" class="icon-btn" data-action="prev-month">‹</button>
-              <div class="bold text-sm">${escapeHtml(monthLabel)}</div>
-              <button type="button" class="icon-btn" data-action="next-month">›</button>
+              <h3 class="card-title">📈 14-Day Sleep Trend</h3>
+              <span class="text-xs muted">🟩 ≥7h · 🟨 &lt;7h</span>
             </div>
-            <div class="grid-7 text-xs muted bold" style="text-align:center;">
-              <div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div><div>S</div>
-            </div>
-            <div class="grid-7">${cells}</div>
-            <div class="row" style="justify-content:center; gap:12px;" class="text-xs muted">
-              <span class="text-xs muted">🟩 100%</span>
-              <span class="text-xs muted">🟨 Partial</span>
-              <span class="text-xs muted">⬜ Empty</span>
+            <div style="display:flex; align-items:flex-end; gap:3px; padding-top:6px;">
+              ${barsHtml}
             </div>
           </div>
 
-          <div class="card stack" style="gap:10px;">
-            <h3 class="card-title">7-Day Consistency</h3>
-            <div class="stack" style="gap:4px;">
-              <div class="row-between text-xs"><span class="bold">🧴 Skin, Hair & Meds</span><span class="muted">${skinPct7}% (${skinDone7}/${skinTot7})</span></div>
-              <div class="bar-track"><div class="bar-fill" style="width:${skinPct7}%;"></div></div>
-            </div>
-            <div class="stack" style="gap:4px;">
-              <div class="row-between text-xs"><span class="bold">🍛 Meals Logged</span><span class="muted">${mealPct7}% (${mealDone7}/${mealTot7})</span></div>
-              <div class="bar-track"><div class="bar-fill bar-amber" style="width:${mealPct7}%;"></div></div>
-            </div>
+          <!-- Hard-Hitting Sleep Deprivation Facts -->
+          <div class="card stack" style="gap:10px; border-color:var(--danger-border); background:var(--danger-bg);">
+            <h3 class="card-title" style="color:var(--danger-text);">⚠️ Why You MUST Sleep 7–8 Hours</h3>
+            ${facts.map((f) => `
+              <div style="padding:8px 10px; background:var(--surface); border-radius:10px; border:1px solid var(--border);">
+                <div class="bold text-xs">${f.icon} ${f.title}</div>
+                <div class="text-xs muted" style="margin-top:2px;">${f.body}</div>
+              </div>
+            `).join('')}
           </div>
         `;
       }
@@ -2513,14 +2452,30 @@
 
         if (activeDrawerTab === 'schedule') {
           const configs = [
-            { key: 'officeDays', title: '🏢 Office Days', sub: 'Default: Mon, Tue, Thu', cls: 'on-sky' },
+            { key: 'officeDays', title: '🏢 Office Days (WFO)', sub: 'AM Morr F 5% is auto-hidden on these days', cls: 'on-sky' },
             { key: 'cytotarDays', title: '🧴 Cytotar + Hair Mask', sub: 'Default: Wed, Sun', cls: 'on' },
             { key: 'beclosureDays', title: '💧 Beclosure-C (PM)', sub: 'Default: Tue, Fri', cls: 'on' },
             { key: 'calcirolDays', title: '💊 Calcirol Vitamin D3', sub: 'Default: Sun (1x/wk)', cls: 'on-indigo' },
             { key: 'retinalDays', title: '👁️ Retinal Eye Cream (PM)', sub: 'Default: Tue, Fri, Sun', cls: 'on-amber' },
-            { key: 'mouthDays', title: '🦷 Mouth & Gum Care', sub: 'Default: Mon, Fri', cls: 'on-indigo' },
           ];
           body.innerHTML = `
+            <div class="card stack" style="gap:8px;">
+              <div class="bold text-sm">🎛 Optional Modules</div>
+              <div class="row-between">
+                <div>
+                  <div class="bold text-xs">ONAK SR Lotion (Chest/Shoulder)</div>
+                  <div class="text-xs muted">Turn on whenever you want it back</div>
+                </div>
+                <button type="button" class="btn btn-sm ${state.schedule.showOnak ? 'btn-primary' : ''}" data-action="toggle-bool-sched" data-key="showOnak">${state.schedule.showOnak ? 'ON' : 'OFF'}</button>
+              </div>
+              <div class="row-between" style="padding-top:6px; border-top:1px solid var(--border);">
+                <div>
+                  <div class="bold text-xs">Food & Meal Plan Tracking</div>
+                  <div class="text-xs muted">Show/hide Food card & meal counts</div>
+                </div>
+                <button type="button" class="btn btn-sm ${state.schedule.showFood ? 'btn-primary' : ''}" data-action="toggle-bool-sched" data-key="showFood">${state.schedule.showFood ? 'ON' : 'OFF'}</button>
+              </div>
+            </div>
             ${configs.map((cfg) => {
               const arr = state.schedule[cfg.key] || [];
               return `
@@ -2677,6 +2632,7 @@
       // =========================================================================
       function switchTab(tab) {
         if (tab === 'progress' && !IS_READONLY) tab = 'home';
+        if (tab === 'mouth' || tab === 'food') tab = 'home';
         activeTab = tab;
         ['home', 'skin', 'mouth', 'food', 'partner', 'progress'].forEach((t) => {
           document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
@@ -2753,6 +2709,7 @@
         } else if (!nowComplete) {
           celebratedDates.delete(selectedDateStr);
         }
+        checkMysterySurprises();
       }
 
       // =========================================================================
@@ -2769,6 +2726,10 @@
         }
         if (action === 'google-signout') {
           signOutGoogle();
+          return;
+        }
+        if (action === 'close-surprise') {
+          document.getElementById('surpriseModal')?.classList.add('hidden');
           return;
         }
         if (action === 'ro-refresh') {
@@ -2815,7 +2776,7 @@
           const st = getDayStats(selectedDateStr);
           const strk = getStreakStats();
           const info = formatDisplayDate(selectedDateStr);
-          const text = `Daily Care Hub (${info.sub})\n✅ Overall: ${st.pct}% (${st.done}/${st.total})\n🧴 Skin & Meds: ${st.skinDone}/${st.skinTotal}\n🍛 Food: ${st.mealsDone}/${st.mealsTotal} meals (${st.protein}g P)\n⚖️ Weight: ${getLatestWeight().toFixed(1)} kg\n🔥 Streak: ${strk.current}d`;
+          const text = `Daily Care Hub (${info.sub})\n✅ Overall: ${st.pct}% (${st.done}/${st.total})\n🧴 Skin, Hair & Meds: ${st.skinDone}/${st.skinTotal}\n🔥 Streak: ${strk.current}d`;
           copyToClipboard(text, '📤 Progress summary copied!');
           return;
         }
@@ -3017,11 +2978,12 @@
           showToast('✅ Default SKIN, HAIR & MEDS items restored!');
           return;
         }
-        if (action === 'delete-item') {
-          state.items = state.items.filter((i) => i.id !== target.getAttribute('data-id'));
+        if (action === 'toggle-bool-sched') {
+          const key = target.getAttribute('data-key');
+          state.schedule[key] = !state.schedule[key];
           saveState();
           renderAll();
-          showToast('Item deleted.');
+          showToast(`${key === 'showOnak' ? 'ONAK SR' : 'Food tracker'} ${state.schedule[key] ? 'enabled' : 'hidden'}.`);
           return;
         }
         if (action === 'toggle-sched') {
