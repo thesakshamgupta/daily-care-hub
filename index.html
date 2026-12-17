@@ -557,12 +557,13 @@
     <section id="view-skin" class="stack hidden"></section>
     <section id="view-mouth" class="stack hidden"></section>
     <section id="view-food" class="stack hidden"></section>
+    <section id="view-partner" class="stack hidden"></section>
     <section id="view-progress" class="stack hidden"></section>
   </main>
 
   <!-- Bottom Navigation -->
   <nav class="bottom-nav" aria-label="Primary Navigation">
-    <div id="bottomNavInner" class="bottom-nav-inner">
+    <div id="bottomNavInner" class="bottom-nav-inner cols-5">
       <button type="button" class="nav-item active" data-action="switch-tab" data-tab="home">
         <span class="nav-emoji">🏠</span><span>Home</span>
       </button>
@@ -575,8 +576,8 @@
       <button type="button" class="nav-item" data-action="switch-tab" data-tab="food">
         <span class="nav-emoji">🍛</span><span>Food</span>
       </button>
-      <button type="button" id="roProgressNavBtn" class="nav-item hidden" data-action="switch-tab" data-tab="progress">
-        <span class="nav-emoji">📈</span><span>Stats</span>
+      <button type="button" class="nav-item" data-action="switch-tab" data-tab="partner">
+        <span class="nav-emoji">🏆</span><span>Battle</span>
       </button>
     </div>
   </nav>
@@ -1159,56 +1160,15 @@
       // =========================================================================
       // 3. APP STATE, PERSISTENCE & TIMERS
       // =========================================================================
-      let state = loadState();
-      let activeTab = 'home';
-      let activeDrawerTab = 'schedule';
-      let selectedDateStr = toLocalDateStr(new Date());
-      let skinFilter = 'ALL';
-      let finishMode = false;
-      let pendingFinishId = null;
-      let archiveExpanded = false;
-      let calendarDate = new Date();
-      let celebratedDates = new Set();
-
-      const timers = {
-        pre_onak: { defaultSec: 30 * 60, remainingSec: 30 * 60, running: false, intervalId: null },
-        pre_cytotar: { defaultSec: 10 * 60, remainingSec: 10 * 60, running: false, intervalId: null },
-      };
-
       function normalizeState(raw) {
         const def = getDefaultState();
         if (!raw || typeof raw !== 'object') return def;
-
-        // Merge saved items with default items so missing SKIN/HAIR/MEDS/BODY items are never lost
-        let mergedItems = def.items;
-        if (Array.isArray(raw.items) && raw.items.length > 0) {
-          const byId = new Map();
-          def.items.forEach((d) => byId.set(d.id, { ...d }));
-          raw.items.forEach((saved) => {
-            if (!saved || !saved.id) return;
-            const base = byId.get(saved.id);
-            if (base) {
-              // Keep user's archived state/edits while ensuring core fields exist
-              byId.set(saved.id, { ...base, ...saved });
-            } else {
-              byId.set(saved.id, saved);
-            }
-          });
-          mergedItems = Array.from(byId.values());
-        }
-
         return {
-          updatedAt: Number(raw.updatedAt) || Date.now(),
-          darkMode: Boolean(raw.darkMode),
-          followUpDate: raw.followUpDate || def.followUpDate,
-          eyeBrand: raw.eyeBrand || def.eyeBrand,
-          weightStart: Number(raw.weightStart) || def.weightStart,
-          weightGoal: Number(raw.weightGoal) || def.weightGoal,
-          weights: Array.isArray(raw.weights) ? raw.weights : [],
-          proteinTarget: Number(raw.proteinTarget) || def.proteinTarget,
-          kcalTarget: Number(raw.kcalTarget) || def.kcalTarget,
+          ...def,
+          ...raw,
           schedule: { ...def.schedule, ...(raw.schedule || {}) },
-          items: mergedItems,
+          items: Array.isArray(raw.items) && raw.items.length > 0 ? raw.items : def.items,
+          weights: Array.isArray(raw.weights) ? raw.weights : [],
           logs: raw.logs && typeof raw.logs === 'object' ? raw.logs : {},
         };
       }
@@ -1224,7 +1184,7 @@
         }
       }
 
-      function saveState(skipCloud) {
+      function saveState() {
         if (IS_READONLY) return;
         state.updatedAt = Date.now();
         try {
@@ -1232,68 +1192,142 @@
         } catch (err) {
           console.error('saveState error:', err);
         }
-        if (!skipCloud) {
-          scheduleCloudPush();
-        }
+        scheduleCloudPush();
       }
 
-      // =========================================================================
-      // 4. FIREBASE AUTHENTICATION & AUTHENTICATED CLOUD SYNC
-      // =========================================================================
+      const timers = {
+        pre_onak: { defaultSec: 30 * 60, remainingSec: 30 * 60, running: false, intervalId: null },
+        pre_cytotar: { defaultSec: 10 * 60, remainingSec: 10 * 60, running: false, intervalId: null },
+      };
+
       function renderAuthGate() {
         const overlay = document.getElementById('authGateOverlay');
         const card = document.getElementById('authGateCard');
         if (!overlay || !card) return;
-
         if (isAuthorizedUser(currentAuthUser)) {
           overlay.classList.add('hidden');
           return;
         }
-
         overlay.classList.remove('hidden');
-        const sdkLoaded = typeof window.firebase !== 'undefined' && Boolean(window.firebase.auth);
-        const canSignIn = sdkLoaded && !isUnsupportedAuthEnv;
-
-        if (!authCheckDone && sdkLoaded) {
-          card.innerHTML = `
-            <div class="brand-icon" style="width:52px; height:52px; border-radius:16px; margin:0 auto;">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-            </div>
-            <div>
-              <h2 class="brand-title" style="font-size:18px;">Daily Care Hub</h2>
-              <p class="text-xs muted" style="margin:6px 0 0;">⏳ Checking your Google session...</p>
-            </div>
-          `;
-          return;
-        }
-
-        const envNotice = isUnsupportedAuthEnv
-          ? 'Google Sign-In requires a standard https:// page (such as your GitHub Pages link) with storage enabled.'
-          : sdkLoaded
-          ? 'Restricted to authorized accounts only.'
-          : '⚠️ Internet connection required to sign in.';
-
+        const sdkOk = typeof window.firebase !== 'undefined' && Boolean(window.firebase.auth);
         card.innerHTML = `
-          <div class="brand-icon" style="width:52px; height:52px; border-radius:16px; margin:0 auto;">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          <div class="brand-icon" style="width:48px; height:48px; border-radius:16px; margin:0 auto;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6L9 17l-5-5"/>
+            </svg>
           </div>
           <div>
             <h2 class="brand-title" style="font-size:19px;">Daily Care Hub</h2>
-            <p class="text-xs muted" style="margin:4px 0 0;">
-              ${URL_FORCE_READONLY ? 'Sign in with Google to view live progress (Read-Only).' : 'Private tracker — Google Sign-In required.'}
-            </p>
+            <p class="text-xs muted" style="margin:6px 0 0;">Sign in with your authorized Google account to access the app.</p>
           </div>
-          ${authErrorMsg ? `
-            <div style="background:var(--danger-bg); border:1px solid var(--danger-border); color:var(--danger-text); border-radius:12px; padding:10px 12px; font-size:12px; font-weight:600; text-align:left;">
-              ${escapeHtml(authErrorMsg)}
-            </div>
-          ` : ''}
-          <button type="button" class="btn btn-primary btn-full" style="padding:12px 14px; font-size:13.5px;" data-action="google-signin" ${!canSignIn ? 'disabled' : ''}>
+          ${authErrorMsg ? `<div class="badge badge-danger" style="white-space:normal; text-align:left; padding:10px 12px; border-radius:12px;">${escapeHtml(authErrorMsg)}</div>` : ''}
+          <button type="button" class="btn btn-primary btn-full" data-action="google-signin" ${!sdkOk || isUnsupportedAuthEnv ? 'disabled' : ''}>
             🔑 Sign in with Google
           </button>
-          <p class="text-xs muted" style="margin:0;">
-            ${escapeHtml(envNotice)}
-          </p>
+          <p class="text-xs muted" style="margin:0;">${!authCheckDone && sdkOk ? 'Checking session...' : 'Owner & authorized viewer only.'}</p>
+        `;
+      }
+
+      let state = loadState();
+      let activeTab = 'home';
+      let activeDrawerTab = 'schedule';
+      let selectedDateStr = toLocalDateStr(new Date());
+      let skinFilter = 'ALL';
+      let finishMode = false;
+      let pendingFinishId = null;
+      let archiveExpanded = false;
+      let calendarDate = new Date();
+      let celebratedDates = new Set();
+      let couplesState = null;
+
+      async function pullCouplesState() {
+        const dbUrl = getActiveDbUrl();
+        if (!dbUrl || !isAuthorizedUser(currentAuthUser)) return;
+        try {
+          const token = await getAuthIdToken();
+          const res = await fetch(`${dbUrl}/couplesCareHub.json${token ? '?auth=' + encodeURIComponent(token) : ''}`, { cache: 'no-store' });
+          if (res.ok) {
+            const remote = await res.json();
+            if (remote && typeof remote === 'object') {
+              couplesState = remote;
+              if (activeTab === 'partner') renderPartnerView();
+            }
+          }
+        } catch (err) {
+          console.error('pullCouplesState error:', err);
+        }
+      }
+
+      async function pushCouplesState() {
+        if (!couplesState || !isAuthorizedUser(currentAuthUser)) return;
+        const dbUrl = getActiveDbUrl();
+        if (!dbUrl) return;
+        try {
+          const token = await getAuthIdToken();
+          await fetch(`${dbUrl}/couplesCareHub.json${token ? '?auth=' + encodeURIComponent(token) : ''}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(couplesState),
+          });
+        } catch (err) {
+          console.error('pushCouplesState error:', err);
+        }
+      }
+
+      function renderPartnerView() {
+        const el = document.getElementById('view-partner');
+        if (!el) return;
+        const log = (couplesState && couplesState.logs && couplesState.logs[selectedDateStr]) || { checks: {}, partnerSkincareDone: false, partnerPoints: 0, sakshamSleepHrs: '' };
+        const checks = log.checks || {};
+        const herSkinDone = ['skin_cleanser', 'skin_niacinamide', 'skin_moisturizer'].filter((id) => checks[id]).length;
+        const herSkinComplete = herSkinDone === 3;
+        const myStats = getDayStats(selectedDateStr);
+        const mySkinComplete = myStats.skinTotal > 0 && myStats.skinDone === myStats.skinTotal;
+        const locked = selectedDateStr < toLocalDateStr(new Date());
+        const canEditMe = isOwnerUser(currentAuthUser) && !locked;
+
+        const winnerText = herSkinComplete && mySkinComplete
+          ? "🤝 It's a Tie! Both finished Skincare!"
+          : herSkinComplete
+          ? "👑 Amirtha wins today's Skincare Battle!"
+          : mySkinComplete
+          ? "👑 Saksham wins today's Skincare Battle!"
+          : '⏳ Waiting for a Skincare winner today...';
+
+        el.innerHTML = `
+          ${renderDateNavHtml()}
+          <div class="card stack" style="gap:8px; background:var(--accent-indigo-bg); border-color:var(--accent-indigo-border);">
+            <div class="row-between">
+              <span class="bold text-xs" style="color:var(--accent-indigo-text); text-transform:uppercase;">Daily Skincare Winner</span>
+              ${locked ? `<span class="badge badge-amber">🔒 Locked after 12 AM</span>` : ''}
+            </div>
+            <div class="bold" style="font-size:15px;">${escapeHtml(winnerText)}</div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card stack" style="text-align:center; gap:4px;">
+              <div style="font-size:22px;">🌸</div>
+              <div class="bold text-sm">Amirtha</div>
+              <div class="text-xs muted">Skincare: ${herSkinDone}/3 ${herSkinComplete ? '✅' : ''}</div>
+              <div class="text-xs muted">Chores: ${['chore_kitchen', 'chore_dinner', 'chore_bathroom', 'chore_home', 'chore_gardening'].filter((id) => checks[id]).length} done</div>
+            </div>
+            <div class="card stack" style="text-align:center; gap:4px;">
+              <div style="font-size:22px;">💪</div>
+              <div class="bold text-sm">Saksham</div>
+              <div class="text-xs muted">Skincare: ${myStats.skinDone}/${myStats.skinTotal} ${mySkinComplete ? '✅' : ''}</div>
+              <div class="text-xs muted">Sleep: ${log.sakshamSleepHrs || '—'} hrs</div>
+            </div>
+          </div>
+
+          <div class="card stack" style="gap:8px;">
+            <div class="bold text-sm">😴 Sleep Tracker (Amazfit Active 2)</div>
+            <div class="row">
+              <input id="hubSleepInput" class="input flex-1" type="number" step="0.1" min="0" max="16" value="${escapeHtml(log.sakshamSleepHrs || '')}" placeholder="Hours e.g. 7.5" ${!canEditMe ? 'disabled' : ''} />
+              <button type="button" class="btn btn-primary" data-action="save-hub-sleep" ${!canEditMe ? 'disabled' : ''}>Save</button>
+            </div>
+            <p class="text-xs muted" style="margin:0;">7+ hours earns +20 pts. Locks automatically at 12:00 AM.</p>
+          </div>
+          <button type="button" class="btn btn-soft btn-full" data-action="refresh-partner">🔄 Refresh Partner Data</button>
         `;
       }
 
@@ -1389,9 +1423,11 @@
                     scheduleCloudPush();
                   }
                 });
+                pullCouplesState();
                 if (IS_READONLY) {
                   roRefreshInterval = setInterval(() => {
                     pullStateFromCloud(true);
+                    pullCouplesState();
                   }, 20000);
                 }
               }
@@ -1904,10 +1940,10 @@
         const roProgBtn = document.getElementById('roProgressNavBtn');
         const navInner = document.getElementById('bottomNavInner');
 
-        roBanner.classList.toggle('hidden', !IS_READONLY || !isAuthorizedUser(currentAuthUser));
-        settingsBtn.classList.toggle('hidden', IS_READONLY);
-        roProgBtn.classList.toggle('hidden', !IS_READONLY);
-        navInner.classList.toggle('cols-5', IS_READONLY);
+        if (roBanner) roBanner.classList.toggle('hidden', !IS_READONLY || !isAuthorizedUser(currentAuthUser));
+        if (settingsBtn) settingsBtn.classList.toggle('hidden', IS_READONLY);
+        if (roProgBtn) roProgBtn.classList.toggle('hidden', !IS_READONLY);
+        if (navInner) navInner.classList.toggle('cols-5', IS_READONLY);
 
         if (IS_READONLY) {
           document.getElementById('roLastUpdated').textContent = lastSyncTimeStr ? `· Updated ${lastSyncTimeStr}` : '';
@@ -2642,7 +2678,7 @@
       function switchTab(tab) {
         if (tab === 'progress' && !IS_READONLY) tab = 'home';
         activeTab = tab;
-        ['home', 'skin', 'mouth', 'food', 'progress'].forEach((t) => {
+        ['home', 'skin', 'mouth', 'food', 'partner', 'progress'].forEach((t) => {
           document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
         });
         document.querySelectorAll('[data-action="switch-tab"]').forEach((btn) => {
@@ -2659,6 +2695,7 @@
         else if (activeTab === 'skin') renderSkinView();
         else if (activeTab === 'mouth') renderMouthView();
         else if (activeTab === 'food') renderFoodView();
+        else if (activeTab === 'partner') renderPartnerView();
         else if (activeTab === 'progress') renderProgressTab();
       }
 
@@ -2738,10 +2775,21 @@
           pullStateFromCloud(false);
           return;
         }
-        if (action === 'toggle-dark') {
-          state.darkMode = !state.darkMode;
-          if (!IS_READONLY) saveState();
-          applyDarkMode();
+        if (action === 'refresh-partner') {
+          pullCouplesState();
+          showToast('🔄 Refreshed partner data!');
+          return;
+        }
+        if (action === 'save-hub-sleep') {
+          if (!isOwnerUser(currentAuthUser) || selectedDateStr < toLocalDateStr(new Date())) return;
+          const hrs = parseFloat(document.getElementById('hubSleepInput')?.value || '0');
+          if (!couplesState) couplesState = { logs: {} };
+          if (!couplesState.logs) couplesState.logs = {};
+          if (!couplesState.logs[selectedDateStr]) couplesState.logs[selectedDateStr] = { checks: {} };
+          couplesState.logs[selectedDateStr].sakshamSleepHrs = hrs > 0 ? Math.min(16, hrs) : '';
+          pushCouplesState();
+          renderPartnerView();
+          showToast(hrs >= 7 ? `😴 ${hrs}h logged! +20 pts!` : `😴 ${hrs}h sleep logged.`);
           return;
         }
         if (action === 'switch-tab') {
