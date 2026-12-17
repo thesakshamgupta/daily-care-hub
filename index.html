@@ -2263,12 +2263,41 @@
         if (action === 'google-signout') { signOutGoogle(); return; }
         if (action === 'toggle-profile-header') {
           activeProfileView = activeProfileView === 'her' ? 'him' : 'her';
-          renderHeader();
-          renderHomeView();
-          showToast(activeProfileView === 'her' ? '👩 Switched to Amirtha' : '👨 Switched to Saksham');
+          if (activeProfileView === 'her') {
+            viewingPartnerDetail = true;
+            activeTab = 'partner';
+          } else {
+            viewingPartnerDetail = false;
+            activeTab = 'home';
+          }
+          ['home', 'skin', 'mouth', 'food', 'partner'].forEach((t) => {
+            document.getElementById(`view-${t}`)?.classList.toggle('hidden', t !== activeTab);
+          });
+          document.querySelectorAll('[data-action="switch-tab"].nav-item').forEach((btn) => {
+            btn.classList.toggle('active', btn.getAttribute('data-tab') === activeTab);
+          });
+          renderAll();
+          showToast(activeProfileView === 'her' ? '👩 Amirtha Tasks & Battle' : '👨 Saksham (Edit All)');
           return;
         }
-        if (action === 'switch-profile') { activeProfileView = target.getAttribute('data-profile') === 'her' ? 'her' : 'him'; renderHeader(); renderHomeView(); return; }
+        if (action === 'switch-profile') {
+          activeProfileView = target.getAttribute('data-profile') === 'her' ? 'her' : 'him';
+          if (activeProfileView === 'her') {
+            viewingPartnerDetail = true;
+            activeTab = 'partner';
+          } else {
+            viewingPartnerDetail = false;
+            activeTab = 'home';
+          }
+          ['home', 'skin', 'mouth', 'food', 'partner'].forEach((t) => {
+            document.getElementById(`view-${t}`)?.classList.toggle('hidden', t !== activeTab);
+          });
+          document.querySelectorAll('[data-action="switch-tab"].nav-item').forEach((btn) => {
+            btn.classList.toggle('active', btn.getAttribute('data-tab') === activeTab);
+          });
+          renderAll();
+          return;
+        }
         if (action === 'close-surprise') { document.getElementById('surpriseModal')?.classList.add('hidden'); return; }
         if (action === 'ro-refresh') { pullStateFromCloud(false); pullCouplesState(); return; }
         if (action === 'refresh-partner') { pullCouplesState(); showToast('🔄 Refreshed!'); return; }
