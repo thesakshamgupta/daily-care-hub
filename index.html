@@ -2092,14 +2092,6 @@
             </button>
           </div>
 
-          <div class="card stack" style="gap:8px;">
-            <div class="bold text-sm">😴 Saksham's Sleep (Amazfit Active 2)</div>
-            <div class="row">
-              <input id="hubSleepInput" class="input flex-1" type="number" step="0.1" min="0" max="16" value="${escapeHtml(log.sakshamSleepHrs || '')}" placeholder="Hours e.g. 7.5" ${!canEditMe ? 'disabled' : ''} />
-              <button type="button" class="btn btn-primary" data-action="save-hub-sleep" ${!canEditMe ? 'disabled' : ''}>Save</button>
-            </div>
-          </div>
-
           <div class="card card-tight">
             <div class="card-header">
               <div>
