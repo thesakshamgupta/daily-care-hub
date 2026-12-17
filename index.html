@@ -315,6 +315,49 @@
     .pills-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .pills-scroll::-webkit-scrollbar { display: none; }
 
+    .profile-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .profile-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: all 0.18s ease;
+    }
+    .profile-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .profile-btn.active-her {
+      background: #FFF1F5;
+      color: #BE185D;
+      border-color: #FBCFE8;
+    }
+    html.dark .profile-btn.active-her {
+      background: #3B1224;
+      color: #F9A8D4;
+      border-color: #831843;
+    }
+    .profile-btn.active-him {
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
     .pill-btn {
       padding: 6px 12px;
       border-radius: 999px;
@@ -932,14 +975,21 @@
       function normalizeState(raw) {
         const def = getDefaultState();
         if (!raw || typeof raw !== 'object') return def;
-        // Deduplicate items by id if legacy data had duplicates
+        const defaultMap = new Map(def.items.map((d) => [d.id, d]));
+        // Deduplicate items by id and preserve waitNote/officeTip from defaults
         const rawItems = Array.isArray(raw.items) && raw.items.length > 0 ? raw.items : def.items;
         const seen = new Set();
         const items = [];
         for (const it of rawItems) {
           if (it && it.id && !seen.has(it.id)) {
             seen.add(it.id);
-            items.push(it);
+            const fallback = defaultMap.get(it.id);
+            items.push({
+              ...(fallback || {}),
+              ...it,
+              waitNote: it.waitNote || (fallback ? fallback.waitNote : ''),
+              officeTip: it.officeTip || (fallback ? fallback.officeTip : ''),
+            });
           }
         }
         return {
@@ -986,8 +1036,8 @@
       let celebratedDates = new Set();
       let couplesState = null;
       let viewingPartnerDetail = false;
-
-      // =========================================================================
+      // 'her' = Amirtha's Home, 'him' = Saksham's Home
+      let activeProfileView = 'him';
       // 3. SURPRISES & MOTIVATION
       // =========================================================================
       const SURPRISE_KEY = 'dch_unlocked_surprises_v1';
@@ -1109,6 +1159,7 @@
               authErrorMsg = '';
               currentAuthUser = user;
               IS_READONLY = URL_FORCE_READONLY || isViewerUser(user);
+              activeProfileView = isViewerUser(user) ? 'her' : 'him';
               if (IS_READONLY) document.getElementById('settingsDrawer').classList.add('hidden');
               pullStateFromCloud(true);
               pullCouplesState();
@@ -1449,24 +1500,49 @@
         `;
       }
 
+      function renderProfileSwitcherHtml() {
+        const isHer = activeProfileView === 'her';
+        return `
+          <div class="profile-switcher" role="tablist" aria-label="Switch Profile View">
+            <button type="button" class="profile-btn ${isHer ? 'active active-her' : ''}" data-action="switch-profile" data-profile="her" aria-selected="${isHer}">
+              <span style="font-size:15px;">👩</span><span>Amirtha</span>
+            </button>
+            <button type="button" class="profile-btn ${!isHer ? 'active active-him' : ''}" data-action="switch-profile" data-profile="him" aria-selected="${!isHer}">
+              <span style="font-size:15px;">👨</span><span>Saksham</span>
+            </button>
+          </div>
+        `;
+      }
+
       function renderDayHighlightsHtml(dateStr) {
         const dayIdx = fromLocalDateStr(dateStr).getDay();
-        const s = state.schedule || {};
-        const pills = [];
-        if (Array.isArray(s.cytotarDays) && s.cytotarDays.includes(dayIdx)) pills.push(`<span class="badge badge-teal">🧴 Cytotar + Hair Mask</span>`);
-        if (Array.isArray(s.beclosureDays) && s.beclosureDays.includes(dayIdx)) pills.push(`<span class="badge badge-teal">💧 Beclosure-C PM</span>`);
-        if (Array.isArray(s.calcirolDays) && s.calcirolDays.includes(dayIdx)) pills.push(`<span class="badge badge-indigo">💊 Weekly Vit D3</span>`);
-        if (Array.isArray(s.retinalDays) && s.retinalDays.includes(dayIdx)) pills.push(`<span class="badge badge-home">👁️ Retinal Eye PM</span>`);
-        if (pills.length === 0) pills.push(`<span class="badge">🌿 Core Daily Routine</span>`);
-        return `<div class="row wrap" style="gap:6px;">${pills.join('')}</div>`;
+        const office = isOfficeDay(dateStr);
+        const badges = [
+          office
+            ? `<span class="badge badge-office">🏢 Office Day</span>`
+            : `<span class="badge badge-home">🏠 Home / WFH</span>`,
+        ];
+        if ((state.schedule.cytotarDays || []).includes(dayIdx)) {
+          badges.push(`<span class="badge badge-amber">🧴 Cytotar Wash</span>`);
+        }
+        if ((state.schedule.beclosureDays || []).includes(dayIdx)) {
+          badges.push(`<span class="badge badge-teal">💧 Beclosure-C PM</span>`);
+        }
+        if ((state.schedule.calcirolDays || []).includes(dayIdx)) {
+          badges.push(`<span class="badge badge-indigo">💊 Calcirol D3</span>`);
+        }
+        if ((state.schedule.retinalDays || []).includes(dayIdx)) {
+          badges.push(`<span class="badge badge-amber">👁️ Retinal Eye</span>`);
+        }
+        return `<div class="row wrap" style="gap:6px;">${badges.join('')}</div>`;
       }
 
       function renderHomeView() {
-        if (isViewerUser(currentAuthUser)) {
-          const log = (couplesState && couplesState.logs && couplesState.logs[selectedDateStr]) || { checks: {}, amirthaSteps: '', amirthaWeight: '' };
+        if (activeProfileView === 'her') {
+          const log = (couplesState && couplesState.logs && couplesState.logs[selectedDateStr]) || { checks: {}, amirthaSteps: '', amirthaWeightKg: '' };
           const checks = log.checks || {};
-          const herIds = ['am_cleanser', 'am_niacinamide', 'am_moisturizer', 'am_spf', 'pm_cleanser', 'pm_niacinamide', 'pm_moisturizer', 'chore_kitchen', 'chore_dinner', 'chore_bathroom', 'chore_home', 'chore_gardening'];
-          const herSkinDone = ['am_cleanser', 'am_niacinamide', 'am_moisturizer', 'am_spf', 'pm_cleanser', 'pm_niacinamide', 'pm_moisturizer'].filter((id) => checks[id]).length;
+          const herIds = ['am_cleanser', 'am_niacinamide', 'am_moisturizer', 'am_sunscreen', 'pm_cleanser', 'pm_niacinamide', 'pm_moisturizer', 'chore_kitchen', 'chore_dinner', 'chore_bathroom', 'chore_home', 'chore_gardening'];
+          const herSkinDone = ['am_cleanser', 'am_niacinamide', 'am_moisturizer', 'am_sunscreen', 'pm_cleanser', 'pm_niacinamide', 'pm_moisturizer'].filter((id) => checks[id]).length;
           const herChoresDone = ['chore_kitchen', 'chore_dinner', 'chore_bathroom', 'chore_home', 'chore_gardening'].filter((id) => checks[id]).length;
           const done = herIds.filter((id) => checks[id]).length;
           const total = herIds.length;
@@ -1474,16 +1550,17 @@
           const circ = 2 * Math.PI * 36;
           const offset = circ - (pct / 100) * circ;
           const steps = Number(log.amirthaSteps) || 0;
-          const weight = log.amirthaWeight || '—';
+          const weight = log.amirthaWeightKg || '—';
 
           document.getElementById('view-home').innerHTML = `
+            ${renderProfileSwitcherHtml()}
             ${renderDateNavHtml()}
             <div class="card stack">
               <div class="row" style="gap:14px;">
                 <div class="ring-wrap">
                   <svg viewBox="0 0 88 88">
                     <circle class="ring-bg" cx="44" cy="44" r="36"></circle>
-                    <circle class="ring-fg" cx="44" cy="44" r="36" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"></circle>
+                    <circle class="ring-fg" cx="44" cy="44" r="36" stroke="#DB2777" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"></circle>
                   </svg>
                   <div class="ring-center">
                     <span class="ring-pct">${pct}%</span>
@@ -1540,6 +1617,7 @@
         const msg = getPositiveMotivation(stats, streaks, office);
 
         document.getElementById('view-home').innerHTML = `
+          ${renderProfileSwitcherHtml()}
           ${renderDateNavHtml()}
           <div class="card stack">
             <div class="row" style="gap:14px;">
@@ -2144,6 +2222,7 @@
 
         if (action === 'google-signin') { signInWithGoogle(); return; }
         if (action === 'google-signout') { signOutGoogle(); return; }
+        if (action === 'switch-profile') { activeProfileView = target.getAttribute('data-profile') === 'her' ? 'her' : 'him'; renderHomeView(); return; }
         if (action === 'close-surprise') { document.getElementById('surpriseModal')?.classList.add('hidden'); return; }
         if (action === 'ro-refresh') { pullStateFromCloud(false); pullCouplesState(); return; }
         if (action === 'refresh-partner') { pullCouplesState(); showToast('🔄 Refreshed!'); return; }
