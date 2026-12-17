@@ -1492,675 +1492,80 @@
         }
 
         document.getElementById('readonlyBanner')?.classList.toggle('hidden', !IS_READONLY || !isAuthorizedUser(currentAuthUser));
-        document.getElementById('openSettingsBtn')?.classList.toggle('hidden', IS_READONLY);
+        document.getElementById('openSettingsBtn')?.classList.toggle('hidden', !isAuthorizedUser(currentAuthUser));
         if (IS_READONLY) {
           document.getElementById('roLastUpdated').textContent = lastSyncTimeStr ? `· Updated ${lastSyncTimeStr}` : '';
         }
-
-        const isHer = activeProfileView === 'her';
-        const showFoodTab = !isHer && Boolean(state.schedule.showFood);
-        const navInner = document.getElementById('bottomNavInner');
-        if (navInner) {
-          const sleepNav = navInner.querySelector('[data-tab="mouth"]');
-          const foodNav = navInner.querySelector('[data-tab="food"]');
-          const skinNavLabel = navInner.querySelector('[data-tab="skin"] span:last-child');
-          if (sleepNav) {
-            sleepNav.classList.toggle('hidden', isHer);
-            sleepNav.style.display = isHer ? 'none' : '';
-          }
-          if (foodNav) {
-            foodNav.classList.toggle('hidden', !showFoodTab);
-            foodNav.style.display = showFoodTab ? '' : 'none';
-          }
-          if (skinNavLabel) skinNavLabel.textContent = isHer ? 'Tasks' : 'Skin';
+// ... existing code ... -->
+      function ensureCouplesSchedule() {
+        if (!couplesState) couplesState = { logs: {} };
+        if (!couplesState.schedule) {
+          couplesState.schedule = {
+            officeDays: [1, 2, 4],
+            bathroomDays: [3],
+            gardeningLastDone: addDays(toLocalDateStr(new Date()), -10),
+            gardeningIntervalDays: 10,
+          };
         }
-
-        const pill = document.getElementById('syncStatusPill');
-        if (!getActiveDbUrl()) { pill.classList.add('hidden'); return; }
-        pill.classList.remove('hidden');
-        if (syncStatus === 'syncing') { pill.textContent = '⏳ Syncing'; pill.className = 'badge badge-amber'; }
-        else if (syncStatus === 'synced') { pill.textContent = '☁️ Synced'; pill.className = 'badge badge-teal'; }
-        else if (syncStatus === 'error') { pill.textContent = '⚠️ Sync Err'; pill.className = 'badge badge-danger'; }
-        else { pill.textContent = '☁️ Ready'; pill.className = 'badge'; }
-      }
-
-      function renderDateNavHtml() {
-        const info = formatDisplayDate(selectedDateStr);
-        return `
-          <div class="card row-between" style="padding:10px 12px;">
-            <button type="button" class="icon-btn" data-action="prev-day" aria-label="Previous Day">‹</button>
-            <div style="text-align:center;">
-              <div class="row" style="justify-content:center; gap:6px;">
-                <span class="bold" style="font-size:15px;">${escapeHtml(info.title)}</span>
-                ${!info.isToday ? `<button type="button" class="btn btn-sm btn-soft" data-action="jump-today">Today</button>` : ''}
-              </div>
-              <div class="text-xs muted">${escapeHtml(info.sub)}</div>
-            </div>
-            <button type="button" class="icon-btn" data-action="next-day" aria-label="Next Day">›</button>
-          </div>
-        `;
-      }
-
-      function renderProfileSwitcherHtml() {
-        const isHer = activeProfileView === 'her';
-        return `
-          <div class="profile-switcher" role="tablist" aria-label="Switch Profile View">
-            <button type="button" class="profile-btn ${isHer ? 'active active-her' : ''}" data-action="switch-profile" data-profile="her" aria-selected="${isHer}">
-              <span style="font-size:15px;">👩</span><span>Amirtha</span>
-            </button>
-            <button type="button" class="profile-btn ${!isHer ? 'active active-him' : ''}" data-action="switch-profile" data-profile="him" aria-selected="${!isHer}">
-              <span style="font-size:15px;">👨</span><span>Saksham</span>
-            </button>
-          </div>
-        `;
-      }
-
-      function renderDayHighlightsHtml(dateStr) {
-        const dayIdx = fromLocalDateStr(dateStr).getDay();
-        const office = isOfficeDay(dateStr);
-        const badges = [
-          office
-            ? `<span class="badge badge-office">🏢 Office Day</span>`
-            : `<span class="badge badge-home">🏠 Home / WFH</span>`,
-        ];
-        if ((state.schedule.cytotarDays || []).includes(dayIdx)) {
-          badges.push(`<span class="badge badge-amber">🧴 Cytotar Wash</span>`);
-        }
-        if ((state.schedule.beclosureDays || []).includes(dayIdx)) {
-          badges.push(`<span class="badge badge-teal">💧 Beclosure-C PM</span>`);
-        }
-        if ((state.schedule.calcirolDays || []).includes(dayIdx)) {
-          badges.push(`<span class="badge badge-indigo">💊 Calcirol D3</span>`);
-        }
-        if ((state.schedule.retinalDays || []).includes(dayIdx)) {
-          badges.push(`<span class="badge badge-amber">👁️ Retinal Eye</span>`);
-        }
-        return `<div class="row wrap" style="gap:6px;">${badges.join('')}</div>`;
-      }
-
-      function renderHomeView() {
-        if (activeProfileView === 'her') {
-          const log = (couplesState && couplesState.logs && couplesState.logs[selectedDateStr]) || { checks: {}, amirthaSteps: '', amirthaWeightKg: '' };
-          const checks = log.checks || {};
-          const herIds = ['am_cleanser', 'am_niacinamide', 'am_moisturizer', 'am_sunscreen', 'pm_cleanser', 'pm_niacinamide', 'pm_moisturizer', 'chore_kitchen', 'chore_dinner', 'chore_bathroom', 'chore_home', 'chore_gardening'];
-          const herSkinDone = ['am_cleanser', 'am_niacinamide', 'am_moisturizer', 'am_sunscreen', 'pm_cleanser', 'pm_niacinamide', 'pm_moisturizer'].filter((id) => checks[id]).length;
-          const herChoresDone = ['chore_kitchen', 'chore_dinner', 'chore_bathroom', 'chore_home', 'chore_gardening'].filter((id) => checks[id]).length;
-          const done = herIds.filter((id) => checks[id]).length;
-          const total = herIds.length;
-          const pct = Math.round((done / total) * 100);
-          const circ = 2 * Math.PI * 36;
-          const offset = circ - (pct / 100) * circ;
-          const steps = Number(log.amirthaSteps) || 0;
-          const weight = log.amirthaWeightKg || '—';
-
-          document.getElementById('view-home').innerHTML = `
-            ${renderDateNavHtml()}
-            <div class="card stack">
-              <div class="row" style="gap:14px;">
-                <div class="ring-wrap">
-                  <svg viewBox="0 0 88 88">
-                    <circle class="ring-bg" cx="44" cy="44" r="36"></circle>
-                    <circle class="ring-fg" cx="44" cy="44" r="36" stroke="#DB2777" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"></circle>
-                  </svg>
-                  <div class="ring-center">
-                    <span class="ring-pct">${pct}%</span>
-                    <span class="ring-cnt">${done}/${total}</span>
-                  </div>
-                </div>
-                <div class="flex-1 stack" style="gap:6px;">
-                  <p class="bold text-sm" style="margin:0;">${pct >= 100 ? 'Amazing job today, Amirtha! 🎉' : "Hi Amirtha! Here's your daily glow-up hub. 🌸"}</p>
-                  <div class="row wrap" style="gap:6px;">
-                    <span class="badge badge-home">🧴 Skin: ${herSkinDone}/7</span>
-                    <span class="badge badge-amber">🧹 Chores: ${herChoresDone}/5</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="module-card row-between" data-action="open-my-tasks">
-              <div>
-                <div class="bold text-sm">🌸 My Daily Checklist</div>
-                <div class="text-xs muted">AM (with SPF) · PM · Home Chores</div>
-              </div>
-              <span class="badge badge-home">${done} / ${total}</span>
-            </div>
-
-            <div class="grid-2">
-              <div class="card" style="text-align:center; padding:12px;">
-                <div class="text-xs muted">Today's Steps</div>
-                <div class="bold" style="font-size:18px; color:var(--primary);">${steps > 0 ? steps.toLocaleString() : '—'}</div>
-              </div>
-              <div class="card" style="text-align:center; padding:12px;">
-                <div class="text-xs muted">Weekly Weight</div>
-                <div class="bold" style="font-size:18px;">${weight !== '—' ? weight + ' kg' : '—'}</div>
-              </div>
-            </div>
-
-            <div class="module-card row-between" data-action="switch-tab" data-tab="partner">
-              <div>
-                <div class="bold text-sm">🏆 Couple's Battle</div>
-                <div class="text-xs muted">Check Saksham's progress & scores</div>
-              </div>
-              <span class="badge badge-teal">Open →</span>
-            </div>
-          `;
-          return;
-        }
-
-        const stats = getDayStats(selectedDateStr);
-        const streaks = getStreakStats();
-        const office = isOfficeDay(selectedDateStr);
-        const latestW = getLatestWeight();
-        const wPct = getWeightProgressPct();
-        const circ = 2 * Math.PI * 36;
-        const offset = circ - (stats.pct / 100) * circ;
-        const msg = getPositiveMotivation(stats, streaks, office);
-
-        document.getElementById('view-home').innerHTML = `
-          ${renderDateNavHtml()}
-          <div class="card stack">
-            <div class="row" style="gap:14px;">
-              <div class="ring-wrap">
-                <svg viewBox="0 0 88 88">
-                  <circle class="ring-bg" cx="44" cy="44" r="36"></circle>
-                  <circle class="ring-fg" cx="44" cy="44" r="36" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"></circle>
-                </svg>
-                <div class="ring-center">
-                  <span class="ring-pct">${stats.pct}%</span>
-                  <span class="ring-cnt">${stats.done}/${stats.total}</span>
-                </div>
-              </div>
-              <div class="flex-1 stack" style="gap:7px;">
-                <p class="bold text-sm" style="margin:0;">${escapeHtml(msg)}</p>
-                <div class="row wrap" style="gap:6px;">
-                  <span class="badge badge-amber">🔥 ${streaks.current}d Streak</span>
-                  <span class="badge">🏆 Best ${streaks.best}d</span>
-                </div>
-              </div>
-            </div>
-            <div style="padding-top:10px; border-top:1px solid var(--border);">${renderDayHighlightsHtml(selectedDateStr)}</div>
-            <button type="button" class="btn btn-soft btn-full" data-action="share-summary">📤 Share Today's Progress</button>
-          </div>
-
-          <div class="module-card row-between" data-action="switch-tab" data-tab="skin">
-            <div>
-              <div class="bold text-sm">🧴 Skin, Hair & Meds</div>
-              <div class="text-xs muted">AM/PM Skincare · Scalp · Wait times</div>
-            </div>
-            <span class="badge ${stats.skinDone === stats.skinTotal && stats.skinTotal > 0 ? 'badge-home' : ''}">${stats.skinDone} / ${stats.skinTotal}</span>
-          </div>
-
-          <div class="module-card row-between" data-action="switch-tab" data-tab="mouth">
-            <div>
-              <div class="bold text-sm">😴 Sleep Tracker & Trend</div>
-              <div class="text-xs muted">14-day chart · KPI cards · Motivation</div>
-            </div>
-            <span class="badge badge-indigo">View →</span>
-          </div>
-
-          <div class="module-card row-between" data-action="switch-tab" data-tab="partner">
-            <div>
-              <div class="bold text-sm">🏆 Couple's Battle</div>
-              <div class="text-xs muted">Leaderboard · Amirtha's checklist</div>
-            </div>
-            <span class="badge badge-teal">Open →</span>
-          </div>
-
-          <div class="card stack" style="gap:10px;">
-            <div class="row-between">
-              <div>
-                <h3 class="card-title">⚖️ Weight Progress</h3>
-                <p class="card-sub">Target: ${state.weightStart.toFixed(1)} → ${state.weightGoal.toFixed(1)} kg</p>
-              </div>
-              <span class="badge badge-home">${latestW.toFixed(1)} kg (${wPct}%)</span>
-            </div>
-            <div class="bar-track"><div class="bar-fill" style="width:${wPct}%;"></div></div>
-            ${!IS_READONLY ? `
-              <div class="row">
-                <input id="weightInput" class="input flex-1" type="number" step="0.1" min="40" max="150" placeholder="Enter weight (kg) e.g. 72.5" />
-                <button type="button" class="btn btn-primary" data-action="log-weight">Log</button>
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }
-
-      function renderSkinView() {
-        const el = document.getElementById('view-skin');
-        const items = getSkinItemsForDate(selectedDateStr);
-        const log = getLog(selectedDateStr, false);
-        const office = isOfficeDay(selectedDateStr);
-        const cats = ['ALL', 'SKIN', 'HAIR', 'MEDS', 'BODY'];
-        const sections = [
-          { id: 'morning', title: '☀️ Morning (AM)', sub: office ? 'Quick Office-day routine (AM Morr F hidden)' : 'Hydrate, protect & treat' },
-          { id: 'prebath', title: '🚿 Pre-Bath / Scalp Wash', sub: 'Scheduled wash days' },
-          { id: 'night', title: '🌙 Night (PM)', sub: 'Cleanse, target & repair' },
-        ];
-
-        const secHtml = sections.map((sec) => {
-          const list = items.filter((i) => i.section === sec.id && (skinFilter === 'ALL' || i.cat === skinFilter));
-          if (!list.length) return '';
-          const doneCnt = list.filter((i) => log.checks[i.id]).length;
-          return `
-            <div class="card card-tight">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">${sec.title}</div>
-                  <div class="card-sub">${doneCnt}/${list.length} done · ${sec.sub}</div>
-                </div>
-                ${!IS_READONLY ? `<button type="button" class="btn btn-sm btn-soft" data-action="mark-section" data-sec="${sec.id}">${doneCnt === list.length ? 'Undo' : 'Mark all'}</button>` : ''}
-              </div>
-              <div>
-                ${list.map((it) => {
-                  const done = Boolean(log.checks[it.id]);
-                  const timerHtml = it.timerKey ? `
-                    <div class="timer-box">
-                      <span class="timer-digits" id="timer-disp-${it.timerKey}">${formatMMSS(timers[it.timerKey].remainingSec)}</span>
-                      <button type="button" id="timer-btn-${it.timerKey}" class="btn btn-sm btn-primary" data-action="timer-toggle" data-timer="${it.timerKey}">${timers[it.timerKey].running ? 'Pause' : 'Start'}</button>
-                      <button type="button" class="btn btn-sm" data-action="timer-reset" data-timer="${it.timerKey}">Reset</button>
-                    </div>
-                  ` : '';
-                  return `
-                    <div class="task-row">
-                      <button type="button" class="check-box ${done ? 'checked' : ''} ${IS_READONLY ? 'readonly' : ''}" data-action="toggle-check" data-id="${it.id}">${done ? '✓' : ''}</button>
-                      <div class="flex-1">
-                        <div class="row-between">
-                          <span class="task-name ${done ? 'done' : ''}">${escapeHtml(it.name)}</span>
-                          <span class="badge" style="font-size:10px; padding:2px 6px;">${it.cat}</span>
-                        </div>
-                        <div class="task-sub">${escapeHtml(it.sub)}</div>
-                        ${it.waitNote ? `<div class="wait-pill">${escapeHtml(it.waitNote)}</div>` : ''}
-                        ${office && it.officeTip ? `<div class="office-tip">${escapeHtml(it.officeTip)}</div>` : ''}
-                        ${timerHtml}
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        el.innerHTML = `
-          ${renderDateNavHtml()}
-          <div class="pills-scroll">
-            ${cats.map((c) => `<button type="button" class="pill-btn ${skinFilter === c ? 'active' : ''}" data-action="skin-filter" data-cat="${c}">${c === 'ALL' ? 'All' : c}</button>`).join('')}
-          </div>
-          ${secHtml || `<div class="card text-xs muted" style="text-align:center;">No items match this filter for today.</div>`}
-        `;
-      }
-
-      function renderMouthView() {
-        const todayStr = toLocalDateStr(new Date());
-        const canEdit = isOwnerUser(currentAuthUser) && selectedDateStr >= todayStr;
-        const logs = (couplesState && couplesState.logs) || {};
-        const todaySleep = Number(logs[selectedDateStr]?.sakshamSleepHrs) || 0;
-
-        const last14 = [];
-        for (let i = 13; i >= 0; i--) {
-          const dStr = addDays(todayStr, -i);
-          last14.push({ date: dStr, label: DAY_SHORT[fromLocalDateStr(dStr).getDay()].slice(0, 1), hrs: Number(logs[dStr]?.sakshamSleepHrs) || 0 });
-        }
-        const loggedVals = last14.map((d) => d.hrs).filter((h) => h > 0);
-        const avg7Vals = last14.slice(-7).map((d) => d.hrs).filter((h) => h > 0);
-        const avg7 = avg7Vals.length ? (avg7Vals.reduce((a, b) => a + b, 0) / avg7Vals.length).toFixed(1) : '—';
-        const bestNight = loggedVals.length ? Math.max(...loggedVals).toFixed(1) : '—';
-        let goalStreak = 0;
-        for (let i = last14.length - 1; i >= 0; i--) { if (last14[i].hrs >= 7) goalStreak++; else break; }
-
-        const barsHtml = last14.map((d) => {
-          const pct = d.hrs > 0 ? Math.min(100, Math.round((d.hrs / 10) * 100)) : 4;
-          const color = d.hrs >= 7 ? 'var(--primary)' : d.hrs > 0 ? '#D97706' : 'var(--border)';
-          return `
-            <div style="display:flex; flex-direction:column; align-items:center; gap:4px; flex:1;">
-              <div style="height:82px; width:100%; display:flex; align-items:flex-end; justify-content:center;">
-                <div title="${d.date}: ${d.hrs || 0}h" style="width:72%; height:${pct}%; background:${color}; border-radius:6px 6px 2px 2px;"></div>
-              </div>
-              <span class="text-xs muted" style="font-size:10px;">${d.label}</span>
-            </div>
-          `;
-        }).join('');
-
-        const motTitle = goalStreak >= 7 ? `🔥 ${goalStreak}-Day Sleep Champion!` : todaySleep >= 7 ? '✨ Well-Rested & Glowing!' : '🌙 Recharge Mode';
-        const motBody = goalStreak >= 7
-          ? 'A full week of 7+ hour nights—your skin barrier, hair follicles, and focus are thriving.'
-          : todaySleep >= 7
-          ? '7+ hours logged! Great rest fuels better energy and earns +20 pts on the Battle leaderboard.'
-          : 'Every early night adds up. Aim for 7+ hours tonight to boost your mood and keep your streak glowing!';
-
-        document.getElementById('view-mouth').innerHTML = `
-          ${renderDateNavHtml()}
-          <div class="grid-2">
-            <div class="card" style="text-align:center;">
-              <div class="text-xs muted">Selected Night</div>
-              <div class="bold" style="font-size:20px; color:var(--primary);">${todaySleep > 0 ? todaySleep + 'h' : '—'}</div>
-            </div>
-            <div class="card" style="text-align:center;">
-              <div class="text-xs muted">7-Day Average</div>
-              <div class="bold" style="font-size:20px;">${avg7 !== '—' ? avg7 + 'h' : '—'}</div>
-            </div>
-            <div class="card" style="text-align:center;">
-              <div class="text-xs muted">Best Night (14d)</div>
-              <div class="bold" style="font-size:20px;">${bestNight !== '—' ? bestNight + 'h' : '—'}</div>
-            </div>
-            <div class="card" style="text-align:center;">
-              <div class="text-xs muted">7h+ Streak</div>
-              <div class="bold" style="font-size:20px;">🔥 ${goalStreak}d</div>
-            </div>
-          </div>
-
-          <div class="card stack" style="gap:10px;">
-            <div class="bold text-sm">😴 Log Sleep (Amazfit Active 2)</div>
-            <div class="row">
-              <input id="hubSleepInput" class="input flex-1" type="number" step="0.1" min="0" max="16" value="${todaySleep || ''}" placeholder="Hours e.g. 7.5" ${!canEdit ? 'disabled' : ''} />
-              <button type="button" class="btn btn-primary" data-action="save-hub-sleep" ${!canEdit ? 'disabled' : ''}>Save</button>
-            </div>
-          </div>
-
-          <div class="card stack" style="gap:10px;">
-            <div class="row-between">
-              <div class="bold text-sm">📊 14-Day Sleep Trend</div>
-              <div class="row" style="gap:8px; font-size:10px;">
-                <span class="muted">■ <span style="color:var(--primary);">≥7h</span></span>
-                <span class="muted">■ <span style="color:#D97706;">&lt;7h</span></span>
-              </div>
-            </div>
-            <div class="row" style="align-items:flex-end; gap:3px; padding-top:4px;">${barsHtml}</div>
-          </div>
-
-          <div class="card stack" style="gap:6px; background:var(--primary-soft); border-color:var(--primary);">
-            <div class="bold text-sm" style="color:var(--primary-text);">${escapeHtml(motTitle)}</div>
-            <div class="text-xs muted">${escapeHtml(motBody)}</div>
-          </div>
-        `;
-      }
-
-      function renderFoodView() {
-        const el = document.getElementById('view-food');
-        if (!el) return;
-        const showFood = isFoodActiveForDate(selectedDateStr);
-        if (!showFood) {
-          el.innerHTML = `
-            ${renderDateNavHtml()}
-            <div class="card stack" style="text-align:center; padding:24px 16px; gap:10px;">
-              <div class="bold text-sm">🍛 Food Tracking is Hidden</div>
-              <div class="text-xs muted">Turn it back on anytime inside <strong>Settings → Sched</strong>.</div>
-              ${!IS_READONLY ? `<button type="button" class="btn btn-primary" data-action="toggle-bool-sched" data-key="showFood" style="align-self:center;">Enable Food Tracker</button>` : ''}
-            </div>
-          `;
-          return;
-        }
-        const plan = getMealPlanForDate(selectedDateStr);
-        const log = getLog(selectedDateStr, false);
-        el.innerHTML = `
-          ${renderDateNavHtml()}
-          <div class="card card-tight">
-            <div class="card-header"><div class="card-title">Rotating Meal Plan</div></div>
-            <div>
-              ${plan.meals.map((m) => {
-                const done = Boolean(log.meals[m.id]);
-                return `
-                  <div class="task-row">
-                    <button type="button" class="check-box ${done ? 'checked' : ''} ${IS_READONLY ? 'readonly' : ''}" data-action="toggle-meal" data-meal="${m.id}">${done ? '✓' : ''}</button>
-                    <div class="flex-1">
-                      <div class="row-between">
-                        <span class="task-name ${done ? 'done' : ''}">${escapeHtml(m.slot)}: ${escapeHtml(m.name)}</span>
-                      </div>
-                      <div class="task-sub">${m.protein}g protein · ${m.kcal} kcal</div>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
-      }
-
-      function renderPartnerView() {
-        const el = document.getElementById('view-partner');
-        if (!el) return;
-        const log = (couplesState && couplesState.logs && couplesState.logs[selectedDateStr]) || { checks: {}, sakshamSleepHrs: '', amirthaSteps: '', amirthaWeightKg: '' };
-        const checks = log.checks || {};
-        const herAmItems = [
-          { id: 'am_cleanser', name: 'Gentle Cleanser (AM)', sub: 'Wash face with lukewarm water & pat dry' },
-          { id: 'am_niacinamide', name: 'Niacinamide Serum (AM)', sub: '2–3 drops for smooth texture & glow' },
-          { id: 'am_moisturizer', name: 'Moisturizer (AM)', sub: 'Seal in hydration for soft barrier' },
-          { id: 'am_sunscreen', name: 'Sunscreen SPF 50+ (AM)', sub: 'Two fingers over face & neck every morning' },
-        ];
-        const herPmItems = [
-          { id: 'pm_cleanser', name: 'Gentle Cleanser (PM)', sub: 'Clear sunscreen, dust & oil before bed' },
-          { id: 'pm_niacinamide', name: 'Niacinamide Serum (PM)', sub: '2–3 drops on clean skin' },
-          { id: 'pm_moisturizer', name: 'Moisturizer (PM)', sub: 'Lock in overnight moisture' },
-        ];
-        const herSkinItems = [...herAmItems, ...herPmItems];
-        const herChoreItems = [
-          { id: 'chore_kitchen', tag: 'DAILY', name: 'Kitchen Cleaning' },
-          { id: 'chore_dinner', tag: 'DAILY', name: 'Dinner Cooking' },
-          { id: 'chore_bathroom', tag: 'WED', name: 'Bathroom Cleaning' },
-          { id: 'chore_home', tag: 'ALT DAYS', name: 'Home Cleaning' },
-          { id: 'chore_gardening', tag: '10-DAY', name: 'Gardening & Plant Care' },
-        ];
-        const herSkinDone = herSkinItems.filter((i) => checks[i.id]).length;
-        const herSkinComplete = herSkinDone === herSkinItems.length;
-        const herChoresDone = herChoreItems.filter((i) => checks[i.id]).length;
-        const myStats = getDayStats(selectedDateStr);
-        const mySkinComplete = myStats.skinTotal > 0 && myStats.skinDone === myStats.skinTotal;
-        const locked = selectedDateStr < toLocalDateStr(new Date());
-        const isAmirtha = isViewerUser(currentAuthUser);
-        const isSaksham = isOwnerUser(currentAuthUser);
-        const canEditHer = isAmirtha && !locked;
-        const canEditMe = isSaksham && !locked;
-
-        // If Amirtha clicks her own card OR Saksham clicks Amirtha's card, show detailed checklist
-        // Amirtha can toggle her own checkboxes; Saksham views them read-only!
-        if (viewingPartnerDetail) {
-          const totalItems = herSkinItems.length + herChoreItems.length;
-          const totalDone = herSkinDone + herChoresDone;
-          const pct = Math.round((totalDone / totalItems) * 100);
-          el.innerHTML = `
-            <div class="row-between">
-              <span class="bold text-sm">🌸 Amirtha's Tasks</span>
-              <span class="badge ${canEditHer ? 'badge-home' : 'badge-indigo'}">${canEditHer ? '✏️ Your Checklist' : '👀 Read-Only View'}</span>
-            </div>
-            ${renderDateNavHtml()}
-            <div class="card stack" style="gap:8px;">
-              <div class="row-between">
-                <div class="row" style="gap:8px;">
-                  <span style="font-size:24px;">🌸</span>
-                  <div>
-                    <div class="bold" style="font-size:16px;">Amirtha's Daily Care Hub</div>
-                    <div class="text-xs muted">${totalDone}/${totalItems} completed (${pct}%)</div>
-                  </div>
-                </div>
-                <span class="badge ${herSkinComplete ? 'badge-home' : 'badge-amber'}">${pct}%</span>
-              </div>
-              <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
-            </div>
-            <div class="card card-tight">
-              <div class="card-header"><div class="card-title">☀️ Morning (AM) Skincare</div><span class="badge">${herAmItems.filter((i) => checks[i.id]).length}/4</span></div>
-              <div>
-                ${herAmItems.map((item) => {
-                  const done = Boolean(checks[item.id]);
-                  return `
-                    <div class="task-row">
-                      <button type="button" class="check-box ${done ? 'checked' : ''} ${!canEditHer ? 'readonly' : ''}" ${canEditHer ? `data-action="toggle-her-check" data-id="${item.id}"` : ''}>${done ? '✓' : ''}</button>
-                      <div class="flex-1">
-                        <div class="task-name ${done ? 'done' : ''}">${escapeHtml(item.name)}</div>
-                        <div class="task-sub">${escapeHtml(item.sub)}</div>
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-            <div class="card card-tight">
-              <div class="card-header"><div class="card-title">🌙 Night (PM) Skincare</div><span class="badge">${herPmItems.filter((i) => checks[i.id]).length}/3</span></div>
-              <div>
-                ${herPmItems.map((item) => {
-                  const done = Boolean(checks[item.id]);
-                  return `
-                    <div class="task-row">
-                      <button type="button" class="check-box ${done ? 'checked' : ''} ${!canEditHer ? 'readonly' : ''}" ${canEditHer ? `data-action="toggle-her-check" data-id="${item.id}"` : ''}>${done ? '✓' : ''}</button>
-                      <div class="flex-1">
-                        <div class="task-name ${done ? 'done' : ''}">${escapeHtml(item.name)}</div>
-                        <div class="task-sub">${escapeHtml(item.sub)}</div>
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-            <div class="card stack" style="gap:10px;">
-              <div class="bold text-sm">👟 Daily Steps</div>
-              <div class="row">
-                <input id="herStepsInput" class="input flex-1" type="number" step="100" min="0" max="50000" value="${escapeHtml(log.amirthaSteps || '')}" placeholder="e.g. 8000" ${!canEditHer ? 'disabled' : ''} />
-                <button type="button" class="btn btn-primary" data-action="save-her-steps" ${!canEditHer ? 'disabled' : ''}>Save</button>
-              </div>
-              <div class="text-xs muted">${log.amirthaSteps ? `Logged: ${Number(log.amirthaSteps).toLocaleString()} steps today` : 'Log your daily steps!'}</div>
-            </div>
-            <div class="card stack" style="gap:10px;">
-              <div class="row-between">
-                <div class="bold text-sm">⚖️ Weekly Weight Check-in</div>
-                <span class="badge">1x / week</span>
-              </div>
-              <div class="row">
-                <input id="herWeightInput" class="input flex-1" type="number" step="0.1" min="30" max="150" value="${escapeHtml(log.amirthaWeightKg || '')}" placeholder="Weight (kg) e.g. 55.2" ${!canEditHer ? 'disabled' : ''} />
-                <button type="button" class="btn btn-primary" data-action="save-her-weight" ${!canEditHer ? 'disabled' : ''}>Save</button>
-              </div>
-              <div class="text-xs muted">${log.amirthaWeightKg ? `Logged: ${log.amirthaWeightKg} kg` : 'Once a week is plenty!'}</div>
-            </div>
-            <div class="card card-tight">
-              <div class="card-header"><div class="card-title">🧹 Home & Kitchen Chores</div><span class="badge">${herChoresDone} done</span></div>
-              <div>
-                ${herChoreItems.map((item) => {
-                  const done = Boolean(checks[item.id]);
-                  return `
-                    <div class="task-row">
-                      <button type="button" class="check-box ${done ? 'checked' : ''} ${!canEditHer ? 'readonly' : ''}" ${canEditHer ? `data-action="toggle-her-check" data-id="${item.id}"` : ''}>${done ? '✓' : ''}</button>
-                      <div class="flex-1">
-                        <div class="row-between">
-                          <span class="task-name ${done ? 'done' : ''}">${escapeHtml(item.name)}</span>
-                          <span class="badge" style="font-size:10px; padding:2px 6px;">${item.tag}</span>
-                        </div>
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-            <button type="button" class="btn btn-soft btn-full" data-action="refresh-partner">🔄 Refresh Live Status</button>
-          `;
-          return;
-        }
-
-        const winnerText = herSkinComplete && mySkinComplete
-          ? "🤝 It's a Tie! Both finished Skincare!"
-          : herSkinComplete
-          ? "👑 Amirtha wins today's Skincare Battle!"
-          : mySkinComplete
-          ? "👑 Saksham wins today's Skincare Battle!"
-          : '⏳ Waiting for a Skincare winner today...';
-
-        el.innerHTML = `
-          ${renderDateNavHtml()}
-          <div class="card stack" style="gap:8px; background:var(--accent-indigo-bg); border-color:var(--accent-indigo-border);">
-            <div class="row-between">
-              <span class="bold text-xs" style="color:var(--accent-indigo-text); text-transform:uppercase;">Daily Skincare Winner</span>
-              ${locked ? `<span class="badge badge-amber">🔒 Locked after 12 AM</span>` : ''}
-            </div>
-            <div class="bold" style="font-size:15px;">${escapeHtml(winnerText)}</div>
-          </div>
-
-          <div class="grid-2">
-            <div class="card stack" style="text-align:center; gap:4px; border-color:var(--primary);">
-              <div style="font-size:22px;">🌸</div>
-              <div class="bold text-sm">Amirtha</div>
-              <div class="text-xs muted">Skincare: ${herSkinDone}/7 ${herSkinComplete ? '✅' : ''}</div>
-              <div class="text-xs muted">Steps: ${log.amirthaSteps ? Number(log.amirthaSteps).toLocaleString() : '—'}</div>
-              <div class="text-xs muted">Chores: ${herChoresDone} done</div>
-            </div>
-
-            <div class="card stack" style="text-align:center; gap:4px; border-color:var(--primary);">
-              <div style="font-size:22px;">💪</div>
-              <div class="bold text-sm">Saksham</div>
-              <div class="text-xs muted">Skincare: ${myStats.skinDone}/${myStats.skinTotal} ${mySkinComplete ? '✅' : ''}</div>
-              <div class="text-xs muted">Sleep: ${log.sakshamSleepHrs || '—'} hrs</div>
-            </div>
-          </div>
-
-          <div class="card card-tight">
-            <div class="card-header">
-              <div>
-                <div class="card-title">📅 Day-wise Winners (All Dates)</div>
-                <div class="card-sub">Date · Saksham · Amirtha</div>
-              </div>
-            </div>
-            <div>
-              ${(() => {
-                const todayStr = toLocalDateStr(new Date());
-                const dateSet = new Set([todayStr]);
-                Object.keys(state.logs || {}).forEach((d) => { if (d) dateSet.add(d); });
-                if (couplesState && couplesState.logs) {
-                  Object.keys(couplesState.logs).forEach((d) => { if (d) dateSet.add(d); });
-                }
-                const allDates = Array.from(dateSet).sort((a, b) => (a < b ? 1 : -1));
-                const rows = [];
-                rows.push(`
-                  <div class="task-row" style="padding:8px 14px; background:var(--surface-2); font-size:11px; font-weight:700; color:var(--muted); display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:8px; align-items:center;">
-                    <span>Date</span>
-                    <span style="text-align:center;">Saksham</span>
-                    <span style="text-align:center;">Amirtha</span>
-                  </div>
-                `);
-                allDates.forEach((dStr) => {
-                  const dInfo = formatDisplayDate(dStr);
-                  const dLog = (couplesState && couplesState.logs && couplesState.logs[dStr]) || { checks: {} };
-                  const dChecks = dLog.checks || {};
-                  const hDone = herSkinItems.filter((it) => dChecks[it.id]).length;
-                  const hFull = hDone === herSkinItems.length;
-                  const mSt = getDayStats(dStr);
-                  const mFull = mSt.skinTotal > 0 && mSt.skinDone === mSt.skinTotal;
-                  rows.push(`
-                    <div class="task-row" style="padding:10px 14px; display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:8px; align-items:center;">
-                      <div>
-                        <div class="bold text-xs">${escapeHtml(dInfo.sub)}</div>
-                        <div class="text-xs muted">${escapeHtml(dInfo.title)}</div>
-                      </div>
-                      <div style="text-align:center; font-size:16px; min-height:20px;">${mFull ? '👑' : ''}</div>
-                      <div style="text-align:center; font-size:16px; min-height:20px;">${hFull ? '👑' : ''}</div>
-                    </div>
-                  `);
-                });
-                return rows.join('');
-              })()}
-            </div>
-          </div>
-
-          <button type="button" class="btn btn-soft btn-full" data-action="refresh-partner">🔄 Refresh Partner Data</button>
-        `;
-      }
-
-      function buildStatsHtml() {
-        const streaks = getStreakStats();
-        const totalLogged = Object.keys(state.logs).filter((d) => getDayStats(d).done > 0).length;
-        return `
-          <div class="grid-2">
-            <div class="card" style="text-align:center;">
-              <div class="text-xs muted">Current Streak</div>
-              <div class="bold" style="font-size:22px; color:var(--primary);">🔥 ${streaks.current}d</div>
-            </div>
-            <div class="card" style="text-align:center;">
-              <div class="text-xs muted">Best Streak</div>
-              <div class="bold" style="font-size:22px;">🏆 ${streaks.best}d</div>
-            </div>
-          </div>
-          <div class="card text-xs muted" style="text-align:center;">Total active days logged: <strong>${totalLogged}</strong></div>
-        `;
+        return couplesState.schedule;
       }
 
       function renderDrawer() {
         const body = document.getElementById('drawerBody');
         if (!body) return;
+        const isAmirtha = isViewerUser(currentAuthUser);
+        const segTabs = document.querySelector('#settingsDrawer .seg-tabs');
+        const headTitle = document.querySelector('#settingsDrawer .drawer-head .card-title');
+        const headSub = document.querySelector('#settingsDrawer .drawer-head .card-sub');
+
+        if (segTabs) segTabs.classList.toggle('hidden', isAmirtha);
+
+        if (isAmirtha) {
+          if (headTitle) headTitle.textContent = "🌸 Amirtha's Settings";
+          if (headSub) headSub.textContent = 'Schedule · Chores · Account';
+          const sched = ensureCouplesSchedule();
+          const herOffice = Array.isArray(sched.officeDays) ? sched.officeDays : [1, 2, 4];
+          const herBath = Array.isArray(sched.bathroomDays) ? sched.bathroomDays : [3];
+          body.innerHTML = `
+            <div class="card stack" style="gap:8px;">
+              <div>
+                <div class="bold text-sm">🏢 Office Days</div>
+                <div class="text-xs muted">Choose your WFO days</div>
+              </div>
+              <div class="grid-7">
+                ${DAYS_ORDER.map((d) => `<button type="button" class="day-chip ${herOffice.includes(d) ? 'on-sky' : ''}" data-action="toggle-her-sched" data-key="officeDays" data-day="${d}">${DAY_SHORT[d]}</button>`).join('')}
+              </div>
+            </div>
+            <div class="card stack" style="gap:8px;">
+              <div>
+                <div class="bold text-sm">🚿 Bathroom Cleaning Day</div>
+                <div class="text-xs muted">Weekly schedule (default: Wed)</div>
+              </div>
+              <div class="grid-7">
+                ${DAYS_ORDER.map((d) => `<button type="button" class="day-chip ${herBath.includes(d) ? 'on' : ''}" data-action="toggle-her-sched" data-key="bathroomDays" data-day="${d}">${DAY_SHORT[d]}</button>`).join('')}
+              </div>
+            </div>
+            <div class="card stack" style="gap:8px;">
+              <div>
+                <div class="bold text-sm">🌿 Gardening Cycle (Every 10 Days)</div>
+                <div class="text-xs muted">Last done date</div>
+              </div>
+              <input id="herGardenLastInput" class="input" type="date" value="${escapeHtml(sched.gardeningLastDone || '')}" />
+            </div>
+            <div class="card stack" style="gap:8px;">
+              <div class="bold text-sm">🔐 ${escapeHtml(currentAuthUser?.email || '')}</div>
+              <div class="row" style="gap:8px;">
+                <button type="button" class="btn btn-soft flex-1" data-action="ro-refresh">🔄 Refresh Live Data</button>
+                <button type="button" class="btn btn-danger" data-action="google-signout">Sign Out</button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        if (headTitle) headTitle.textContent = 'Settings & Cloud Sync';
+        if (headSub) headSub.textContent = 'Schedule · Meds · Stats · Live Sync · Data';
+
         document.querySelectorAll('.seg-btn').forEach((btn) => {
           btn.classList.toggle('active', btn.getAttribute('data-dtab') === activeDrawerTab);
         });
@@ -2422,12 +1827,25 @@
           showToast(hrs >= 7 ? `😴 ${hrs}h logged! +20 pts!` : `😴 ${hrs}h sleep logged.`);
           return;
         }
-
-        if (IS_READONLY) return;
-
         if (action === 'open-drawer') { document.getElementById('settingsDrawer').classList.remove('hidden'); renderDrawer(); return; }
         if (action === 'close-drawer' || (action === 'close-drawer-bg' && e.target === target)) { document.getElementById('settingsDrawer').classList.add('hidden'); return; }
         if (action === 'close-modal-bg' && e.target === target) { target.classList.add('hidden'); return; }
+        if (action === 'toggle-her-sched') {
+          if (!isViewerUser(currentAuthUser)) return;
+          const key = target.getAttribute('data-key');
+          const day = Number(target.getAttribute('data-day'));
+          const sched = ensureCouplesSchedule();
+          if (!Array.isArray(sched[key])) sched[key] = [];
+          const idx = sched[key].indexOf(day);
+          if (idx >= 0) sched[key].splice(idx, 1); else sched[key].push(day);
+          pushCouplesState();
+          renderDrawer();
+          showToast('✅ Schedule updated!');
+          return;
+        }
+
+        if (IS_READONLY) return;
+
         if (action === 'drawer-tab') { activeDrawerTab = target.getAttribute('data-dtab'); renderDrawer(); return; }
         if (action === 'toggle-check') {
           const id = target.getAttribute('data-id');
@@ -2528,19 +1946,14 @@
         reader.readAsText(file);
       });
 
-      document.getElementById('addItemForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (IS_READONLY) return;
-        const name = document.getElementById('newItemName').value.trim();
-        if (!name) return;
-        state.items.push({
-          id: 'custom_' + Date.now(),
-          section: document.getElementById('newItemSection').value,
-          cat: document.getElementById('newItemCat').value,
-          isMed: document.getElementById('newItemCat').value === 'MEDS',
-          name, sub: document.getElementById('newItemSub').value.trim() || 'Follow instructions',
-          scheduleKey: 'daily', active: true, archivedAt: null,
-        });
+      document.addEventListener('change', (e) => {
+        if (e.target && e.target.id === 'herGardenLastInput' && isViewerUser(currentAuthUser)) {
+          const sched = ensureCouplesSchedule();
+          sched.gardeningLastDone = e.target.value;
+          pushCouplesState();
+          showToast('🌿 Gardening date updated!');
+        }
+      });
         saveState(); document.getElementById('addItemModal').classList.add('hidden'); renderAll();
       });
 
