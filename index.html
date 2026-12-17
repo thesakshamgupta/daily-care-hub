@@ -618,6 +618,7 @@
       <div class="row" style="gap:6px;">
         <span id="syncStatusPill" class="badge hidden">☁️ Synced</span>
         <span id="headerDayBadge" class="badge badge-home">🏠 Home</span>
+        <button id="headerProfileBtn" class="icon-btn" type="button" aria-label="Switch Profile" title="Switch Profile (Amirtha / Saksham)" data-action="toggle-profile-header">👨</button>
         <button id="darkModeBtn" class="icon-btn" type="button" aria-label="Toggle Dark Mode" data-action="toggle-dark">🌙</button>
         <button id="openSettingsBtn" class="icon-btn" type="button" aria-label="Open Settings" data-action="open-drawer">⚙️</button>
       </div>
@@ -965,7 +966,9 @@
             calcirolDays: [0],
             retinalDays: [2, 5, 0],
             showOnak: false,
+            onakDays: [1, 2, 3, 4, 5, 6, 0],
             showFood: false,
+            foodDays: [1, 2, 3, 4, 5, 6, 0],
           },
           items: getDefaultItems(),
           logs: {},
@@ -1330,25 +1333,34 @@
           if (item.archivedAt && dateStr >= item.archivedAt) return false;
           if (!item.archivedAt && !(log && log.checks && log.checks[item.id])) return false;
         }
-        if (item.id === 'pre_onak' && !state.schedule.showOnak) return false;
+        if (item.id === 'pre_onak') {
+          if (!state.schedule.showOnak) return false;
+          const oDays = state.schedule.onakDays;
+          return Array.isArray(oDays) ? oDays.includes(dayIdx) : true;
+        }
         if (item.id === 'am_morrf' && isOfficeDay(dateStr)) return false;
         if (!item.scheduleKey || item.scheduleKey === 'daily') return true;
         const arr = state.schedule[item.scheduleKey];
         return Array.isArray(arr) ? arr.includes(dayIdx) : true;
       }
       function getSkinItemsForDate(dateStr) {
-        return state.items
-          .filter((it) => isSkinItemVisible(it, dateStr))
-          .map((it) => (it.id === 'pm_eye' ? { ...it, name: `Retinal Eye Cream (${state.eyeBrand.split(' ')[0]})` } : it));
+        return state.items.filter((i) => isSkinItemVisible(i, dateStr));
       }
       function getMealPlanForDate(dateStr) {
-        return MEAL_PLANS[fromLocalDateStr(dateStr).getDay()] || MEAL_PLANS[0];
+        const dayIdx = fromLocalDateStr(dateStr).getDay();
+        return MEAL_PLANS[dayIdx % MEAL_PLANS.length] || MEAL_PLANS[0];
+      }
+      function isFoodActiveForDate(dateStr) {
+        if (!state.schedule.showFood) return false;
+        const dayIdx = fromLocalDateStr(dateStr).getDay();
+        const fDays = state.schedule.foodDays;
+        return Array.isArray(fDays) ? fDays.includes(dayIdx) : true;
       }
       function getDayStats(dateStr) {
         const log = getLog(dateStr, false);
         const skinItems = getSkinItemsForDate(dateStr);
         const skinDone = skinItems.filter((i) => log.checks[i.id]).length;
-        const showFood = Boolean(state.schedule.showFood);
+        const showFood = isFoodActiveForDate(dateStr);
         const plan = getMealPlanForDate(dateStr);
         const mealsTotal = showFood ? plan.meals.length : 0;
         let mealsDone = 0, protein = Number(log.extraProtein) || 0, kcal = Number(log.extraKcal) || 0;
@@ -1467,6 +1479,15 @@
         const dayBadge = document.getElementById('headerDayBadge');
         dayBadge.textContent = office ? '🏢 Office' : '🏠 Home';
         dayBadge.className = office ? 'badge badge-office' : 'badge badge-home';
+
+        const profBtn = document.getElementById('headerProfileBtn');
+        if (profBtn) {
+          const isHer = activeProfileView === 'her';
+          profBtn.textContent = isHer ? '👩' : '👨';
+          profBtn.title = isHer ? 'Viewing Amirtha — tap to switch to Saksham' : 'Viewing Saksham — tap to switch to Amirtha';
+          profBtn.style.borderColor = isHer ? '#F472B6' : 'var(--primary)';
+          profBtn.style.background = isHer ? (state.darkMode ? '#3B1224' : '#FFF1F5') : 'var(--primary-soft)';
+        }
 
         document.getElementById('readonlyBanner')?.classList.toggle('hidden', !IS_READONLY || !isAuthorizedUser(currentAuthUser));
         document.getElementById('openSettingsBtn')?.classList.toggle('hidden', IS_READONLY);
@@ -1838,14 +1859,15 @@
         const plan = getMealPlanForDate(selectedDateStr);
         const log = getLog(selectedDateStr, false);
         const stats = getDayStats(selectedDateStr);
+        const foodActiveToday = isFoodActiveForDate(selectedDateStr);
 
         el.innerHTML = `
           ${renderDateNavHtml()}
-          ${!state.schedule.showFood ? `
+          ${!foodActiveToday ? `
             <div class="card stack" style="text-align:center; gap:8px;">
-              <div class="bold text-sm">🍛 Food Tracking is Hidden</div>
-              <p class="text-xs muted" style="margin:0;">Turn it back on anytime inside <strong>Settings → Sched</strong>.</p>
-              ${!IS_READONLY ? `<button type="button" class="btn btn-primary" data-action="toggle-bool-sched" data-key="showFood" style="align-self:center;">Enable Food Tracker</button>` : ''}
+              <div class="bold text-sm">🍛 Food Tracking is ${state.schedule.showFood ? 'Off Today' : 'Hidden'}</div>
+              <p class="text-xs muted" style="margin:0;">${state.schedule.showFood ? 'Not scheduled for this day of the week.' : 'Turn it back on anytime inside'} <strong>Settings → Sched</strong>.</p>
+              ${!IS_READONLY && !state.schedule.showFood ? `<button type="button" class="btn btn-primary" data-action="toggle-bool-sched" data-key="showFood" style="align-self:center;">Enable Food Tracker</button>` : ''}
             </div>
           ` : `
             <div class="card stack" style="gap:8px;">
@@ -2082,29 +2104,46 @@
       }
 
       function renderDrawer() {
-        if (IS_READONLY) return;
-        document.querySelectorAll('[data-action="drawer-tab"]').forEach((btn) => {
+        const body = document.getElementById('drawerBody');
+        if (!body) return;
+        document.querySelectorAll('.seg-btn').forEach((btn) => {
           btn.classList.toggle('active', btn.getAttribute('data-dtab') === activeDrawerTab);
         });
-        const body = document.getElementById('drawerBody');
+
         if (activeDrawerTab === 'schedule') {
           const configs = [
-            { key: 'officeDays', title: '🏢 Office Days (WFO)', sub: 'AM Morr F 5% is auto-hidden on these days', cls: 'on-sky' },
-            { key: 'cytotarDays', title: '🧴 Cytotar + Hair Mask', sub: 'Default: Wed, Sun', cls: 'on' },
-            { key: 'beclosureDays', title: '💧 Beclosure-C (PM)', sub: 'Default: Tue, Fri', cls: 'on' },
-            { key: 'calcirolDays', title: '💊 Calcirol Vitamin D3', sub: 'Default: Sun (1x/wk)', cls: 'on-indigo' },
-            { key: 'retinalDays', title: '👁️ Retinal Eye Cream (PM)', sub: 'Default: Tue, Fri, Sun', cls: 'on-amber' },
+            { key: 'officeDays', title: '🏢 Office Days (WFO)', sub: 'AM Morr F auto-hidden on office days', cls: 'on-sky' },
+            { key: 'cytotarDays', title: '🧴 Cytotar Scalp Wash', sub: 'Pre-bath wash + hair mask days', cls: 'on-amber' },
+            { key: 'beclosureDays', title: '💧 Beclosure-C Lotion (PM)', sub: 'Nights before WFH / Weekend', cls: 'on' },
+            { key: 'calcirolDays', title: '💊 Calcirol D3 (60,000 IU)', sub: 'Once weekly after a meal', cls: 'on-indigo' },
+            { key: 'retinalDays', title: '👁️ Retinal Eye Cream (PM)', sub: '3x/week gentle orbital application', cls: 'on-amber' },
           ];
+          const onakDays = Array.isArray(state.schedule.onakDays) ? state.schedule.onakDays : [1, 2, 3, 4, 5, 6, 0];
+          const foodDays = Array.isArray(state.schedule.foodDays) ? state.schedule.foodDays : [1, 2, 3, 4, 5, 6, 0];
           body.innerHTML = `
-            <div class="card stack" style="gap:8px;">
+            <div class="card stack" style="gap:10px;">
               <div class="bold text-sm">🎛 Optional Modules</div>
-              <div class="row-between">
-                <div><div class="bold text-xs">ONAK SR Lotion</div><div class="text-xs muted">Show/hide anytime</div></div>
-                <button type="button" class="btn btn-sm ${state.schedule.showOnak ? 'btn-primary' : ''}" data-action="toggle-bool-sched" data-key="showOnak">${state.schedule.showOnak ? 'ON' : 'OFF'}</button>
+              <div class="stack" style="gap:6px;">
+                <div class="row-between">
+                  <div><div class="bold text-xs">ONAK SR Lotion</div><div class="text-xs muted">Show/hide & choose active days</div></div>
+                  <button type="button" class="btn btn-sm ${state.schedule.showOnak ? 'btn-primary' : ''}" data-action="toggle-bool-sched" data-key="showOnak">${state.schedule.showOnak ? 'ON' : 'OFF'}</button>
+                </div>
+                ${state.schedule.showOnak ? `
+                  <div class="grid-7">
+                    ${DAYS_ORDER.map((d) => `<button type="button" class="day-chip ${onakDays.includes(d) ? 'on' : ''}" data-action="toggle-sched" data-key="onakDays" data-day="${d}">${DAY_SHORT[d]}</button>`).join('')}
+                  </div>
+                ` : ''}
               </div>
-              <div class="row-between" style="padding-top:6px; border-top:1px solid var(--border);">
-                <div><div class="bold text-xs">Food & Meal Plan</div><div class="text-xs muted">Show/hide Food tracker</div></div>
-                <button type="button" class="btn btn-sm ${state.schedule.showFood ? 'btn-primary' : ''}" data-action="toggle-bool-sched" data-key="showFood">${state.schedule.showFood ? 'ON' : 'OFF'}</button>
+              <div class="stack" style="gap:6px; padding-top:8px; border-top:1px solid var(--border);">
+                <div class="row-between">
+                  <div><div class="bold text-xs">Food & Meal Plan</div><div class="text-xs muted">Show/hide & choose active days</div></div>
+                  <button type="button" class="btn btn-sm ${state.schedule.showFood ? 'btn-primary' : ''}" data-action="toggle-bool-sched" data-key="showFood">${state.schedule.showFood ? 'ON' : 'OFF'}</button>
+                </div>
+                ${state.schedule.showFood ? `
+                  <div class="grid-7">
+                    ${DAYS_ORDER.map((d) => `<button type="button" class="day-chip ${foodDays.includes(d) ? 'on-amber' : ''}" data-action="toggle-sched" data-key="foodDays" data-day="${d}">${DAY_SHORT[d]}</button>`).join('')}
+                  </div>
+                ` : ''}
               </div>
             </div>
             ${configs.map((cfg) => {
@@ -2222,7 +2261,14 @@
 
         if (action === 'google-signin') { signInWithGoogle(); return; }
         if (action === 'google-signout') { signOutGoogle(); return; }
-        if (action === 'switch-profile') { activeProfileView = target.getAttribute('data-profile') === 'her' ? 'her' : 'him'; renderHomeView(); return; }
+        if (action === 'toggle-profile-header') {
+          activeProfileView = activeProfileView === 'her' ? 'him' : 'her';
+          renderHeader();
+          renderHomeView();
+          showToast(activeProfileView === 'her' ? '👩 Switched to Amirtha' : '👨 Switched to Saksham');
+          return;
+        }
+        if (action === 'switch-profile') { activeProfileView = target.getAttribute('data-profile') === 'her' ? 'her' : 'him'; renderHeader(); renderHomeView(); return; }
         if (action === 'close-surprise') { document.getElementById('surpriseModal')?.classList.add('hidden'); return; }
         if (action === 'ro-refresh') { pullStateFromCloud(false); pullCouplesState(); return; }
         if (action === 'refresh-partner') { pullCouplesState(); showToast('🔄 Refreshed!'); return; }
