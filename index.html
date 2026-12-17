@@ -2137,6 +2137,17 @@
         if (action === 'cancel-finish') { pendingFinishId = null; document.getElementById('finishModal').classList.add('hidden'); return; }
         if (action === 'confirm-finish') {
           const item = state.items.find((i) => i.id === pendingFinishId);
+          if (item) {
+            item.active = false;
+            item.archivedAt = toLocalDateStr(new Date());
+            saveState();
+            showToast(`🎓 "${item.name}" marked finished!`);
+          }
+          pendingFinishId = null;
+          document.getElementById('finishModal').classList.add('hidden');
+          renderAll();
+          return;
+        }
         if (action === 'open-import-modal') {
           document.getElementById('importFileInput').value = '';
           document.getElementById('importTextarea').value = '';
@@ -2158,6 +2169,8 @@
           return;
         }
         if (action === 'open-reset-modal') { document.getElementById('resetModal').classList.remove('hidden'); return; }
+      });
+
       document.getElementById('importFileInput').addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
