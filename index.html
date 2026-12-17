@@ -400,6 +400,9 @@
       grid-template-columns: repeat(5, 1fr);
       gap: 4px;
     }
+    .bottom-nav-inner.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
     .nav-item {
       display: flex;
       flex-direction: column;
@@ -1495,6 +1498,14 @@
           document.getElementById('roLastUpdated').textContent = lastSyncTimeStr ? `· Updated ${lastSyncTimeStr}` : '';
         }
 
+        const isHer = activeProfileView === 'her';
+        const navInner = document.getElementById('bottomNavInner');
+        if (navInner) navInner.classList.toggle('cols-3', isHer);
+        document.querySelector('[data-action="switch-tab"][data-tab="mouth"]')?.classList.toggle('hidden', isHer);
+        document.querySelector('[data-action="switch-tab"][data-tab="food"]')?.classList.toggle('hidden', isHer);
+        const skinNavLabel = document.querySelector('[data-action="switch-tab"][data-tab="skin"] span:last-child');
+        if (skinNavLabel) skinNavLabel.textContent = isHer ? 'Tasks' : 'Skin';
+
         const pill = document.getElementById('syncStatusPill');
         if (!getActiveDbUrl()) { pill.classList.add('hidden'); return; }
         pill.classList.remove('hidden');
@@ -2081,6 +2092,55 @@
               <button type="button" class="btn btn-primary" data-action="save-hub-sleep" ${!canEditMe ? 'disabled' : ''}>Save</button>
             </div>
           </div>
+
+          <div class="card card-tight">
+            <div class="card-header">
+              <div>
+                <div class="card-title">📅 Day-wise Winners (All Dates)</div>
+                <div class="card-sub">Date · Saksham · Amirtha</div>
+              </div>
+            </div>
+            <div>
+              ${(() => {
+                const todayStr = toLocalDateStr(new Date());
+                const dateSet = new Set([todayStr]);
+                Object.keys(state.logs || {}).forEach((d) => { if (d) dateSet.add(d); });
+                if (couplesState && couplesState.logs) {
+                  Object.keys(couplesState.logs).forEach((d) => { if (d) dateSet.add(d); });
+                }
+                const allDates = Array.from(dateSet).sort((a, b) => (a < b ? 1 : -1));
+                const rows = [];
+                rows.push(`
+                  <div class="task-row" style="padding:8px 14px; background:var(--surface-2); font-size:11px; font-weight:700; color:var(--muted); display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:8px; align-items:center;">
+                    <span>Date</span>
+                    <span style="text-align:center;">Saksham</span>
+                    <span style="text-align:center;">Amirtha</span>
+                  </div>
+                `);
+                allDates.forEach((dStr) => {
+                  const dInfo = formatDisplayDate(dStr);
+                  const dLog = (couplesState && couplesState.logs && couplesState.logs[dStr]) || { checks: {} };
+                  const dChecks = dLog.checks || {};
+                  const hDone = herSkinItems.filter((it) => dChecks[it.id]).length;
+                  const hFull = hDone === herSkinItems.length;
+                  const mSt = getDayStats(dStr);
+                  const mFull = mSt.skinTotal > 0 && mSt.skinDone === mSt.skinTotal;
+                  rows.push(`
+                    <div class="task-row" style="padding:10px 14px; display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:8px; align-items:center;">
+                      <div>
+                        <div class="bold text-xs">${escapeHtml(dInfo.sub)}</div>
+                        <div class="text-xs muted">${escapeHtml(dInfo.title)}</div>
+                      </div>
+                      <div style="text-align:center; font-size:16px; min-height:20px;">${mFull ? '👑' : ''}</div>
+                      <div style="text-align:center; font-size:16px; min-height:20px;">${hFull ? '👑' : ''}</div>
+                    </div>
+                  `);
+                });
+                return rows.join('');
+              })()}
+            </div>
+          </div>
+
           <button type="button" class="btn btn-soft btn-full" data-action="refresh-partner">🔄 Refresh Partner Data</button>
         `;
       }
@@ -2228,6 +2288,9 @@
 
       function switchTab(tab) {
         activeTab = tab;
+        if (tab === 'partner') {
+          viewingPartnerDetail = false;
+        }
         const effectiveTab = (tab === 'skin' && activeProfileView === 'her') ? 'partner' : tab;
         ['home', 'skin', 'mouth', 'food', 'partner'].forEach((t) => {
           document.getElementById(`view-${t}`)?.classList.toggle('hidden', t !== effectiveTab);
