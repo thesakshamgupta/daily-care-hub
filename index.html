@@ -2202,31 +2202,41 @@
       // =========================================================================
       // 8. NAVIGATION & EVENTS
       // =========================================================================
+      function renderAll() {
+        applyDarkMode();
+        renderHeader();
+        renderCurrentTab();
+        if (!document.getElementById('settingsDrawer')?.classList.contains('hidden')) {
+          renderDrawer();
+        }
+      }
+
+      function renderCurrentTab() {
+        if (activeTab === 'home') renderHomeView();
+        else if (activeTab === 'skin') {
+          if (activeProfileView === 'her') {
+            viewingPartnerDetail = true;
+            renderPartnerView();
+          } else {
+            renderSkinView();
+          }
+        }
+        else if (activeTab === 'mouth') renderMouthView();
+        else if (activeTab === 'food') renderFoodView();
+        else if (activeTab === 'partner') renderPartnerView();
+      }
+
       function switchTab(tab) {
         activeTab = tab;
+        const effectiveTab = (tab === 'skin' && activeProfileView === 'her') ? 'partner' : tab;
         ['home', 'skin', 'mouth', 'food', 'partner'].forEach((t) => {
-          document.getElementById(`view-${t}`)?.classList.toggle('hidden', t !== tab);
+          document.getElementById(`view-${t}`)?.classList.toggle('hidden', t !== effectiveTab);
         });
         document.querySelectorAll('[data-action="switch-tab"].nav-item').forEach((btn) => {
           btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
         });
         renderCurrentTab();
         window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-
-      function renderCurrentTab() {
-        if (activeTab === 'home') renderHomeView();
-        else if (activeTab === 'skin') renderSkinView();
-        else if (activeTab === 'mouth') renderMouthView();
-        else if (activeTab === 'food') renderFoodView();
-        else if (activeTab === 'partner') renderPartnerView();
-      }
-
-      function renderAll() {
-        applyDarkMode();
-        renderHeader();
-        renderCurrentTab();
-        if (!document.getElementById('settingsDrawer').classList.contains('hidden')) renderDrawer();
       }
 
       let toastTimer = null;
