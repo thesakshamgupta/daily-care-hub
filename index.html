@@ -396,14 +396,13 @@
     .bottom-nav-inner {
       max-width: 480px;
       margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      display: flex;
+      align-items: stretch;
       gap: 4px;
     }
-    .bottom-nav-inner.cols-3 {
-      grid-template-columns: repeat(3, 1fr);
-    }
     .nav-item {
+      flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1501,22 +1500,20 @@
         const isHer = activeProfileView === 'her';
         const showFoodTab = !isHer && Boolean(state.schedule.showFood);
         const navInner = document.getElementById('bottomNavInner');
-        const sleepNav = document.querySelector('[data-action="switch-tab"][data-tab="mouth"]');
-        const foodNav = document.querySelector('[data-action="switch-tab"][data-tab="food"]');
-        if (sleepNav) {
-          sleepNav.classList.toggle('hidden', isHer);
-          sleepNav.style.display = isHer ? 'none' : '';
-        }
-        if (foodNav) {
-          foodNav.classList.toggle('hidden', !showFoodTab);
-          foodNav.style.display = showFoodTab ? '' : 'none';
-        }
         if (navInner) {
-          navInner.classList.toggle('cols-3', isHer);
-          navInner.style.gridTemplateColumns = isHer ? 'repeat(3, 1fr)' : (showFoodTab ? 'repeat(5, 1fr)' : 'repeat(4, 1fr)');
+          const sleepNav = navInner.querySelector('[data-tab="mouth"]');
+          const foodNav = navInner.querySelector('[data-tab="food"]');
+          const skinNavLabel = navInner.querySelector('[data-tab="skin"] span:last-child');
+          if (sleepNav) {
+            sleepNav.classList.toggle('hidden', isHer);
+            sleepNav.style.display = isHer ? 'none' : '';
+          }
+          if (foodNav) {
+            foodNav.classList.toggle('hidden', !showFoodTab);
+            foodNav.style.display = showFoodTab ? '' : 'none';
+          }
+          if (skinNavLabel) skinNavLabel.textContent = isHer ? 'Tasks' : 'Skin';
         }
-        const skinNavLabel = document.querySelector('[data-action="switch-tab"][data-tab="skin"] span:last-child');
-        if (skinNavLabel) skinNavLabel.textContent = isHer ? 'Tasks' : 'Skin';
 
         const pill = document.getElementById('syncStatusPill');
         if (!getActiveDbUrl()) { pill.classList.add('hidden'); return; }
@@ -1834,19 +1831,21 @@
         document.getElementById('view-mouth').innerHTML = `
           ${renderDateNavHtml()}
           <div class="grid-2">
-            <div class="card stack" style="text-align:center; gap:4px; border-color:var(--primary);">
-              <div style="font-size:22px;">🌸</div>
-              <div class="bold text-sm">Amirtha</div>
-              <div class="text-xs muted">Skincare: ${herSkinDone}/7 ${herSkinComplete ? '✅' : ''}</div>
-              <div class="text-xs muted">Steps: ${log.amirthaSteps ? Number(log.amirthaSteps).toLocaleString() : '—'}</div>
-              <div class="text-xs muted">Chores: ${herChoresDone} done</div>
+            <div class="card" style="text-align:center;">
+              <div class="text-xs muted">Selected Night</div>
+              <div class="bold" style="font-size:20px; color:var(--primary);">${todaySleep > 0 ? todaySleep + 'h' : '—'}</div>
             </div>
-
-            <div class="card stack" style="text-align:center; gap:4px; border-color:var(--primary);">
-              <div style="font-size:22px;">💪</div>
-              <div class="bold text-sm">Saksham</div>
-              <div class="text-xs muted">Skincare: ${myStats.skinDone}/${myStats.skinTotal} ${mySkinComplete ? '✅' : ''}</div>
-              <div class="text-xs muted">Sleep: ${log.sakshamSleepHrs || '—'} hrs</div>
+            <div class="card" style="text-align:center;">
+              <div class="text-xs muted">7-Day Average</div>
+              <div class="bold" style="font-size:20px;">${avg7 !== '—' ? avg7 + 'h' : '—'}</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div class="text-xs muted">Best Night (14d)</div>
+              <div class="bold" style="font-size:20px;">${bestNight !== '—' ? bestNight + 'h' : '—'}</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div class="text-xs muted">7h+ Streak</div>
+              <div class="bold" style="font-size:20px;">🔥 ${goalStreak}d</div>
             </div>
           </div>
 
@@ -1960,7 +1959,7 @@
           const pct = Math.round((totalDone / totalItems) * 100);
           el.innerHTML = `
             <div class="row-between">
-              <button type="button" class="btn btn-sm" data-action="close-partner-detail">‹ Back to Battle</button>
+              <span class="bold text-sm">🌸 Amirtha's Tasks</span>
               <span class="badge ${canEditHer ? 'badge-home' : 'badge-indigo'}">${canEditHer ? '✏️ Your Checklist' : '👀 Read-Only View'}</span>
             </div>
             ${renderDateNavHtml()}
@@ -2073,22 +2072,20 @@
           </div>
 
           <div class="grid-2">
-            <button type="button" class="card stack" data-action="open-partner-detail" style="text-align:center; gap:4px; cursor:pointer; border-color:var(--primary);">
+            <div class="card stack" style="text-align:center; gap:4px; border-color:var(--primary);">
               <div style="font-size:22px;">🌸</div>
               <div class="bold text-sm">Amirtha</div>
               <div class="text-xs muted">Skincare: ${herSkinDone}/7 ${herSkinComplete ? '✅' : ''}</div>
               <div class="text-xs muted">Steps: ${log.amirthaSteps ? Number(log.amirthaSteps).toLocaleString() : '—'}</div>
               <div class="text-xs muted">Chores: ${herChoresDone} done</div>
-              <div class="text-xs bold" style="color:var(--primary); margin-top:2px;">${isAmirtha ? 'Edit My Tasks →' : 'View Tasks →'}</div>
-            </button>
+            </div>
 
-            <button type="button" class="card stack" data-action="switch-tab" data-tab="skin" style="text-align:center; gap:4px; cursor:pointer; border-color:var(--primary);">
+            <div class="card stack" style="text-align:center; gap:4px; border-color:var(--primary);">
               <div style="font-size:22px;">💪</div>
               <div class="bold text-sm">Saksham</div>
               <div class="text-xs muted">Skincare: ${myStats.skinDone}/${myStats.skinTotal} ${mySkinComplete ? '✅' : ''}</div>
               <div class="text-xs muted">Sleep: ${log.sakshamSleepHrs || '—'} hrs</div>
-              <div class="text-xs bold" style="color:var(--primary); margin-top:2px;">${isSaksham ? 'Edit My Tasks →' : 'View Tasks →'}</div>
-            </button>
+            </div>
           </div>
 
           <div class="card card-tight">
@@ -2336,18 +2333,12 @@
           activeProfileView = activeProfileView === 'her' ? 'him' : 'her';
           if (activeProfileView === 'her') {
             viewingPartnerDetail = true;
-            activeTab = 'partner';
+            switchTab('skin');
           } else {
             viewingPartnerDetail = false;
-            activeTab = 'home';
+            switchTab('home');
           }
-          ['home', 'skin', 'mouth', 'food', 'partner'].forEach((t) => {
-            document.getElementById(`view-${t}`)?.classList.toggle('hidden', t !== activeTab);
-          });
-          document.querySelectorAll('[data-action="switch-tab"].nav-item').forEach((btn) => {
-            btn.classList.toggle('active', btn.getAttribute('data-tab') === activeTab);
-          });
-          renderAll();
+          renderHeader();
           showToast(activeProfileView === 'her' ? '👩 Amirtha Tasks & Battle' : '👨 Saksham (Edit All)');
           return;
         }
@@ -2355,18 +2346,12 @@
           activeProfileView = target.getAttribute('data-profile') === 'her' ? 'her' : 'him';
           if (activeProfileView === 'her') {
             viewingPartnerDetail = true;
-            activeTab = 'partner';
+            switchTab('skin');
           } else {
             viewingPartnerDetail = false;
-            activeTab = 'home';
+            switchTab('home');
           }
-          ['home', 'skin', 'mouth', 'food', 'partner'].forEach((t) => {
-            document.getElementById(`view-${t}`)?.classList.toggle('hidden', t !== activeTab);
-          });
-          document.querySelectorAll('[data-action="switch-tab"].nav-item').forEach((btn) => {
-            btn.classList.toggle('active', btn.getAttribute('data-tab') === activeTab);
-          });
-          renderAll();
+          renderHeader();
           return;
         }
         if (action === 'close-surprise') { document.getElementById('surpriseModal')?.classList.add('hidden'); return; }
@@ -2374,7 +2359,7 @@
         if (action === 'refresh-partner') { pullCouplesState(); showToast('🔄 Refreshed!'); return; }
         if (action === 'open-partner-detail') { viewingPartnerDetail = true; renderPartnerView(); return; }
         if (action === 'close-partner-detail') { viewingPartnerDetail = false; renderPartnerView(); return; }
-        if (action === 'open-my-tasks') { viewingPartnerDetail = true; switchTab('partner'); return; }
+        if (action === 'open-my-tasks') { viewingPartnerDetail = true; switchTab('skin'); return; }
         if (action === 'switch-tab') { switchTab(target.getAttribute('data-tab')); return; }
         if (action === 'prev-day') { selectedDateStr = addDays(selectedDateStr, -1); renderAll(); return; }
         if (action === 'next-day') { selectedDateStr = addDays(selectedDateStr, 1); renderAll(); return; }
