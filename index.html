@@ -1462,6 +1462,74 @@
       }
 
       function renderHomeView() {
+        if (isViewerUser(currentAuthUser)) {
+          const log = (couplesState && couplesState.logs && couplesState.logs[selectedDateStr]) || { checks: {}, amirthaSteps: '', amirthaWeight: '' };
+          const checks = log.checks || {};
+          const herIds = ['am_cleanser', 'am_niacinamide', 'am_moisturizer', 'am_spf', 'pm_cleanser', 'pm_niacinamide', 'pm_moisturizer', 'chore_kitchen', 'chore_dinner', 'chore_bathroom', 'chore_home', 'chore_gardening'];
+          const herSkinDone = ['am_cleanser', 'am_niacinamide', 'am_moisturizer', 'am_spf', 'pm_cleanser', 'pm_niacinamide', 'pm_moisturizer'].filter((id) => checks[id]).length;
+          const herChoresDone = ['chore_kitchen', 'chore_dinner', 'chore_bathroom', 'chore_home', 'chore_gardening'].filter((id) => checks[id]).length;
+          const done = herIds.filter((id) => checks[id]).length;
+          const total = herIds.length;
+          const pct = Math.round((done / total) * 100);
+          const circ = 2 * Math.PI * 36;
+          const offset = circ - (pct / 100) * circ;
+          const steps = Number(log.amirthaSteps) || 0;
+          const weight = log.amirthaWeight || '—';
+
+          document.getElementById('view-home').innerHTML = `
+            ${renderDateNavHtml()}
+            <div class="card stack">
+              <div class="row" style="gap:14px;">
+                <div class="ring-wrap">
+                  <svg viewBox="0 0 88 88">
+                    <circle class="ring-bg" cx="44" cy="44" r="36"></circle>
+                    <circle class="ring-fg" cx="44" cy="44" r="36" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"></circle>
+                  </svg>
+                  <div class="ring-center">
+                    <span class="ring-pct">${pct}%</span>
+                    <span class="ring-cnt">${done}/${total}</span>
+                  </div>
+                </div>
+                <div class="flex-1 stack" style="gap:6px;">
+                  <p class="bold text-sm" style="margin:0;">${pct >= 100 ? 'Amazing job today, Amirtha! 🎉' : "Hi Amirtha! Here's your daily glow-up hub. 🌸"}</p>
+                  <div class="row wrap" style="gap:6px;">
+                    <span class="badge badge-home">🧴 Skin: ${herSkinDone}/7</span>
+                    <span class="badge badge-amber">🧹 Chores: ${herChoresDone}/5</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="module-card row-between" data-action="open-my-tasks">
+              <div>
+                <div class="bold text-sm">🌸 My Daily Checklist</div>
+                <div class="text-xs muted">AM (with SPF) · PM · Home Chores</div>
+              </div>
+              <span class="badge badge-home">${done} / ${total}</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="card" style="text-align:center; padding:12px;">
+                <div class="text-xs muted">Today's Steps</div>
+                <div class="bold" style="font-size:18px; color:var(--primary);">${steps > 0 ? steps.toLocaleString() : '—'}</div>
+              </div>
+              <div class="card" style="text-align:center; padding:12px;">
+                <div class="text-xs muted">Weekly Weight</div>
+                <div class="bold" style="font-size:18px;">${weight !== '—' ? weight + ' kg' : '—'}</div>
+              </div>
+            </div>
+
+            <div class="module-card row-between" data-action="switch-tab" data-tab="partner">
+              <div>
+                <div class="bold text-sm">🏆 Couple's Battle</div>
+                <div class="text-xs muted">Check Saksham's progress & scores</div>
+              </div>
+              <span class="badge badge-teal">Open →</span>
+            </div>
+          `;
+          return;
+        }
+
         const stats = getDayStats(selectedDateStr);
         const streaks = getStreakStats();
         const office = isOfficeDay(selectedDateStr);
@@ -1735,13 +1803,20 @@
       function renderPartnerView() {
         const el = document.getElementById('view-partner');
         if (!el) return;
-        const log = (couplesState && couplesState.logs && couplesState.logs[selectedDateStr]) || { checks: {}, sakshamSleepHrs: '' };
+        const log = (couplesState && couplesState.logs && couplesState.logs[selectedDateStr]) || { checks: {}, sakshamSleepHrs: '', amirthaSteps: '', amirthaWeightKg: '' };
         const checks = log.checks || {};
-        const herSkinItems = [
-          { id: 'skin_cleanser', name: 'Gentle Cleanser', sub: 'Wash face with lukewarm water & pat dry' },
-          { id: 'skin_niacinamide', name: 'Niacinamide Serum', sub: '2–3 drops for smooth texture & glow' },
-          { id: 'skin_moisturizer', name: 'Moisturizer', sub: 'Seal in hydration for soft barrier' },
+        const herAmItems = [
+          { id: 'am_cleanser', name: 'Gentle Cleanser (AM)', sub: 'Wash face with lukewarm water & pat dry' },
+          { id: 'am_niacinamide', name: 'Niacinamide Serum (AM)', sub: '2–3 drops for smooth texture & glow' },
+          { id: 'am_moisturizer', name: 'Moisturizer (AM)', sub: 'Seal in hydration for soft barrier' },
+          { id: 'am_sunscreen', name: 'Sunscreen SPF 50+ (AM)', sub: 'Two fingers over face & neck every morning' },
         ];
+        const herPmItems = [
+          { id: 'pm_cleanser', name: 'Gentle Cleanser (PM)', sub: 'Clear sunscreen, dust & oil before bed' },
+          { id: 'pm_niacinamide', name: 'Niacinamide Serum (PM)', sub: '2–3 drops on clean skin' },
+          { id: 'pm_moisturizer', name: 'Moisturizer (PM)', sub: 'Lock in overnight moisture' },
+        ];
+        const herSkinItems = [...herAmItems, ...herPmItems];
         const herChoreItems = [
           { id: 'chore_kitchen', tag: 'DAILY', name: 'Kitchen Cleaning' },
           { id: 'chore_dinner', tag: 'DAILY', name: 'Dinner Cooking' },
@@ -1786,9 +1861,9 @@
               <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
             </div>
             <div class="card card-tight">
-              <div class="card-header"><div class="card-title">🧴 Skincare Routine</div><span class="badge">${herSkinDone}/3</span></div>
+              <div class="card-header"><div class="card-title">☀️ Morning (AM) Skincare</div><span class="badge">${herAmItems.filter((i) => checks[i.id]).length}/4</span></div>
               <div>
-                ${herSkinItems.map((item) => {
+                ${herAmItems.map((item) => {
                   const done = Boolean(checks[item.id]);
                   return `
                     <div class="task-row">
@@ -1801,6 +1876,42 @@
                   `;
                 }).join('')}
               </div>
+            </div>
+            <div class="card card-tight">
+              <div class="card-header"><div class="card-title">🌙 Night (PM) Skincare</div><span class="badge">${herPmItems.filter((i) => checks[i.id]).length}/3</span></div>
+              <div>
+                ${herPmItems.map((item) => {
+                  const done = Boolean(checks[item.id]);
+                  return `
+                    <div class="task-row">
+                      <button type="button" class="check-box ${done ? 'checked' : ''} ${!canEditHer ? 'readonly' : ''}" ${canEditHer ? `data-action="toggle-her-check" data-id="${item.id}"` : ''}>${done ? '✓' : ''}</button>
+                      <div class="flex-1">
+                        <div class="task-name ${done ? 'done' : ''}">${escapeHtml(item.name)}</div>
+                        <div class="task-sub">${escapeHtml(item.sub)}</div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+            <div class="card stack" style="gap:10px;">
+              <div class="bold text-sm">👟 Daily Steps</div>
+              <div class="row">
+                <input id="herStepsInput" class="input flex-1" type="number" step="100" min="0" max="50000" value="${escapeHtml(log.amirthaSteps || '')}" placeholder="e.g. 8000" ${!canEditHer ? 'disabled' : ''} />
+                <button type="button" class="btn btn-primary" data-action="save-her-steps" ${!canEditHer ? 'disabled' : ''}>Save</button>
+              </div>
+              <div class="text-xs muted">${log.amirthaSteps ? `Logged: ${Number(log.amirthaSteps).toLocaleString()} steps today` : 'Log your daily steps!'}</div>
+            </div>
+            <div class="card stack" style="gap:10px;">
+              <div class="row-between">
+                <div class="bold text-sm">⚖️ Weekly Weight Check-in</div>
+                <span class="badge">1x / week</span>
+              </div>
+              <div class="row">
+                <input id="herWeightInput" class="input flex-1" type="number" step="0.1" min="30" max="150" value="${escapeHtml(log.amirthaWeightKg || '')}" placeholder="Weight (kg) e.g. 55.2" ${!canEditHer ? 'disabled' : ''} />
+                <button type="button" class="btn btn-primary" data-action="save-her-weight" ${!canEditHer ? 'disabled' : ''}>Save</button>
+              </div>
+              <div class="text-xs muted">${log.amirthaWeightKg ? `Logged: ${log.amirthaWeightKg} kg` : 'Once a week is plenty!'}</div>
             </div>
             <div class="card card-tight">
               <div class="card-header"><div class="card-title">🧹 Home & Kitchen Chores</div><span class="badge">${herChoresDone} done</span></div>
@@ -1848,7 +1959,8 @@
             <button type="button" class="card stack" data-action="open-partner-detail" style="text-align:center; gap:4px; cursor:pointer; border-color:var(--primary);">
               <div style="font-size:22px;">🌸</div>
               <div class="bold text-sm">Amirtha</div>
-              <div class="text-xs muted">Skincare: ${herSkinDone}/3 ${herSkinComplete ? '✅' : ''}</div>
+              <div class="text-xs muted">Skincare: ${herSkinDone}/7 ${herSkinComplete ? '✅' : ''}</div>
+              <div class="text-xs muted">Steps: ${log.amirthaSteps ? Number(log.amirthaSteps).toLocaleString() : '—'}</div>
               <div class="text-xs muted">Chores: ${herChoresDone} done</div>
               <div class="text-xs bold" style="color:var(--primary); margin-top:2px;">${isAmirtha ? 'Edit My Tasks →' : 'View Tasks →'}</div>
             </button>
@@ -2037,6 +2149,7 @@
         if (action === 'refresh-partner') { pullCouplesState(); showToast('🔄 Refreshed!'); return; }
         if (action === 'open-partner-detail') { viewingPartnerDetail = true; renderPartnerView(); return; }
         if (action === 'close-partner-detail') { viewingPartnerDetail = false; renderPartnerView(); return; }
+        if (action === 'open-my-tasks') { viewingPartnerDetail = true; switchTab('partner'); return; }
         if (action === 'switch-tab') { switchTab(target.getAttribute('data-tab')); return; }
         if (action === 'prev-day') { selectedDateStr = addDays(selectedDateStr, -1); renderAll(); return; }
         if (action === 'next-day') { selectedDateStr = addDays(selectedDateStr, 1); renderAll(); return; }
@@ -2060,6 +2173,30 @@
           couplesState.logs[selectedDateStr].checks[id] = !couplesState.logs[selectedDateStr].checks[id];
           pushCouplesState();
           renderPartnerView();
+          return;
+        }
+        if (action === 'save-her-steps') {
+          if (!isViewerUser(currentAuthUser) || selectedDateStr < toLocalDateStr(new Date())) return;
+          const steps = parseInt(document.getElementById('herStepsInput')?.value || '0', 10);
+          if (!couplesState) couplesState = { logs: {} };
+          if (!couplesState.logs) couplesState.logs = {};
+          if (!couplesState.logs[selectedDateStr]) couplesState.logs[selectedDateStr] = { checks: {} };
+          couplesState.logs[selectedDateStr].amirthaSteps = steps > 0 ? Math.min(100000, steps) : '';
+          pushCouplesState();
+          renderPartnerView();
+          showToast(steps > 0 ? `👟 ${steps.toLocaleString()} steps logged!` : 'Steps cleared.');
+          return;
+        }
+        if (action === 'save-her-weight') {
+          if (!isViewerUser(currentAuthUser) || selectedDateStr < toLocalDateStr(new Date())) return;
+          const kg = parseFloat(document.getElementById('herWeightInput')?.value || '0');
+          if (!couplesState) couplesState = { logs: {} };
+          if (!couplesState.logs) couplesState.logs = {};
+          if (!couplesState.logs[selectedDateStr]) couplesState.logs[selectedDateStr] = { checks: {} };
+          couplesState.logs[selectedDateStr].amirthaWeightKg = kg > 0 ? Math.round(kg * 10) / 10 : '';
+          pushCouplesState();
+          renderPartnerView();
+          showToast(kg > 0 ? `⚖️ ${kg.toFixed(1)} kg logged!` : 'Weight cleared.');
           return;
         }
         if (action === 'save-hub-sleep') {
