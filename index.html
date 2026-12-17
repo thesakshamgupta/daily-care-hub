@@ -1499,6 +1499,7 @@
         }
 
         const isHer = activeProfileView === 'her';
+        const showFoodTab = !isHer && Boolean(state.schedule.showFood);
         const navInner = document.getElementById('bottomNavInner');
         const sleepNav = document.querySelector('[data-action="switch-tab"][data-tab="mouth"]');
         const foodNav = document.querySelector('[data-action="switch-tab"][data-tab="food"]');
@@ -1507,12 +1508,12 @@
           sleepNav.style.display = isHer ? 'none' : '';
         }
         if (foodNav) {
-          foodNav.classList.toggle('hidden', isHer);
-          foodNav.style.display = isHer ? 'none' : '';
+          foodNav.classList.toggle('hidden', !showFoodTab);
+          foodNav.style.display = showFoodTab ? '' : 'none';
         }
         if (navInner) {
           navInner.classList.toggle('cols-3', isHer);
-          navInner.style.gridTemplateColumns = isHer ? 'repeat(3, 1fr)' : 'repeat(5, 1fr)';
+          navInner.style.gridTemplateColumns = isHer ? 'repeat(3, 1fr)' : (showFoodTab ? 'repeat(5, 1fr)' : 'repeat(4, 1fr)');
         }
         const skinNavLabel = document.querySelector('[data-action="switch-tab"][data-tab="skin"] span:last-child');
         if (skinNavLabel) skinNavLabel.textContent = isHer ? 'Tasks' : 'Skin';
@@ -1833,23 +1834,25 @@
         document.getElementById('view-mouth').innerHTML = `
           ${renderDateNavHtml()}
           <div class="grid-2">
-            <div class="card stack" style="text-align:center; gap:4px; border-color:var(--border);">
-              <div style="font-size:22px;">🌸</div>
-              <div class="bold text-sm">Amirtha</div>
-              <div class="text-xs muted">Skincare: ${herSkinDone}/7 ${herSkinComplete ? '✅' : ''}</div>
-              <div class="text-xs muted">Steps: ${log.amirthaSteps ? Number(log.amirthaSteps).toLocaleString() : '—'}</div>
-              <div class="text-xs muted">Chores: ${herChoresDone} done</div>
+            <div class="card" style="text-align:center; padding:12px;">
+              <div class="text-xs muted">Selected Night</div>
+              <div class="bold" style="font-size:20px; color:var(--primary);">${todaySleep > 0 ? todaySleep + 'h' : '—'}</div>
             </div>
-
-            <div class="card stack" style="text-align:center; gap:4px; border-color:var(--border);">
-              <div style="font-size:22px;">💪</div>
-              <div class="bold text-sm">Saksham</div>
-              <div class="text-xs muted">Skincare: ${myStats.skinDone}/${myStats.skinTotal} ${mySkinComplete ? '✅' : ''}</div>
-              <div class="text-xs muted">Sleep: ${log.sakshamSleepHrs || '—'} hrs</div>
+            <div class="card" style="text-align:center; padding:12px;">
+              <div class="text-xs muted">7-Day Average</div>
+              <div class="bold" style="font-size:20px;">${avg7 !== '—' ? avg7 + 'h' : '—'}</div>
+            </div>
+            <div class="card" style="text-align:center; padding:12px;">
+              <div class="text-xs muted">Best Night (14d)</div>
+              <div class="bold" style="font-size:20px;">${bestNight !== '—' ? bestNight + 'h' : '—'}</div>
+            </div>
+            <div class="card" style="text-align:center; padding:12px;">
+              <div class="text-xs muted">7h+ Streak</div>
+              <div class="bold" style="font-size:20px;">🔥 ${goalStreak}d</div>
             </div>
           </div>
 
-          <div class="card stack" style="gap:8px;">
+          <div class="card stack" style="gap:10px;">
             <div class="bold text-sm">😴 Log Sleep (Amazfit Active 2)</div>
             <div class="row">
               <input id="hubSleepInput" class="input flex-1" type="number" step="0.1" min="0" max="16" value="${todaySleep || ''}" placeholder="Hours e.g. 7.5" ${!canEdit ? 'disabled' : ''} />
@@ -1859,62 +1862,60 @@
 
           <div class="card stack" style="gap:10px;">
             <div class="row-between">
-              <h3 class="card-title">📈 14-Day Sleep Trend</h3>
-              <span class="text-xs muted">🟩 ≥7h · 🟨 &lt;7h</span>
+              <div class="bold text-sm">📊 14-Day Sleep Trend</div>
+              <div class="row" style="gap:8px; font-size:10px;">
+                <span class="muted">■ <span style="color:var(--primary);">≥7h</span></span>
+                <span class="muted">■ <span style="color:#D97706;">&lt;7h</span></span>
+              </div>
             </div>
-            <div style="display:flex; align-items:flex-end; gap:3px; padding-top:6px;">${barsHtml}</div>
+            <div class="row" style="align-items:flex-end; gap:3px; padding-top:4px;">${barsHtml}</div>
           </div>
 
           <div class="card stack" style="gap:6px; background:var(--primary-soft); border-color:var(--primary);">
-            <div class="bold text-sm" style="color:var(--primary-text);">${motTitle}</div>
-            <p class="text-xs" style="margin:0; color:var(--text);">${motBody}</p>
+            <div class="bold text-sm" style="color:var(--primary-text);">${escapeHtml(motTitle)}</div>
+            <div class="text-xs muted">${escapeHtml(motBody)}</div>
           </div>
         `;
       }
 
       function renderFoodView() {
         const el = document.getElementById('view-food');
+        if (!el) return;
+        const showFood = isFoodActiveForDate(selectedDateStr);
+        if (!showFood) {
+          el.innerHTML = `
+            ${renderDateNavHtml()}
+            <div class="card stack" style="text-align:center; padding:24px 16px; gap:10px;">
+              <div class="bold text-sm">🍛 Food Tracking is Hidden</div>
+              <div class="text-xs muted">Turn it back on anytime inside <strong>Settings → Sched</strong>.</div>
+              ${!IS_READONLY ? `<button type="button" class="btn btn-primary" data-action="toggle-bool-sched" data-key="showFood" style="align-self:center;">Enable Food Tracker</button>` : ''}
+            </div>
+          `;
+          return;
+        }
         const plan = getMealPlanForDate(selectedDateStr);
         const log = getLog(selectedDateStr, false);
-        const stats = getDayStats(selectedDateStr);
-        const foodActiveToday = isFoodActiveForDate(selectedDateStr);
-
         el.innerHTML = `
           ${renderDateNavHtml()}
-          ${!foodActiveToday ? `
-            <div class="card stack" style="text-align:center; gap:8px;">
-              <div class="bold text-sm">🍛 Food Tracking is ${state.schedule.showFood ? 'Off Today' : 'Hidden'}</div>
-              <p class="text-xs muted" style="margin:0;">${state.schedule.showFood ? 'Not scheduled for this day of the week.' : 'Turn it back on anytime inside'} <strong>Settings → Sched</strong>.</p>
-              ${!IS_READONLY && !state.schedule.showFood ? `<button type="button" class="btn btn-primary" data-action="toggle-bool-sched" data-key="showFood" style="align-self:center;">Enable Food Tracker</button>` : ''}
-            </div>
-          ` : `
-            <div class="card stack" style="gap:8px;">
-              <div class="row-between">
-                <span class="bold text-sm">Today's Macros</span>
-                <span class="badge badge-amber">${stats.protein}g P · ${stats.kcal} kcal</span>
-              </div>
-              <div class="text-xs muted">Goal: ${state.proteinTarget}g protein · ${state.kcalTarget} kcal</div>
-            </div>
-            <div class="card card-tight">
-              <div class="card-header"><div class="card-title">Rotating Meal Plan</div></div>
-              <div>
-                ${plan.meals.map((m) => {
-                  const done = Boolean(log.meals[m.id]);
-                  return `
-                    <div class="task-row">
-                      <button type="button" class="check-box ${done ? 'checked' : ''} ${IS_READONLY ? 'readonly' : ''}" data-action="toggle-meal" data-meal="${m.id}">${done ? '✓' : ''}</button>
-                      <div class="flex-1">
-                        <div class="row-between">
-                          <span class="task-name ${done ? 'done' : ''}">${escapeHtml(m.slot)}: ${escapeHtml(m.name)}</span>
-                        </div>
-                        <div class="task-sub">${m.protein}g protein · ${m.kcal} kcal</div>
+          <div class="card card-tight">
+            <div class="card-header"><div class="card-title">Rotating Meal Plan</div></div>
+            <div>
+              ${plan.meals.map((m) => {
+                const done = Boolean(log.meals[m.id]);
+                return `
+                  <div class="task-row">
+                    <button type="button" class="check-box ${done ? 'checked' : ''} ${IS_READONLY ? 'readonly' : ''}" data-action="toggle-meal" data-meal="${m.id}">${done ? '✓' : ''}</button>
+                    <div class="flex-1">
+                      <div class="row-between">
+                        <span class="task-name ${done ? 'done' : ''}">${escapeHtml(m.slot)}: ${escapeHtml(m.name)}</span>
                       </div>
+                      <div class="task-sub">${m.protein}g protein · ${m.kcal} kcal</div>
                     </div>
-                  `;
-                }).join('')}
-              </div>
+                  </div>
+                `;
+              }).join('')}
             </div>
-          `}
+          </div>
         `;
       }
 
