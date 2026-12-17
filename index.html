@@ -1834,21 +1834,19 @@
         document.getElementById('view-mouth').innerHTML = `
           ${renderDateNavHtml()}
           <div class="grid-2">
-            <div class="card" style="text-align:center; padding:12px;">
-              <div class="text-xs muted">Selected Night</div>
-              <div class="bold" style="font-size:20px; color:var(--primary);">${todaySleep > 0 ? todaySleep + 'h' : '—'}</div>
+            <div class="card stack" style="text-align:center; gap:4px; border-color:var(--primary);">
+              <div style="font-size:22px;">🌸</div>
+              <div class="bold text-sm">Amirtha</div>
+              <div class="text-xs muted">Skincare: ${herSkinDone}/7 ${herSkinComplete ? '✅' : ''}</div>
+              <div class="text-xs muted">Steps: ${log.amirthaSteps ? Number(log.amirthaSteps).toLocaleString() : '—'}</div>
+              <div class="text-xs muted">Chores: ${herChoresDone} done</div>
             </div>
-            <div class="card" style="text-align:center; padding:12px;">
-              <div class="text-xs muted">7-Day Average</div>
-              <div class="bold" style="font-size:20px;">${avg7 !== '—' ? avg7 + 'h' : '—'}</div>
-            </div>
-            <div class="card" style="text-align:center; padding:12px;">
-              <div class="text-xs muted">Best Night (14d)</div>
-              <div class="bold" style="font-size:20px;">${bestNight !== '—' ? bestNight + 'h' : '—'}</div>
-            </div>
-            <div class="card" style="text-align:center; padding:12px;">
-              <div class="text-xs muted">7h+ Streak</div>
-              <div class="bold" style="font-size:20px;">🔥 ${goalStreak}d</div>
+
+            <div class="card stack" style="text-align:center; gap:4px; border-color:var(--primary);">
+              <div style="font-size:22px;">💪</div>
+              <div class="bold text-sm">Saksham</div>
+              <div class="text-xs muted">Skincare: ${myStats.skinDone}/${myStats.skinTotal} ${mySkinComplete ? '✅' : ''}</div>
+              <div class="text-xs muted">Sleep: ${log.sakshamSleepHrs || '—'} hrs</div>
             </div>
           </div>
 
