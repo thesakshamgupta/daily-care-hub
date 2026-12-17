@@ -1500,9 +1500,20 @@
 
         const isHer = activeProfileView === 'her';
         const navInner = document.getElementById('bottomNavInner');
-        if (navInner) navInner.classList.toggle('cols-3', isHer);
-        document.querySelector('[data-action="switch-tab"][data-tab="mouth"]')?.classList.toggle('hidden', isHer);
-        document.querySelector('[data-action="switch-tab"][data-tab="food"]')?.classList.toggle('hidden', isHer);
+        const sleepNav = document.querySelector('[data-action="switch-tab"][data-tab="mouth"]');
+        const foodNav = document.querySelector('[data-action="switch-tab"][data-tab="food"]');
+        if (sleepNav) {
+          sleepNav.classList.toggle('hidden', isHer);
+          sleepNav.style.display = isHer ? 'none' : '';
+        }
+        if (foodNav) {
+          foodNav.classList.toggle('hidden', isHer);
+          foodNav.style.display = isHer ? 'none' : '';
+        }
+        if (navInner) {
+          navInner.classList.toggle('cols-3', isHer);
+          navInner.style.gridTemplateColumns = isHer ? 'repeat(3, 1fr)' : 'repeat(5, 1fr)';
+        }
         const skinNavLabel = document.querySelector('[data-action="switch-tab"][data-tab="skin"] span:last-child');
         if (skinNavLabel) skinNavLabel.textContent = isHer ? 'Tasks' : 'Skin';
 
@@ -1822,21 +1833,19 @@
         document.getElementById('view-mouth').innerHTML = `
           ${renderDateNavHtml()}
           <div class="grid-2">
-            <div class="card" style="text-align:center; padding:12px;">
-              <div class="text-xs muted">Selected Night</div>
-              <div class="bold" style="font-size:20px; color:${todaySleep >= 7 ? 'var(--primary)' : todaySleep > 0 ? '#D97706' : 'var(--muted)'};">${todaySleep > 0 ? todaySleep.toFixed(1) + 'h' : '—'}</div>
+            <div class="card stack" style="text-align:center; gap:4px; border-color:var(--border);">
+              <div style="font-size:22px;">🌸</div>
+              <div class="bold text-sm">Amirtha</div>
+              <div class="text-xs muted">Skincare: ${herSkinDone}/7 ${herSkinComplete ? '✅' : ''}</div>
+              <div class="text-xs muted">Steps: ${log.amirthaSteps ? Number(log.amirthaSteps).toLocaleString() : '—'}</div>
+              <div class="text-xs muted">Chores: ${herChoresDone} done</div>
             </div>
-            <div class="card" style="text-align:center; padding:12px;">
-              <div class="text-xs muted">7-Day Average</div>
-              <div class="bold" style="font-size:20px;">${avg7 !== '—' ? avg7 + 'h' : '—'}</div>
-            </div>
-            <div class="card" style="text-align:center; padding:12px;">
-              <div class="text-xs muted">Best Night (14d)</div>
-              <div class="bold" style="font-size:20px; color:var(--primary);">${bestNight !== '—' ? bestNight + 'h' : '—'}</div>
-            </div>
-            <div class="card" style="text-align:center; padding:12px;">
-              <div class="text-xs muted">7h+ Streak</div>
-              <div class="bold" style="font-size:20px; color:#D97706;">🔥 ${goalStreak}d</div>
+
+            <div class="card stack" style="text-align:center; gap:4px; border-color:var(--border);">
+              <div style="font-size:22px;">💪</div>
+              <div class="bold text-sm">Saksham</div>
+              <div class="text-xs muted">Skincare: ${myStats.skinDone}/${myStats.skinTotal} ${mySkinComplete ? '✅' : ''}</div>
+              <div class="text-xs muted">Sleep: ${log.sakshamSleepHrs || '—'} hrs</div>
             </div>
           </div>
 
