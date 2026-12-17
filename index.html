@@ -1350,6 +1350,7 @@
       let calendarDate = new Date();
       let celebratedDates = new Set();
       let couplesState = null;
+      let viewingPartnerDetail = false;
 
       // =========================================================================
       // MYSTERY STREAK SURPRISES (Hidden milestones for Saksham & Amirtha)
@@ -1476,12 +1477,106 @@
         if (!el) return;
         const log = (couplesState && couplesState.logs && couplesState.logs[selectedDateStr]) || { checks: {}, partnerSkincareDone: false, partnerPoints: 0, sakshamSleepHrs: '' };
         const checks = log.checks || {};
-        const herSkinDone = ['skin_cleanser', 'skin_niacinamide', 'skin_moisturizer'].filter((id) => checks[id]).length;
-        const herSkinComplete = herSkinDone === 3;
+        const herSkinItems = [
+          { id: 'skin_cleanser', name: 'Gentle Cleanser', sub: 'Wash face with lukewarm water & pat dry' },
+          { id: 'skin_niacinamide', name: 'Niacinamide Serum', sub: '2–3 drops for smooth texture & glow' },
+          { id: 'skin_moisturizer', name: 'Moisturizer', sub: 'Seal in hydration for soft barrier' },
+        ];
+        const herChoreItems = [
+          { id: 'chore_kitchen', tag: 'DAILY', name: 'Kitchen Cleaning' },
+          { id: 'chore_dinner', tag: 'DAILY', name: 'Dinner Cooking' },
+          { id: 'chore_bathroom', tag: 'WED', name: 'Bathroom Cleaning' },
+          { id: 'chore_home', tag: 'ALT DAYS', name: 'Home Cleaning' },
+          { id: 'chore_gardening', tag: '10-DAY', name: 'Gardening & Plant Care' },
+        ];
+        const herSkinDone = herSkinItems.filter((i) => checks[i.id]).length;
+        const herSkinComplete = herSkinDone === herSkinItems.length;
+        const herChoresDone = herChoreItems.filter((i) => checks[i.id]).length;
         const myStats = getDayStats(selectedDateStr);
         const mySkinComplete = myStats.skinTotal > 0 && myStats.skinDone === myStats.skinTotal;
         const locked = selectedDateStr < toLocalDateStr(new Date());
         const canEditMe = isOwnerUser(currentAuthUser) && !locked;
+
+        // Detailed Read-Only Profile View when clicking Amirtha's card
+        if (viewingPartnerDetail) {
+          const herOffice = ((couplesState && couplesState.schedule && couplesState.schedule.officeDays) || [1, 2, 4]).includes(fromLocalDateStr(selectedDateStr).getDay());
+          const totalItems = herSkinItems.length + herChoreItems.length;
+          const totalDone = herSkinDone + herChoresDone;
+          const pct = totalItems > 0 ? Math.round((totalDone / totalItems) * 100) : 0;
+
+          el.innerHTML = `
+            <div class="row-between">
+              <button type="button" class="btn btn-sm" data-action="close-partner-detail">‹ Back to Battle</button>
+              <span class="badge badge-indigo">👀 Read-Only View</span>
+            </div>
+            ${renderDateNavHtml()}
+            <div class="card stack" style="gap:8px;">
+              <div class="row-between">
+                <div class="row" style="gap:8px;">
+                  <span style="font-size:24px;">🌸</span>
+                  <div>
+                    <div class="bold" style="font-size:16px;">Amirtha's Daily Care Hub</div>
+                    <div class="text-xs muted">${herOffice ? '🏢 Office Day' : '🏠 Home / WFH'} · ${totalDone}/${totalItems} completed (${pct}%)</div>
+                  </div>
+                </div>
+                <span class="badge ${herSkinComplete ? 'badge-home' : 'badge-amber'}">${pct}%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+            </div>
+
+            <div class="card card-tight">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">🧴 Skincare Routine</div>
+                  <div class="card-sub">${herSkinDone} / ${herSkinItems.length} done</div>
+                </div>
+                ${herSkinComplete ? `<span class="badge badge-home">✨ Complete</span>` : ''}
+              </div>
+              <div>
+                ${herSkinItems.map((item) => {
+                  const done = Boolean(checks[item.id]);
+                  return `
+                    <div class="task-row">
+                      <div class="check-box readonly ${done ? 'checked' : ''}">${done ? '✓' : ''}</div>
+                      <div class="flex-1">
+                        <div class="task-name ${done ? 'done' : ''}">${escapeHtml(item.name)}</div>
+                        <div class="task-sub">${escapeHtml(item.sub)}</div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="card card-tight">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">🧹 Home & Kitchen Chores</div>
+                  <div class="card-sub">${herChoresDone} logged today</div>
+                </div>
+              </div>
+              <div>
+                ${herChoreItems.map((item) => {
+                  const done = Boolean(checks[item.id]);
+                  return `
+                    <div class="task-row">
+                      <div class="check-box readonly ${done ? 'checked' : ''}">${done ? '✓' : ''}</div>
+                      <div class="flex-1">
+                        <div class="row-between">
+                          <span class="task-name ${done ? 'done' : ''}">${escapeHtml(item.name)}</span>
+                          <span class="badge" style="font-size:10px; padding:2px 6px;">${item.tag}</span>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-soft btn-full" data-action="refresh-partner">🔄 Refresh Live Status</button>
+          `;
+          return;
+        }
 
         const winnerText = herSkinComplete && mySkinComplete
           ? "🤝 It's a Tie! Both finished Skincare!"
@@ -1502,12 +1597,13 @@
           </div>
 
           <div class="grid-2">
-            <div class="card stack" style="text-align:center; gap:4px;">
+            <button type="button" class="card stack" data-action="open-partner-detail" style="text-align:center; gap:4px; cursor:pointer; border-color:var(--primary);">
               <div style="font-size:22px;">🌸</div>
               <div class="bold text-sm">Amirtha</div>
               <div class="text-xs muted">Skincare: ${herSkinDone}/3 ${herSkinComplete ? '✅' : ''}</div>
-              <div class="text-xs muted">Chores: ${['chore_kitchen', 'chore_dinner', 'chore_bathroom', 'chore_home', 'chore_gardening'].filter((id) => checks[id]).length} done</div>
-            </div>
+              <div class="text-xs muted">Chores: ${herChoresDone} done</div>
+              <div class="text-xs bold" style="color:var(--primary); margin-top:2px;">View Tasks →</div>
+            </button>
             <div class="card stack" style="text-align:center; gap:4px;">
               <div style="font-size:22px;">💪</div>
               <div class="bold text-sm">Saksham</div>
@@ -2739,6 +2835,16 @@
         if (action === 'refresh-partner') {
           pullCouplesState();
           showToast('🔄 Refreshed partner data!');
+          return;
+        }
+        if (action === 'open-partner-detail') {
+          viewingPartnerDetail = true;
+          renderPartnerView();
+          return;
+        }
+        if (action === 'close-partner-detail') {
+          viewingPartnerDetail = false;
+          renderPartnerView();
           return;
         }
         if (action === 'save-hub-sleep') {
